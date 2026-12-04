@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, writeFileSync, appendFileSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { setupObserver, restartObserver, observeHook, TranscriptCollector, validateTranscript } from './natural_agent_observer.mjs';
+import { setupObserver, restartObserver, observeHook, TranscriptCollector, validateTranscript,
+  pathFromHost, samePath, isInside, hookCommand, selfTestHook, STALE_WATCHER_MS } from './natural_agent_observer.mjs';
 
 const id = '12345678-1234-1234-1234-123456789abc';
 function fixture() {
@@ -116,11 +117,61 @@ test('invalid hook path records only private path metadata for diagnosis', () =>
   assert.doesNotMatch(recorded, /PRIVATE PROMPT/);
 });
 
-test('a transcript symlink to a personal file is rejected', () => {
+test('a transcript symlink to a personal file is rejected', (t) => {
   const f = fixture();
   const otherId = '12345678-1234-1234-1234-123456789abd';
   const path = join(f.roots[0], 'brain', otherId, '.system_generated/logs/transcript.jsonl');
   mkdirSync(join(path, '..'), { recursive: true });
-  symlinkSync(f.source, path);
+  try { symlinkSync(f.source, path); }
+  catch (error) { if (error.code === 'EPERM') return t.skip('symlinks need Developer Mode on Windows'); throw error; }
   assert.throws(() => validateTranscript(path, otherId, f.roots), /regular file/);
+});
+
+test('Windows path identity ignores drive-letter case, separators, trailing slashes and file URIs', () => {
+  assert.equal(pathFromHost('file:///c%3A/Users/Ana%20B/P1-T1', 'win32'), 'c:\\Users\\Ana B\\P1-T1');
+  assert.equal(pathFromHost('c:/Users/Ana B/P1-T1/', 'win32'), 'c:\\Users\\Ana B\\P1-T1');
+  assert.ok(samePath('C:\\Users\\Ana B\\P1-T1', 'c:\\users\\ana b\\p1-t1\\', 'win32'));
+  assert.ok(!samePath('/Users/ana/P1-T1', '/Users/Ana/P1-T1', 'linux'));
+  assert.ok(isInside('C:\\Users\\a\\P1-T1', 'c:\\users\\A\\p1-t1\\out', 'win32'));
+  assert.ok(!isInside('C:\\Users\\a\\P1-T1', 'C:\\Users\\a\\P1-T1-agent', 'win32'));
+  assert.ok(!isInside('C:\\Users\\a\\P1-T1', 'D:\\P1-T1', 'win32'));
+});
+
+test('Windows hook command starts with an unquoted program so cmd.exe and PowerShell both run it', () => {
+  const command = hookCommand('C:\\Users\\Ana B\\Downloads\\P1-T1\\study\\agent-observer.mjs', 'session_start', { platform: 'win32' });
+  assert.equal(command, 'node "C:\\Users\\Ana B\\Downloads\\P1-T1\\study\\agent-observer.mjs" hook session_start');
+  for (const bad of ['C:\\100%\\x.mjs', 'C:\\a"b\\x.mjs', 'C:\\$env\\x.mjs', 'C:\\wow!\\x.mjs']) {
+    assert.throws(() => hookCommand(bad, 'session_start', { platform: 'win32' }), /Move the study folder/);
+  }
+  assert.match(hookCommand("/Users/o'neil/x.mjs", 'agent_stop', { platform: 'darwin', nodePath: '/opt/node' }), /^'\/opt\/node' '\/Users\/o'\\''neil\/x\.mjs' hook agent_stop$/);
+});
+
+test('hook events and transcripts reported as file:// URIs are accepted for the study workspace', () => {
+  const f = fixture();
+  const input = { ...f.input, workspacePaths: [pathToFileURL(f.workspace).href], transcriptPath: pathToFileURL(f.source).href };
+  observeHook(f.config, 'session_start', input, f.roots);
+  observeHook(f.config, 'tool_completed', f.input, f.roots);
+  assert.equal(readdirSync(join(f.config.output, 'events')).length, 2);
+});
+
+test('setup self-test runs the configured hook command through the host shell without recording evidence', () => {
+  const f = fixture();
+  const results = selfTestHook(f.workspace);
+  assert.ok(results.length >= 1);
+  assert.ok(results.some((result) => result.ok), JSON.stringify(results));
+  assert.equal(readdirSync(join(f.config.output, 'events')).length, 0);
+  assert.equal(readdirSync(join(f.config.output, 'hook-errors')).length, 0);
+});
+
+test('a watcher killed by closing its terminal can be restarted once stale, without editing its evidence', () => {
+  const f = fixture();
+  const collector = new TranscriptCollector(f.config, f.roots);
+  collector.poll();
+  const healthPath = join(f.config.output, 'AGENT_CAPTURE_HEALTH.json');
+  const before = readFileSync(healthPath, 'utf8');
+  assert.throws(() => restartObserver(f.workspace, join(f.root, 'agent-retry')), /Stop the previous/);
+  const restarted = restartObserver(f.workspace, join(f.root, 'agent-retry'), () => Date.now() + STALE_WATCHER_MS + 1000);
+  assert.equal(restarted.previous_interrupted, true);
+  assert.equal(readFileSync(healthPath, 'utf8'), before);
+  assert.match(readFileSync(join(f.config.output, 'INTERRUPTED_WATCHER.json'), 'utf8'), /terminal closed/);
 });

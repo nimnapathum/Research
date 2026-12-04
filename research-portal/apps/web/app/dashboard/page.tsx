@@ -59,15 +59,18 @@ export default async function DashboardPage() {
       const taskLinks = taskForms ? data.tasks.map((task) => ({ task, done: data.questionnaires.some((row) =>
         row.id === form.id && row.response_task_id === task.id) })) : [];
       const done = !taskForms && data.questionnaires.some((row) => row.id === form.id && row.response_id);
-      const afterBothReady = form.stage !== 'after_both' || data.tasks.every((task) => task.status === 'submitted' &&
+      const tasksReady = form.stage !== 'after_both' || data.tasks.every((task) => task.status === 'submitted' &&
         data.questionnaires.some((row) => row.stage === 'after_task' && row.response_task_id === task.id));
+      const postStudyReady = form.stage !== 'post_study' ||
+        data.questionnaires.some((row) => row.stage === 'after_both' && row.response_id);
+      const afterBothReady = tasksReady && postStudyReady;
       return <section className="card" key={form.id}><div className="row"><h2>{form.title}</h2><span className={`pill ${done ? 'good' : 'gray'}`}>{done ? 'submitted' : form.stage.replace('_', ' ')}</span></div>
         {taskForms ? <div className="stack">{taskLinks.map(({ task, done: submitted }) => <div className="row" key={task.id}>
           <span className="small">Task {task.task_order} · {task.external_task_id}</span>{submitted ? <span className="pill good">Submitted</span>
             : (natural ? task.final_rating_received : task.status === 'submitted') ? <Link className="button secondary" href={`/forms/${form.id}?task=${task.id}`}>Open form</Link>
             : <span className="small muted">{natural ? 'Available after uploading the final manifest and security rating' : 'Available after recorded final code'}</span>}</div>)}</div>
           : done ? <p className="small">Your response is saved.</p> : afterBothReady ? <Link className="button secondary" href={`/forms/${form.id}`}>Open form</Link>
-          : <p className="small muted">Available after both tasks and after-task forms.</p>}
+          : <p className="small muted">{form.stage === 'post_study' ? 'Available after the final session form.' : 'Available after both tasks and after-task forms.'}</p>}
       </section>})}</div>
     <h2 className="section-title">Evidence uploads</h2><div className="card"><p>{natural ? 'Open each task page to upload the agent transcript, code history, final code, capture health, and security rating files. The researcher records Google Meet and links the video separately.' : 'You can import an IDE event export for your assigned tasks. Research staff will review the capture quality.'}</p>
       {!natural && <><Link className="button secondary" href="/participant/upload">Upload event file</Link>

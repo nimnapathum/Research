@@ -7,6 +7,7 @@ Start with the [A–Z study guide](STUDY_GUIDE.md). It explains the intended **m
 | Current document | Purpose |
 | --- | --- |
 | [STUDY_GUIDE.md](STUDY_GUIDE.md) | Canonical introduction: aim, literature, novelty, two-task procedure, evidence, evaluation, pilot/main distinction and limits |
+| [DESIGN_REFINEMENTS_2026-11.md](DESIGN_REFINEMENTS_2026-11.md) | **14 Nov 2026 work plan:** agent-only baseline, security-affordance check, post-study skill check, precision simulation, Windows support, pending design decisions |
 | [METHODOLOGY_TIMELINE_AND_JUSTIFICATION.md](METHODOLOGY_TIMELINE_AND_JUSTIFICATION.md) | Chronological method, every current questionnaire group and measure, prior-study precedent, original decisions and validation gates |
 | [RQ.md](RQ.md) | Original RQs, natural operational wording, aim and defences |
 | [NATURAL_WORKFLOW_METHOD.md](NATURAL_WORKFLOW_METHOD.md) | Current study design and participant sequence |

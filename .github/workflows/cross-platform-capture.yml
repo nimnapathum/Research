@@ -5,11 +5,17 @@ on:
     paths:
       - 'study-system/**'
       - 'research-portal/scripts/test-checkpoint-bridge.mjs'
+      - 'research-portal/scripts/test-security-check-form.mjs'
+      - 'research-portal/data/**'
+      - '.gitattributes'
       - '.github/workflows/cross-platform-capture.yml'
   pull_request:
     paths:
       - 'study-system/**'
       - 'research-portal/scripts/test-checkpoint-bridge.mjs'
+      - 'research-portal/scripts/test-security-check-form.mjs'
+      - 'research-portal/data/**'
+      - '.gitattributes'
       - '.github/workflows/cross-platform-capture.yml'
 
 jobs:
@@ -37,3 +43,43 @@ jobs:
           node --check study-system/app/server.mjs
           node --check study-system/app/participant-remote.mjs
           node --check study-system/capture/participant-client.mjs
+
+  # The current natural-r3 participant kit. On windows-latest this exercises the real cmd.exe /s,
+  # cmd.exe and PowerShell hook launch paths, Windows path identity, and CRLF-safe kit generation.
+  natural-kit:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Natural capture, observer, task-text and baseline tests
+        working-directory: study-system
+        run: node --test pilot/natural_capture.test.mjs pilot/natural_agent_observer.test.mjs pilot/natural_task_text.test.mjs pilot/agent_baseline.test.mjs
+      - name: Starter projects run on this OS
+        shell: bash
+        run: |
+          for project in study-system/projects/resource-catalogue study-system/projects/support-archive; do
+            (cd "$project" && npm test)
+          done
+      - name: Packaged scripts run from a generated workspace
+        shell: bash
+        run: |
+          out="$RUNNER_TEMP/kit"
+          node study-system/pilot/natural_kit.mjs create PCI00001 "$out" 0 > /dev/null
+          cd "$out/PCI00001-T1"
+          node study/agent-observer.mjs setup ../PCI00001-T1-agent
+          node study/capture.mjs snapshot . ../PCI00001-T1-final
+          node -e "const m=require('../PCI00001-T1-final/SNAPSHOT_MANIFEST.json'); if(m.workspace!=='PCI00001-T1') process.exit(1)"
+      - name: Analysis tests (stdlib Python)
+        run: python -m unittest discover -s study-system/analysis -p "test_*.py"
+      - name: Draft post-study form is valid
+        working-directory: research-portal
+        run: node scripts/test-security-check-form.mjs

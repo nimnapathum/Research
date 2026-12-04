@@ -58,7 +58,7 @@ export class ParticipantController {
       r.id AS response_id,r.task_id AS response_task_id,r.submitted_at
       FROM questionnaires q LEFT JOIN questionnaire_responses r ON r.questionnaire_id=q.id AND r.participant_id=$1
       WHERE q.status='published' ORDER BY CASE q.stage
-      WHEN 'pre_task' THEN 1 WHEN 'after_task' THEN 2 WHEN 'after_both' THEN 3 ELSE 4 END`, [user.id]);
+      WHEN 'pre_task' THEN 1 WHEN 'after_task' THEN 2 WHEN 'after_both' THEN 3 WHEN 'post_study' THEN 4 ELSE 5 END`, [user.id]);
     const uploads = await this.db.query(`SELECT id,kind,original_filename,imported_count,created_at
       FROM import_batches WHERE participant_id=$1 ORDER BY created_at DESC LIMIT 20`, [user.id]);
     return { user, tasks: tasks.rows.map((task) => ({ ...task,
@@ -98,6 +98,12 @@ export class ParticipantController {
         AND t.status='submitted' AND EXISTS (SELECT 1 FROM questionnaire_responses r JOIN questionnaires q
         ON q.id=r.questionnaire_id WHERE r.participant_id=$1 AND r.task_id=t.id AND q.stage='after_task')`, [user.id]);
       if (completed.rowCount !== 2) throw new BadRequestException('Complete both tasks and their after-task forms first');
+    }
+    if (form.rows[0].stage === 'post_study') {
+      // The security-recognition check must never be answerable before both tasks are finished.
+      const finished = await this.db.query(`SELECT 1 FROM questionnaire_responses r JOIN questionnaires q
+        ON q.id=r.questionnaire_id WHERE r.participant_id=$1 AND q.stage='after_both'`, [user.id]);
+      if (!finished.rowCount) throw new BadRequestException('Complete the after-both form first');
     }
     const answers = validateAnswers(this.schemaFor(form.rows[0].stage, form.rows[0].schema_json), body.answers);
     if (['after_task', 'after_both'].includes(form.rows[0].stage) &&

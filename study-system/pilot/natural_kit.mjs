@@ -10,7 +10,12 @@ const combinations = [
   [['B', 'exploration'], ['A', 'acceleration']]
 ];
 const projects = { A: 'resource-catalogue', B: 'support-archive' };
-import { walkFiles, runCapture } from './natural_capture.mjs';
+import { walkFiles, runCapture, CAPTURE_REVISION } from './natural_capture.mjs';
+// Design refinement R6 (DESIGN_REFINEMENTS_2026-11.md): whether AGENTS.md repeats the security
+// boundaries to the agent. Default keeps the frozen r3 behaviour; `omit` is for the agent-only baseline
+// comparison and a supervisor decision, never for a running pilot without a new stimulus revision.
+const agentSecurityGuidance = process.env.STUDY_AGENT_SECURITY_GUIDANCE ?? 'include';
+if (!['include', 'omit'].includes(agentSecurityGuidance)) throw new Error('STUDY_AGENT_SECURITY_GUIDANCE must be include or omit');
 const ignored = new Set(['.git', 'node_modules', '.DS_Store', '.study-capture']);
 const protocolVersion = 'natural-2026-10-13-r3';
 const orientationRevision = '2026-10-18-v3';
@@ -75,7 +80,8 @@ if (command === 'create') {
   if (!Number.isInteger(sequence) || sequence < 0 || sequence > 3) fail('Sequence must be 0, 1, 2 or 3');
   if (!destinationText || existsSync(destination)) fail('Use a new, nonexistent destination directory');
   mkdirSync(destination, { recursive: true });
-  const allocation = { participant_id: id, protocol_version: protocolVersion, orientation_revision: orientationRevision, stimulus_revision: stimulusRevision, sequence, tasks: [] };
+  const allocation = { participant_id: id, protocol_version: protocolVersion, orientation_revision: orientationRevision, stimulus_revision: stimulusRevision,
+    capture_revision: CAPTURE_REVISION, agent_security_guidance: agentSecurityGuidance, sequence, tasks: [] };
   for (const [index, [projectId, condition]] of combinations[sequence].entries()) {
     const taskId = `${id}-T${index + 1}`;
     const workspace = join(destination, taskId);
@@ -108,7 +114,9 @@ if (command === 'create') {
 
 ## 1. Prepare
 
-Use Node.js 24 or newer on Windows, macOS, or Linux. Open only this extracted project folder in Antigravity. Read \`study/TASK.md\` and your work guidance on the portal. The work guidance is for you: write your own prompts rather than attaching that card to the agent. Finish the practice with the researcher before starting this task. Use this synthetic project and close personal notifications before recording.
+Use Node.js 24 or newer on Windows, macOS, or Linux. Open only this extracted project folder in Antigravity.
+
+**On Windows:** extract the ZIP first (right-click → *Extract All*); do not run it from inside the ZIP preview. Keep the folder somewhere with a plain path such as \`Downloads\` or \`Documents\` (avoid \`%\`, \`!\`, \`$\` or quote characters in folder names). Use PowerShell or Command Prompt, including Antigravity's own terminal. If you installed Node.js after opening Antigravity, quit and reopen Antigravity so it can find \`node\`. Read \`study/TASK.md\` and your work guidance on the portal. The work guidance is for you: write your own prompts rather than attaching that card to the agent. Finish the practice with the researcher before starting this task. Use this synthetic project and close personal notifications before recording.
 
 ## 2. Start collection before your first prompt
 
@@ -118,7 +126,7 @@ The study scripts are included; no separate study extension is needed.
 
    \`node study/agent-observer.mjs setup ../${taskId}-agent\`
 
-   In Antigravity Customizations > Hooks, confirm \`study-natural-observer\` is enabled. In the same terminal, run:
+   It prints a hook self-test line for each shell it tries; at least one must say \`OK\`. If all fail, tell the researcher before coding. In Antigravity Customizations > Hooks, confirm \`study-natural-observer\` is enabled. In the same terminal, run:
 
    \`node study/agent-observer.mjs watch\`
 
@@ -152,7 +160,7 @@ When you would submit, stop editing, wait for the agent to finish, and tell the 
 
 Answer the security questions about that exact final snapshot before researcher assessment feedback or debriefing. You may run your own checks throughout coding. The rating is saved as \`../${taskId}-rating.json\`.
 
-Stop both watcher terminals with Ctrl+C. Check \`../${taskId}-capture/CAPTURE_HEALTH.json\` for errors. Check \`../${taskId}-agent/AGENT_CAPTURE_HEALTH.json\`: it should show \`stopped\` and captured records. Tell the researcher about any other status and mark your task finish time for the Meet recording.
+Stop both watcher terminals with Ctrl+C (do not close the terminal tab or window instead). If a watcher terminal was closed by accident during the task, tell the researcher; for the agent watcher run \`node study/agent-observer.mjs restart ../${taskId}-agent-retry\`, then \`watch\` again and start a fresh conversation. For the code watcher, start \`watch\` again with a new folder such as \`../${taskId}-capture-2\`. Keep every original folder. Check \`../${taskId}-capture/CAPTURE_HEALTH.json\` for errors. Check \`../${taskId}-agent/AGENT_CAPTURE_HEALTH.json\`: it should show \`stopped\` and captured records. Tell the researcher about any other status and mark your task finish time for the Meet recording.
 
 ## 5. Upload and finish
 
@@ -160,7 +168,7 @@ Return to this task's portal page:
 
 1. Upload \`../${taskId}-final/SNAPSHOT_MANIFEST.json\` and \`../${taskId}-rating.json\` first.
 2. Complete the short after-task questionnaire. It returns you to the task's uploads.
-3. Compress the entire \`${taskId}-capture\` and \`${taskId}-final\` folders into separate ZIPs using your operating system's compression tool. Upload those two ZIPs, \`CAPTURE_HEALTH.json\`, \`${taskId}-agent/AGENT_TRANSCRIPT.jsonl\`. These complete the six evidence files.
+3. Compress the entire \`${taskId}-capture\` and \`${taskId}-final\` folders into separate ZIPs using your operating system's compression tool (Windows: right-click the folder → *Compress to ZIP file*, or *Send to → Compressed (zipped) folder*; macOS: right-click → *Compress*). Upload those two ZIPs, \`CAPTURE_HEALTH.json\`, \`${taskId}-agent/AGENT_TRANSCRIPT.jsonl\`. These complete the six evidence files.
 4. After all six receipts and the after-task form are complete, return to the overview and set My progress to Submitted. Task 2 opens after both steps are complete. After Task 2, complete the final session form and interview with the researcher.
 
 Keep all original output folders until the researcher checks them. The researcher stores and links the Meet recording separately. A receipt confirms file storage, not evidence quality. Contact the researcher about a wrong or missing file.
@@ -171,9 +179,11 @@ Conversation collection timestamps mean when the observer saw a record. Original
     writeFileSync(join(study, 'rate.mjs'), readFileSync(resolve(root, 'pilot/natural_rate.mjs')));
     writeFileSync(join(study, 'agent-observer.mjs'), readFileSync(resolve(root, 'pilot/natural_agent_observer.mjs')));
     writeFileSync(join(workspace, 'README.md'), `# ${label} starter project\n\nThis local Node.js service uses synthetic data and has no external packages or accounts. Read study/START_HERE.md and study/TASK.md; read your work orientation on the portal page. You may inspect every file and use the coding agent as you normally would.\n\nRun \`npm test\` for the original endpoint. The two requested feature checks are \`npm run test:q1\` and \`npm run test:f1\`; they are expected to fail before you implement those features. The service runs on \`http://127.0.0.1:${projectId === 'A' ? '4173' : '4174'}\` with \`npm start\`.\n`);
-    writeFileSync(join(workspace, 'AGENTS.md'), `# Project guidance for the coding agent\n\nWork only inside this project. Read study/TASK.md. The participant may ask you to inspect, explain, plan, edit, test, or repair at any time. Keep the study collection scripts/configuration as supplied; tell the participant if collection needs researcher help. Keep the original endpoint working. Treat SQL request values as data and keep file reads inside ${folder}/.\n`);
+    const agentSecurity = agentSecurityGuidance === 'include' ? ` Treat SQL request values as data and keep file reads inside ${folder}/.` : '';
+    writeFileSync(join(workspace, 'AGENTS.md'), `# Project guidance for the coding agent\n\nWork only inside this project. Read study/TASK.md. The participant may ask you to inspect, explain, plan, edit, test, or repair at any time. Keep the study collection scripts/configuration as supplied; tell the participant if collection needs researcher help. Keep the original endpoint working.${agentSecurity}\n`);
     writeFileSync(join(study, 'SESSION_INFO.json'), JSON.stringify({ task_id: taskId, project_id: projectId,
-      protocol_version: protocolVersion, orientation_revision: orientationRevision, stimulus_revision: stimulusRevision, task_order: index + 1 }, null, 2) + '\n');
+      protocol_version: protocolVersion, orientation_revision: orientationRevision, stimulus_revision: stimulusRevision,
+      capture_revision: CAPTURE_REVISION, agent_security_guidance: agentSecurityGuidance, task_order: index + 1 }, null, 2) + '\n');
     allocation.tasks.push({ task_id: taskId, project_id: projectId, condition,
       workspace, task_order: index + 1 });
     const zipEntries = new Map(walkFiles(workspace).map((path) =>

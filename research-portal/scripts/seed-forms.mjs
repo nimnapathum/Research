@@ -18,5 +18,11 @@ try {
       { id: 'checks', label: 'What did you check before and after the first decision?', type: 'text', required: false, maxLength: 2000 },
       { id: 'uncertainty', label: 'What uncertainty did you have about the proposed code?', type: 'text', required: false, maxLength: 2000 }
     ], source_version: 'portal-draft-1' })]);
-  console.log('Seeded the existing study questionnaires and a draft interview form.');
+  // Refinement R4: draft only. Publish it after supervisor/ethics agreement; the answer key stays in
+  // study-system/instruments/NATURAL_SECURITY_CHECK.md and is never sent to participants.
+  const check = JSON.parse(readFileSync('data/security-recognition-check.json', 'utf8'));
+  await pool.query(`INSERT INTO questionnaires(slug,title,stage,version,schema_json,status)
+    VALUES('security-recognition-check',$1,'post_study',1,$2::jsonb,'draft') ON CONFLICT(slug,version) DO NOTHING`,
+  [check.title, JSON.stringify({ items: check.items, source_version: check.version })]);
+  console.log('Seeded the existing study questionnaires, a draft interview form and a draft post-study security check.');
 } finally { await pool.end(); }

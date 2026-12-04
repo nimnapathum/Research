@@ -248,7 +248,7 @@ export class ResearcherController {
     const stage = String(body?.stage || '');
     const slug = String(body?.slug || title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).slice(0, 80);
     if (!title || title.length > 200 || !/^[a-z0-9][a-z0-9-]{1,79}$/.test(slug) ||
-      !['pre_task','after_task','after_both','interview'].includes(stage)) {
+      !['pre_task','after_task','after_both','post_study','interview'].includes(stage)) {
       throw new BadRequestException('Invalid questionnaire title, slug, or stage');
     }
     const schema = validateSchema(body.schema);

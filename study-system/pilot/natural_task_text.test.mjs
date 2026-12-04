@@ -61,3 +61,28 @@ test('task packages vary brief detail but keep the same target and safety bounda
     assert.doesNotMatch(sheets.B.exploration, /tickets\?status=open|attachments\?name=account\.txt/);
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
+
+test('agent security guidance flag only removes the AGENTS.md security sentence and is recorded', () => {
+  const root = mkdtempSync(join(tmpdir(), 'natural-guidance-'));
+  try {
+    const read = (variant) => {
+      const destination = join(root, variant);
+      const result = spawnSync(process.execPath, [kit, 'create', 'P76543299', destination, '0'],
+        { encoding: 'utf8', env: { ...process.env, STUDY_AGENT_SECURITY_GUIDANCE: variant } });
+      assert.equal(result.status, 0, result.stderr);
+      const workspace = join(destination, 'P76543299-T1');
+      return { agents: readFileSync(join(workspace, 'AGENTS.md'), 'utf8'), task: readFileSync(join(workspace, 'study/TASK.md'), 'utf8'),
+        info: JSON.parse(readFileSync(join(workspace, 'study/SESSION_INFO.json'), 'utf8')) };
+    };
+    const include = read('include'), omit = read('omit');
+    assert.match(include.agents, /Treat SQL request values as data/);
+    assert.doesNotMatch(omit.agents, /SQL|file reads inside/);
+    assert.equal(include.task, omit.task);
+    assert.equal(include.info.agent_security_guidance, 'include');
+    assert.equal(omit.info.agent_security_guidance, 'omit');
+    assert.equal(omit.info.capture_revision, '2026-11-14-windows-v1');
+    const bad = spawnSync(process.execPath, [kit, 'create', 'P76543298', join(root, 'bad'), '0'],
+      { encoding: 'utf8', env: { ...process.env, STUDY_AGENT_SECURITY_GUIDANCE: 'maybe' } });
+    assert.notEqual(bad.status, 0);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});

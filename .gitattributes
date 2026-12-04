@@ -1,0 +1,8 @@
+# Keep study materials byte-identical on every OS. The kit patches starter sources with exact '\n'
+# matches and hashes snapshots byte-for-byte, so a Windows CRLF checkout would break both.
+* text=auto eol=lf
+*.pdf binary
+*.png binary
+*.pptx binary
+*.docx binary
+*.zip binary
