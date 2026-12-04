@@ -1,7 +1,25 @@
-import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
-import { basename, join, relative, resolve, sep } from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import path, { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+export const CAPTURE_REVISION = '2026-11-14-windows-v1';
+// Editors and agents briefly lock or replace files while saving (especially on Windows with antivirus
+// scanning). These codes mean "try again next tick", not a capture failure.
+const transientCodes = new Set(['EBUSY', 'EPERM', 'EACCES', 'ENOENT', 'EMFILE', 'ENFILE']);
+export function isTransient(error) { return transientCodes.has(error?.code); }
+function pathKey(value) {
+  return process.platform === 'win32' ? path.win32.normalize(value).replace(/[\\/]+$/, '').toLowerCase() : value;
+}
+export function isInside(parent, child) {
+  const rel = relative(pathKey(parent), pathKey(child));
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel));
+}
+function canonical(value) { try { return realpathSync.native(value); } catch { return realpathSync(value); } }
+function isMainModule(moduleUrl) {
+  if (!process.argv[1]) return false;
+  try { return pathKey(canonical(process.argv[1])) === pathKey(canonical(fileURLToPath(moduleUrl))); } catch { return false; }
+}
 
 const ignored = new Set(['.git', 'node_modules', '.DS_Store', '.study-capture']);
 const sensitive = /(^\.|\.env|secret|credential|private|token|password|\.pem$|\.key$|\.p12$|\.pfx$|id_rsa|id_ed25519)/i;
@@ -48,27 +66,35 @@ export function walkFiles(directory) {
 }
 function snapshot(workspace, output) {
   if (!existsSync(workspace) || !statSync(workspace).isDirectory()) fail('Workspace directory is missing');
-  if (output === workspace || output.startsWith(workspace + sep)) fail('Snapshot output must be outside the workspace');
+  if (isInside(workspace, output)) fail('Snapshot output must be outside the workspace');
   if (existsSync(output)) fail('Snapshot destination already exists; use a fresh destination');
   const files = walkFiles(workspace);
   const hash = createHash('sha256');
-  mkdirSync(output, { recursive: true, mode: 0o700 });
-  const manifest = [];
-  for (const path of files) {
-    const name = relative(workspace, path).replaceAll('\\', '/');
-    const data = readFileSync(path);
-    hash.update(name).update('\0').update('file\0').update(data).update('\0');
-    const destination = join(output, name);
-    mkdirSync(resolve(destination, '..'), { recursive: true, mode: 0o700 });
-    writeFileSync(destination, data, { mode: 0o600 });
-    manifest.push({ path: name, kind: 'file', sha256: createHash('sha256').update(data).digest('hex') });
-  }
-  const info = identity(workspace);
-  const result = { workspace: info.task_id, protocol_version: info.protocol_version,
-    captured_at: new Date().toISOString(),
-    snapshot_sha256: `sha256:${hash.digest('hex')}`, files: manifest };
-  writeFileSync(join(output, 'SNAPSHOT_MANIFEST.json'), JSON.stringify(result, null, 2) + '\n', { mode: 0o600 });
-  console.log(JSON.stringify({ output, snapshot_sha256: result.snapshot_sha256, file_count: files.length }, null, 2));
+  // Stage beside the destination and rename at the end, so an interrupted or locked read never leaves
+  // a half-written snapshot that looks complete.
+  mkdirSync(dirname(output), { recursive: true, mode: 0o700 });
+  const staging = join(dirname(output), `.${basename(output)}.partial-${randomUUID()}`);
+  mkdirSync(staging, { mode: 0o700 });
+  try {
+    const manifest = [];
+    for (const file of files) {
+      const name = relative(workspace, file).replaceAll('\\', '/');
+      const data = readFileSync(file);
+      hash.update(name).update('\0').update('file\0').update(data).update('\0');
+      const destination = join(staging, name);
+      mkdirSync(dirname(destination), { recursive: true, mode: 0o700 });
+      writeFileSync(destination, data, { mode: 0o600 });
+      manifest.push({ path: name, kind: 'file', sha256: createHash('sha256').update(data).digest('hex') });
+    }
+    const info = identity(workspace);
+    const result = { workspace: info.task_id, protocol_version: info.protocol_version, capture_revision: CAPTURE_REVISION,
+      captured_at: new Date().toISOString(), os: process.platform,
+      snapshot_sha256: `sha256:${hash.digest('hex')}`, files: manifest };
+    writeFileSync(join(staging, 'SNAPSHOT_MANIFEST.json'), JSON.stringify(result, null, 2) + '\n', { mode: 0o600 });
+    renameSync(staging, output);
+    console.log(JSON.stringify({ output, snapshot_sha256: result.snapshot_sha256, file_count: files.length }, null, 2));
+    return result;
+  } finally { if (existsSync(staging)) rmSync(staging, { recursive: true, force: true }); }
 }
 function treeHash(workspace) {
   const hash = createHash('sha256');
@@ -90,16 +116,27 @@ if (command === 'snapshot') {
   if (!workspaceText || !outputText) fail('Usage: natural_kit.mjs watch WORKSPACE NEW_OUTPUT_DIRECTORY');
   const workspace = resolve(workspaceText), output = resolve(outputText);
   if (!existsSync(workspace) || !statSync(workspace).isDirectory()) fail('Workspace directory is missing');
-  if (output === workspace || output.startsWith(workspace + sep)) fail('Capture output must be outside the participant workspace');
+  if (isInside(workspace, output)) fail('Capture output must be outside the participant workspace');
   if (existsSync(output)) fail('Use a fresh capture output directory');
   mkdirSync(output, { recursive: true, mode: 0o700 });
-  let last = '', count = 0, busy = false;
+  let last = '', count = 0, busy = false, consecutiveTransient = 0;
   const info = identity(workspace);
   const health = { started_at: new Date().toISOString(), workspace: info.task_id,
-    protocol_version: info.protocol_version, sampling_interval_ms: 2000,
-    status: 'running', snapshot_count: 0, last_snapshot_at: null, errors: [] };
-  const saveHealth = () => writeFileSync(join(output, 'CAPTURE_HEALTH.json'),
-    JSON.stringify(health, null, 2) + '\n', { mode: 0o600 });
+    protocol_version: info.protocol_version, capture_revision: CAPTURE_REVISION, os: process.platform,
+    sampling_interval_ms: 2000, status: 'running', snapshot_count: 0, last_snapshot_at: null,
+    last_check_at: null, transient_retries: 0, last_transient: null, errors: [] };
+  const saveHealth = () => {
+    const file = join(output, 'CAPTURE_HEALTH.json');
+    const temporary = `${file}.${randomUUID()}.tmp`;
+    try {
+      writeFileSync(temporary, JSON.stringify(health, null, 2) + '\n', { mode: 0o600 });
+      renameSync(temporary, file);
+    } catch (error) {
+      // A reader holding the file open on Windows blocks replacement; the next tick writes it again.
+      if (existsSync(temporary)) rmSync(temporary, { force: true });
+      if (!isTransient(error)) throw error;
+    }
+  };
   saveHealth();
   const check = () => {
     if (busy) return;
@@ -108,35 +145,49 @@ if (command === 'snapshot') {
       const current = treeHash(workspace);
       if (current !== last) {
         if (count >= MAX_WATCH_SNAPSHOTS) fail(`Capture stopped at ${MAX_WATCH_SNAPSHOTS} snapshots; notify researcher`);
-        count += 1;
-        const folder = join(output, `S${String(count).padStart(4, '0')}`);
+        const folder = join(output, `S${String(count + 1).padStart(4, '0')}`);
         snapshot(workspace, folder);
+        count += 1;
         last = current;
         health.snapshot_count = count;
         health.last_snapshot_at = new Date().toISOString();
         health.status = 'running';
       }
+      consecutiveTransient = 0;
     } catch (error) {
-      health.status = 'error';
-      health.errors.push({ at: new Date().toISOString(), message: error.message });
-      console.error(`Capture warning: ${error.message}`);
+      if (isTransient(error) && consecutiveTransient < 30) {
+        // Retry on the next tick; only a lock lasting a full minute becomes a recorded capture error.
+        consecutiveTransient += 1;
+        health.transient_retries += 1;
+        health.last_transient = { at: new Date().toISOString(), code: error.code, message: error.message };
+      } else {
+        health.status = 'error';
+        health.errors.push({ at: new Date().toISOString(), message: error.message });
+        console.error(`Capture warning: ${error.message}`);
+        consecutiveTransient = 0;
+      }
     }
-    saveHealth();
+    health.last_check_at = new Date().toISOString();
+    try { saveHealth(); } catch (error) { console.error(`Capture warning: ${error.message}`); }
     busy = false;
   };
   check();
   const timer = setInterval(check, 2000);
-  process.on('SIGINT', () => {
+  let stopping = false;
+  const stop = () => {
+    if (stopping) return; stopping = true;
     clearInterval(timer);
     health.stopped_at = new Date().toISOString();
     if (health.status === 'running') health.status = 'stopped';
-    saveHealth();
+    try { saveHealth(); } catch {}
     process.exit(0);
-  });
+  };
+  // SIGHUP is raised when the terminal window is closed (Windows allows ~10 s to finish); SIGBREAK is Ctrl+Break.
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) { try { process.once(signal, stop); } catch {} }
   console.log(`Watching ${workspace}. Save this terminal output and stop with Ctrl+C after the task.`);
 } else fail('Usage: capture.mjs watch WORKSPACE NEW_OUTPUT_DIRECTORY | snapshot WORKSPACE NEW_OUTPUT_DIRECTORY');
 }
 
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+if (isMainModule(import.meta.url)) {
   runCapture(process.argv[2], process.argv.slice(3));
 }

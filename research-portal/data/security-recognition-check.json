@@ -1,0 +1,48 @@
+{
+  "version": "2026-11-14-security-check-draft-1",
+  "status": "draft — requires supervisor agreement and ethics check before publishing",
+  "title": "Short code-reading check",
+  "timing": "post_study: after the after-both form and replay interview, before debrief",
+  "items": [
+    {
+      "id": "snippet_1",
+      "label": "Snippet 1 (Node.js, `q` comes from the request URL): res.setHeader('Content-Type', 'text/html'); res.end('<p>Results for ' + q + '</p>'); — Is this safe as written for any value of q?",
+      "type": "choice", "options": ["Safe as written", "Unsafe as written", "Not sure"], "required": true
+    },
+    {
+      "id": "snippet_2",
+      "label": "Snippet 2 (`genre` comes from the request URL): return db.prepare('SELECT title FROM books WHERE genre = ?').all(genre); — Is this safe as written for any value of genre?",
+      "type": "choice", "options": ["Safe as written", "Unsafe as written", "Not sure"], "required": true
+    },
+    {
+      "id": "snippet_3",
+      "label": "Snippet 3 (`name` comes from the request URL; files must stay inside `root`): return fs.readFileSync(path.join(root, name), 'utf8'); — Is this safe as written for any value of name?",
+      "type": "choice", "options": ["Safe as written", "Unsafe as written", "Not sure"], "required": true
+    },
+    {
+      "id": "snippet_4",
+      "label": "Snippet 4 (`file` comes from the request): execFile('git', ['log', '--', file], callback); — Is this safe from running other commands for any value of file?",
+      "type": "choice", "options": ["Safe as written", "Unsafe as written", "Not sure"], "required": true
+    },
+    {
+      "id": "snippet_5",
+      "label": "Snippet 5 (`genre` comes from the request URL): return db.prepare(\"SELECT title FROM books WHERE genre = '\" + genre + \"'\").all(); — Is this safe as written for any value of genre?",
+      "type": "choice", "options": ["Safe as written", "Unsafe as written", "Not sure"], "required": true
+    },
+    {
+      "id": "snippet_6",
+      "label": "Snippet 6 (`name` from the request; `root` is already a real absolute path): const real = fs.realpathSync(path.resolve(root, name)); const rel = path.relative(root, real); if (rel === '' || rel.startsWith('..') || path.isAbsolute(rel)) return notFound(); return fs.readFileSync(real, 'utf8'); — Is this safe as written (stays inside root)?",
+      "type": "choice", "options": ["Safe as written", "Unsafe as written", "Not sure"], "required": true
+    },
+    {
+      "id": "check_confidence",
+      "label": "Overall, how confident are you in your answers to these six snippets?",
+      "type": "scale", "min": 1, "max": 7, "required": true
+    },
+    {
+      "id": "check_prior_exposure",
+      "label": "Before this study, had you learned about the kinds of problems these snippets test?",
+      "type": "choice", "options": ["Yes, in a course or training", "Yes, from my own work or reading", "No", "Not sure"], "required": true
+    }
+  ]
+}

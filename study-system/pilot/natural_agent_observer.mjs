@@ -1,36 +1,86 @@
 import { createHash, randomUUID } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, linkSync, lstatSync, mkdirSync, readFileSync, readdirSync,
   realpathSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import path, { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// Capture-script revision, independent of the frozen research protocol version.
+export const CAPTURE_REVISION = '2026-11-14-windows-v1';
 const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 const MAX_OUTPUT_BYTES = 40 * 1024 * 1024;
 const MAX_CONVERSATIONS = 10;
+// A running watcher rewrites its health file every second; this long without a poll means it was killed.
+export const STALE_WATCHER_MS = 15_000;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const now = () => new Date().toISOString();
 const hash = (data) => createHash('sha256').update(data).digest('hex');
 const roots = () => ['antigravity', 'antigravity-ide', 'antigravity-cli'].map((name) => join(homedir(), '.gemini', name));
-const json = (path) => JSON.parse(readFileSync(path, 'utf8'));
-function privateDirectory(path) { mkdirSync(path, { recursive: true, mode: 0o700 }); }
-function atomicJson(path, value) {
-  const temporary = `${path}.${randomUUID()}.tmp`;
-  writeFileSync(temporary, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
-  renameSync(temporary, path);
+const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const transientCodes = new Set(['EPERM', 'EBUSY', 'EACCES']);
+function privateDirectory(folder) { mkdirSync(folder, { recursive: true, mode: 0o700 }); }
+function pause(ms) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); }
+// Windows refuses to replace a file another process (antivirus, a `status` reader) has open; retry briefly.
+function renameWithRetry(from, to) {
+  for (let attempt = 0; ; attempt += 1) {
+    try { return renameSync(from, to); }
+    catch (error) { if (!transientCodes.has(error.code) || attempt >= 9) throw error; pause(25 * (attempt + 1)); }
+  }
 }
-function publishOnce(path, value) {
-  const temporary = `${path}.${randomUUID()}.tmp`;
+function atomicJson(file, value) {
+  const temporary = `${file}.${randomUUID()}.tmp`;
+  writeFileSync(temporary, JSON.stringify(value, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+  try { renameWithRetry(temporary, file); }
+  finally { if (existsSync(temporary)) try { unlinkSync(temporary); } catch {} }
+}
+function publishOnce(file, value) {
+  const text = JSON.stringify(value) + '\n';
+  const temporary = `${file}.${randomUUID()}.tmp`;
   try {
-    writeFileSync(temporary, JSON.stringify(value) + '\n', { flag: 'wx', mode: 0o600 });
-    try { linkSync(temporary, path); } catch (error) { if (error.code !== 'EEXIST') throw error; }
-  } finally { if (existsSync(temporary)) unlinkSync(temporary); }
+    writeFileSync(temporary, text, { flag: 'wx', mode: 0o600 });
+    try { linkSync(temporary, file); }
+    catch (error) {
+      if (error.code === 'EEXIST') return;
+      // Hard links are unavailable on FAT/exFAT drives and some network shares: fall back to exclusive create.
+      if (!['EPERM', 'ENOTSUP', 'EXDEV', 'EINVAL', 'ENOSYS'].includes(error.code)) throw error;
+      try { writeFileSync(file, text, { flag: 'wx', mode: 0o600 }); }
+      catch (fallback) { if (fallback.code !== 'EEXIST') throw fallback; }
+    }
+  } finally { if (existsSync(temporary)) try { unlinkSync(temporary); } catch {} }
+}
+
+// --- Cross-platform path identity ---------------------------------------------------------------
+// Antigravity may report workspace/transcript paths as file:// URIs, with forward slashes, or with a
+// different drive-letter case from Node's own paths. Windows file names are case-insensitive.
+export function pathFromHost(value, platform = process.platform) {
+  if (typeof value !== 'string' || value === '') throw new Error('Missing path from host');
+  const api = platform === 'win32' ? path.win32 : path.posix;
+  let text = value;
+  if (/^file:/i.test(text)) text = fileURLToPath(text, { windows: platform === 'win32' });
+  return api.resolve(text);
+}
+export function pathKey(value, platform = process.platform) {
+  if (platform !== 'win32') return path.posix.normalize(value);
+  return path.win32.normalize(value).replace(/[\\/]+$/, '').toLowerCase();
+}
+export function samePath(left, right, platform = process.platform) {
+  return pathKey(left, platform) === pathKey(right, platform);
+}
+function canonical(value) {
+  try { return realpathSync.native(value); } catch { return realpathSync(value); }
+}
+export function isInside(parent, child, platform = process.platform) {
+  const api = platform === 'win32' ? path.win32 : path.posix;
+  const rel = api.relative(pathKey(parent, platform), pathKey(child, platform));
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${api.sep}`) && !api.isAbsolute(rel));
 }
 function outside(workspace, output) {
-  const rel = relative(workspace, output);
-  if (rel === '' || (!rel.startsWith(`..${sep}`) && rel !== '..' && !isAbsolute(rel))) {
-    throw new Error('Agent capture output must be outside the coding workspace');
-  }
+  if (isInside(workspace, output)) throw new Error('Agent capture output must be outside the coding workspace');
+}
+export function isMainModule(moduleUrl, argv1 = process.argv[1]) {
+  if (!argv1) return false;
+  try { return samePath(canonical(argv1), canonical(fileURLToPath(moduleUrl))); } catch { return false; }
 }
 function freshOutput(workspace, outputText) {
   let output = resolve(outputText);
@@ -42,23 +92,24 @@ function freshOutput(workspace, outputText) {
   for (const folder of ['events', 'registry', 'hook-errors', 'conversations']) privateDirectory(join(output, folder));
   return output;
 }
-function expandHome(path) {
-  if (path.startsWith('~/') || path.startsWith('~\\')) return join(homedir(), path.slice(2));
-  if (!isAbsolute(path)) throw new Error('Transcript path must be absolute');
-  return resolve(path);
+function expandHome(text) {
+  if (text.startsWith('~/') || text.startsWith('~\\')) return join(homedir(), text.slice(2));
+  const resolved = /^file:/i.test(text) ? pathFromHost(text) : text;
+  if (!isAbsolute(resolved)) throw new Error('Transcript path must be absolute');
+  return resolve(resolved);
 }
-export function validateTranscript(path, conversationId, allowedRoots = roots()) {
-  if (typeof path !== 'string' || !uuid.test(conversationId || '')) throw new Error('Invalid conversation/transcript identity');
-  const expanded = expandHome(path);
-  const expected = allowedRoots.flatMap((root) => ['transcript.jsonl', 'transcript_full.jsonl'].map((filename) =>
-    join(resolve(root), 'brain', conversationId, '.system_generated', 'logs', filename)));
-  if (!expected.includes(expanded)) throw new Error('Transcript is outside the registered Antigravity conversation path');
+export function validateTranscript(transcriptPath, conversationId, allowedRoots = roots()) {
+  if (typeof transcriptPath !== 'string' || !uuid.test(conversationId || '')) throw new Error('Invalid conversation/transcript identity');
+  const reported = expandHome(transcriptPath);
+  const candidates = allowedRoots.flatMap((root) => ['transcript.jsonl', 'transcript_full.jsonl'].map((filename) =>
+    ({ root, file: join(resolve(root), 'brain', conversationId, '.system_generated', 'logs', filename) })));
+  const match = candidates.find((candidate) => samePath(candidate.file, reported));
+  if (!match) throw new Error('Transcript is outside the registered Antigravity conversation path');
+  // Use our own spelling of the path so registrations compare equal across drive-letter/URI variants.
+  const expanded = match.file;
   if (existsSync(expanded)) {
     if (!lstatSync(expanded).isFile() || lstatSync(expanded).isSymbolicLink()) throw new Error('Transcript is not a regular file');
-    const root = allowedRoots.find((candidate) => ['transcript.jsonl', 'transcript_full.jsonl'].some((filename) =>
-      expanded === join(resolve(candidate), 'brain', conversationId, '.system_generated', 'logs', filename)));
-    const rel = relative(realpathSync(root), realpathSync(expanded));
-    if (rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) throw new Error('Transcript resolves outside its approved root');
+    if (!isInside(canonical(match.root), canonical(expanded))) throw new Error('Transcript resolves outside its approved root');
   }
   return expanded;
 }
@@ -67,15 +118,45 @@ function taskInfo(workspace) {
   if (!/^[A-Z0-9-]{3,30}-T[12]$/.test(info.task_id || '')) throw new Error('Invalid study task identity');
   return info;
 }
-function quote(path) {
-  if (process.platform === 'win32') {
-    if (/["%!\r\n]/.test(path)) throw new Error('This Windows path needs an individually tested hook configuration');
-    return `"${path}"`;
+// The hook runner's shell is not documented per OS. On Windows it may be cmd.exe (with or without /s)
+// or PowerShell. A command whose first token is unquoted works in all three: cmd only strips quotes
+// when the line *starts* with one, and PowerShell treats a leading quoted string as a value, not a
+// program. So Windows uses `node` from PATH plus a quoted script path; setup self-tests it.
+const windowsUnsafe = /["%!$`^\r\n]/;
+function posixQuote(text) { return `'${text.replaceAll("'", "'\\''")}'`; }
+export function hookCommand(script, event, { platform = process.platform, nodePath = process.execPath } = {}) {
+  if (platform === 'win32') {
+    if (windowsUnsafe.test(script)) throw new Error('Move the study folder to a path without " % ! $ ` ^ characters, then run setup again');
+    return `node "${script}" hook ${event}`;
   }
-  return `'${path.replaceAll("'", "'\\''")}'`;
+  return `${posixQuote(nodePath)} ${posixQuote(script)} hook ${event}`;
 }
-export function setupObserver(workspaceText, outputText, nodePath = process.execPath) {
-  const workspace = realpathSync(resolve(workspaceText));
+function shellVariants(command, platform) {
+  if (platform !== 'win32') return [{ shell: 'sh -c', file: '/bin/sh', args: ['-c', command] }];
+  const system = process.env.SystemRoot || 'C:\\Windows';
+  return [
+    { shell: 'cmd.exe /d /s /c', file: process.env.ComSpec || join(system, 'System32', 'cmd.exe'), args: ['/d', '/s', '/c', `"${command}"`], verbatim: true },
+    { shell: 'cmd.exe /c', file: process.env.ComSpec || join(system, 'System32', 'cmd.exe'), args: ['/d', '/c', command], verbatim: true },
+    { shell: 'powershell -Command', file: 'powershell.exe', args: ['-NoProfile', '-NonInteractive', '-Command', command] }
+  ];
+}
+// Runs the configured hook command through each plausible host shell with a harmless `selftest` event.
+export function selfTestHook(workspaceText, platform = process.platform) {
+  const workspace = canonical(resolve(workspaceText));
+  const command = hookCommand(join(workspace, 'study', 'agent-observer.mjs'), 'selftest', { platform });
+  return shellVariants(command, platform).map((variant) => {
+    const result = spawnSync(variant.file, variant.args, { cwd: workspace, input: '{}', encoding: 'utf8',
+      timeout: 10_000, windowsVerbatimArguments: Boolean(variant.verbatim), windowsHide: true });
+    let parsed = null;
+    try { parsed = JSON.parse((result.stdout || '').trim().split('\n').at(-1)); } catch {}
+    const major = Number(/^v(\d+)/.exec(parsed?.node_version || '')?.[1]);
+    return { shell: variant.shell, ok: parsed?.study_observer_selftest === 'ok' && major >= 24,
+      node_version: parsed?.node_version ?? null,
+      detail: result.error?.message || (parsed ? (major >= 24 ? null : 'node on PATH is older than 24') : (result.stderr || '').trim().slice(0, 300) || `exit ${result.status}`) };
+  });
+}
+export function setupObserver(workspaceText, outputText, nodePath = process.execPath, platform = process.platform) {
+  const workspace = canonical(resolve(workspaceText));
   const info = taskInfo(workspace);
   const hooksPath = join(workspace, '.agents', 'hooks.json');
   if (existsSync(join(workspace, '.agents')) && lstatSync(join(workspace, '.agents')).isSymbolicLink()) throw new Error('Hooks directory cannot be a symlink');
@@ -84,7 +165,7 @@ export function setupObserver(workspaceText, outputText, nodePath = process.exec
   if (!hooks || typeof hooks !== 'object' || Array.isArray(hooks)) throw new Error('Existing hooks configuration is not an object');
   if (hooks['study-natural-observer']) throw new Error('Study observer already configured; use a fresh study project for a new session');
   const script = join(workspace, 'study', 'agent-observer.mjs');
-  const command = (event) => ({ type: 'command', command: `${quote(nodePath)} ${quote(script)} hook ${event}`, timeout: 2 });
+  const command = (event) => ({ type: 'command', command: hookCommand(script, event, { platform, nodePath }), timeout: 2 });
   hooks['study-natural-observer'] = {
     SessionStart: [command('session_start')], PreInvocation: [command('invocation_start')],
     PostInvocation: [command('invocation_end')],
@@ -92,38 +173,51 @@ export function setupObserver(workspaceText, outputText, nodePath = process.exec
   };
   const output = freshOutput(workspace, outputText);
   privateDirectory(join(workspace, '.study-observer'));
-  const config = { task_id: info.task_id, protocol_version: info.protocol_version,
-    workspace, output, configured_at: now(), capture_scope: 'fresh registered study conversations only' };
+  const config = { task_id: info.task_id, protocol_version: info.protocol_version, capture_revision: CAPTURE_REVISION,
+    workspace, output, configured_at: now(), os: platform, capture_scope: 'fresh registered study conversations only' };
   atomicJson(join(workspace, '.study-observer', 'config.json'), config);
   privateDirectory(dirname(hooksPath));
   atomicJson(hooksPath, hooks);
   return config;
 }
-export function restartObserver(workspaceText, outputText) {
-  const workspace = realpathSync(resolve(workspaceText));
+export function restartObserver(workspaceText, outputText, clock = Date.now) {
+  const workspace = canonical(resolve(workspaceText));
   const info = taskInfo(workspace);
   const configPath = join(workspace, '.study-observer', 'config.json');
   const previous = json(configPath);
-  if (previous.workspace !== workspace || previous.task_id !== info.task_id ||
+  if (!samePath(previous.workspace, workspace) || previous.task_id !== info.task_id ||
       previous.protocol_version !== info.protocol_version) throw new Error('Observer setup does not match this workspace');
   const healthPath = join(previous.output, 'AGENT_CAPTURE_HEALTH.json');
-  if (!existsSync(healthPath) || json(healthPath).status === 'running') {
-    throw new Error('Stop the previous agent watcher with Ctrl+C before restarting');
+  if (!existsSync(healthPath)) throw new Error('Stop the previous agent watcher with Ctrl+C before restarting');
+  const previousHealth = json(healthPath);
+  let interrupted = null;
+  if (previousHealth.status === 'running') {
+    // A closed terminal window (common on Windows) kills the watcher without Ctrl+C. If it has not
+    // polled recently it is not running: record that separately and leave its evidence untouched.
+    const lastPoll = Date.parse(previousHealth.last_poll_at || previousHealth.started_at || '');
+    const age = clock() - lastPoll;
+    if (!Number.isFinite(age) || age < STALE_WATCHER_MS) throw new Error('Stop the previous agent watcher with Ctrl+C before restarting');
+    interrupted = { detected_at: now(), last_poll_at: previousHealth.last_poll_at ?? null, seconds_since_poll: Math.round(age / 1000),
+      note: 'Watcher stopped without Ctrl+C (terminal closed or process killed). Its health file was left unchanged; records after last_poll_at may be missing from this folder.' };
+    publishOnce(join(previous.output, 'INTERRUPTED_WATCHER.json'), interrupted);
   }
   const hooks = json(join(workspace, '.agents', 'hooks.json'));
   if (!hooks['study-natural-observer']) throw new Error('Study observer hook is not configured');
   const output = freshOutput(workspace, outputText);
-  const config = { ...previous, output, previous_output: previous.output,
-    restarted_at: now(), capture_scope: 'fresh registered study conversations only' };
+  const config = { ...previous, output, previous_output: previous.output, capture_revision: CAPTURE_REVISION,
+    previous_interrupted: Boolean(interrupted), restarted_at: now(), capture_scope: 'fresh registered study conversations only' };
   atomicJson(configPath, config);
   return config;
 }
 export function observeHook(config, event, input, allowedRoots = roots()) {
   if (!['session_start', 'invocation_start', 'invocation_end', 'tool_completed', 'agent_stop'].includes(event)) throw new Error('Unsupported observer event');
-  if (!Array.isArray(input.workspacePaths) || input.workspacePaths.length !== 1 ||
-      realpathSync(resolve(input.workspacePaths[0])) !== realpathSync(config.workspace)) {
+  if (!Array.isArray(input.workspacePaths) || input.workspacePaths.length !== 1) {
     throw new Error('Hook belongs to a different or multi-workspace conversation');
   }
+  let reported;
+  try { reported = canonical(pathFromHost(input.workspacePaths[0])); }
+  catch { throw new Error('Hook belongs to a different or multi-workspace conversation'); }
+  if (!samePath(reported, canonical(config.workspace))) throw new Error('Hook belongs to a different or multi-workspace conversation');
   const id = input.conversationId;
   const path = validateTranscript(input.transcriptPath, id, allowedRoots);
   const registrationPath = join(config.output, 'registry', `${id}.json`);
@@ -150,7 +244,7 @@ export class TranscriptCollector {
     this.path = join(config.output, 'AGENT_TRANSCRIPT.jsonl');
     if (existsSync(this.path)) throw new Error('Agent transcript output already exists; preserve it and use a fresh session');
     this.health = { task_id: config.task_id, protocol_version: config.protocol_version, started_at: now(),
-      status: 'running', poll_interval_ms: 1000, conversations: 0, transcript_records: 0, hook_events: 0,
+      capture_revision: CAPTURE_REVISION, status: 'running', poll_interval_ms: 1000, conversations: 0, transcript_records: 0, hook_events: 0,
       source_rewrites: 0, last_poll_at: null, os: process.platform, node_version: process.version,
       errors: [], timestamp_semantics: 'observed_at_utc is collection time; original timestamps remain inside raw transcript records' };
     this.write({ kind: 'study_agent_capture', task_id: config.task_id, protocol_version: config.protocol_version,
@@ -255,6 +349,18 @@ async function main() {
   if (command === 'setup') {
     if (!argument) throw new Error('Usage: node study/agent-observer.mjs setup ../TASK-ID-agent');
     const config = setupObserver(workspace, argument);
+    const results = selfTestHook(workspace);
+    atomicJson(join(config.output, 'HOOK_SELFTEST.json'), { tested_at: now(), os: process.platform,
+      capture_revision: CAPTURE_REVISION, results });
+    for (const result of results) console.log(`Hook self-test via ${result.shell}: ${result.ok ? 'OK' : `FAILED (${result.detail})`}`);
+    if (!results.some((result) => result.ok)) {
+      console.error(process.platform === 'win32'
+        ? 'The hook command could not start Node.js 24. Check that `node --version` works in a NEW terminal; if you installed Node after opening Antigravity, quit and reopen Antigravity. Tell the researcher before coding.'
+        : 'The hook command could not start Node.js 24. Tell the researcher before coding.');
+      process.exitCode = 2;
+    } else if (!results.every((result) => result.ok)) {
+      console.log('At least one shell works. Tell the researcher which self-test failed; the agent-hook check after your first prompt confirms the one Antigravity uses.');
+    }
     console.log(`Observer configured for ${config.task_id}. Confirm study-natural-observer is enabled in Antigravity Hooks, then run node study/agent-observer.mjs watch before starting a fresh conversation.`);
     console.log(`Agent evidence directory: ${config.output}`);
   } else if (command === 'restart') {
@@ -262,6 +368,10 @@ async function main() {
     const config = restartObserver(workspace, argument);
     console.log(`Observer restarted with fresh evidence directory: ${config.output}`);
     console.log('Run node study/agent-observer.mjs watch, then start a fresh Antigravity conversation. Keep the previous evidence directory.');
+  } else if (command === 'hook' && argument === 'selftest') {
+    // Used only by setup to prove the configured command line reaches this script; records nothing and
+    // does not wait on stdin (a shell that does not forward stdin would otherwise hang the test).
+    process.stdout.write(JSON.stringify({ study_observer_selftest: 'ok', node_version: process.version }) + '\n');
   } else if (command === 'hook') {
     // Fail open to agent operation; retain diagnostic errors for the researcher.
     let config;
@@ -286,14 +396,21 @@ async function main() {
   } else if (command === 'watch') {
     const config = json(join(workspace, '.study-observer', 'config.json'));
     const collector = new TranscriptCollector(config);
-    collector.poll();
-    const timer = setInterval(() => collector.poll(), 1000);
-    const stop = () => { clearInterval(timer); const health = collector.finish(); console.log(JSON.stringify(health, null, 2)); process.exit(health.status === 'stopped' ? 0 : 1); };
-    process.once('SIGINT', stop); process.once('SIGTERM', stop);
+    const safePoll = () => { try { collector.poll(); } catch (error) { collector.warning('poll', error.message); } };
+    safePoll();
+    const timer = setInterval(safePoll, 1000);
+    let stopping = false;
+    const stop = () => {
+      if (stopping) return; stopping = true; clearInterval(timer);
+      const health = collector.finish(); console.log(JSON.stringify(health, null, 2));
+      process.exit(health.status === 'stopped' ? 0 : 1);
+    };
+    // SIGHUP: terminal window closed (Windows gives ~10 s before termination). SIGBREAK: Ctrl+Break on Windows.
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) { try { process.once(signal, stop); } catch {} }
     console.log('Waiting for a fresh study conversation. Leave this terminal running; stop with Ctrl+C after the agent is idle and the final rating is saved.');
   } else if (command === 'status') {
     const config = json(join(workspace, '.study-observer', 'config.json'));
     console.log(JSON.stringify(json(join(config.output, 'AGENT_CAPTURE_HEALTH.json')), null, 2));
   } else throw new Error('Usage: agent-observer.mjs setup NEW_OUTPUT_DIRECTORY | restart NEW_OUTPUT_DIRECTORY | watch | status');
 }
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) await main();
+if (isMainModule(import.meta.url)) await main();

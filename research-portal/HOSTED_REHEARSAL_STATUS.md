@@ -4,6 +4,17 @@ Updated 18 October 2026. The hosted portal at **https://nimnapathum.tech** is ru
 
 The current release includes the revised task contrast, researcher code timeline, phase-specific cohort analytics, participant analysis, and append-only reviewed security outcomes. Existing participant accounts were labelled `legacy` by migration `004`; new accounts choose `rehearsal`, `pilot`, or `main`. Migration `005` stores reviewed outcomes. Use a new participant assignment to receive the revised package; an existing cached ZIP cannot change. See [CURRENT_STUDY.md](../CURRENT_STUDY.md).
 
+## Next release: November 2026 refinements (prepared, not yet deployed)
+
+Prepared 4 December 2026 from the design refinements in [DESIGN_REFINEMENTS_2026-11.md](../DESIGN_REFINEMENTS_2026-11.md). Not live until it is merged to `origin/main` and `scripts/deploy-hosted.sh` reports success. It contains:
+
+- Migration `006_post_study_stage.sql`, which adds a `post_study` questionnaire stage. The deploy script applies it with `npm run db:migrate`. It only widens a check constraint; existing rows are unchanged.
+- Post-study forms open only after the participant's after-both form is saved, both in the API and on the dashboard and forms pages.
+- A draft `security-recognition-check` form (R4). The deploy script does **not** seed forms. After a successful deploy, run `npm run db:seed` once as `studyapp` in the new release's `research-portal` directory. The seed is idempotent. The form stays a **draft** and participants never see it until a researcher publishes it, which should happen only after supervisor/ethics agreement. The answer key stays in `study-system/instruments/NATURAL_SECURITY_CHECK.md`.
+- Task packages with capture revision `2026-11-14-windows-v1`, which adds Windows-safe hooks, a hook self-test, stale-watcher restart and lock-tolerant snapshots, plus the `STUDY_AGENT_SECURITY_GUIDANCE` switch (default `include`). ZIPs that were already generated stay frozen with the old scripts, so give a new assignment to anyone who needs the Windows kit.
+
+After deploying, run the smoke checks below from the new release directory. Then download one new package and check that `study/SESSION_INFO.json` shows `capture_revision: 2026-11-14-windows-v1`. Finally, update the first paragraph of this file with the release path and commit.
+
 ## What is working now
 
 The API and web services are active. Public login returns HTTP 200 and private researcher routes redirect without a session. A disposable hosted test passed both task ZIP downloads, package freezing, both after-task forms, **six evidence receipts per task**, both submissions, the final form, researcher Drive-link entry, code-inspection page, cohort and participant analytics pages, and archive/hash audits. The assessment API is registered and local validation tests pass; no real reviewed outcomes have been entered for hosted participants. The portal did not execute participant code. The test does not establish the quality of a real Google Meet recording or actual Antigravity capture.
@@ -41,7 +52,7 @@ For future pushed releases, use [HOSTED_DEPLOY_SCRIPT.md](HOSTED_DEPLOY_SCRIPT.m
 Run when no participant is active. The scripts use disposable accounts and remove their evidence; the assignment check briefly reserves and cancels the newest SQLite allocation, so do not create another account concurrently.
 
 ```sh
-cd /srv/security-trust/releases/f83c14b-r1/research-portal
+cd /srv/security-trust/releases/CURRENT_RELEASE/research-portal   # the path printed by deploy-hosted.sh
 PORTAL_BASE_URL=https://nimnapathum.tech node --env-file=.env scripts/smoke-assignment.mjs
 PORTAL_BASE_URL=https://nimnapathum.tech node --env-file=.env scripts/smoke-natural.mjs
 ```

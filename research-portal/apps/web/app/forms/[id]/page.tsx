@@ -26,6 +26,10 @@ export default async function FormPage({ params, searchParams }: {
     return <Shell user={user}><div className="alert">Complete both tasks, their evidence uploads, and their after-task forms first.</div>
       <Link href="/dashboard">Return to your study session</Link></Shell>;
   }
+  if (form.stage === 'post_study' && !dashboard.questionnaires.some((row) => row.stage === 'after_both' && row.response_id)) {
+    return <Shell user={user}><div className="alert">Complete the final session form first.</div>
+      <Link href="/dashboard">Return to your study session</Link></Shell>;
+  }
   return <Shell user={user}><div className="hero"><div><p className="eyebrow">{form.stage.replace('_', ' ')} · version {form.version}</p>
     <h1>{form.title}</h1><p>{selectedTask ? `For ${selectedTask.external_task_id}. ` : ''}Please answer from your own experience. You may skip optional text questions.</p></div></div>
     {form.stage === 'after_task' && process.env.STUDY_PROTOCOL === 'natural' && selectedTask && <p>

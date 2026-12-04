@@ -47,7 +47,7 @@ export function QuestionnaireBuilder({ rows }: { rows: Row[] }) {
       <label>Slug (reuse to create a new version)<input value={slug} placeholder="auto from title" onChange={(event) => setSlug(event.target.value)} /></label></div>
     <label>When shown<select value={stage} onChange={(event) => setStage(event.target.value)}>
       <option value="pre_task">Before tasks</option><option value="after_task">After each task</option>
-      <option value="after_both">After both tasks</option><option value="interview">Interview</option></select></label>
+      <option value="after_both">After both tasks</option><option value="post_study">Post-study (after the after-both form)</option><option value="interview">Interview</option></select></label>
     {items.map((item, index) => <div className="subcard stack" key={index}><div className="row"><strong>Question {index + 1}</strong>
       <button className="button secondary" type="button" disabled={items.length === 1} onClick={() => setItems(items.filter((_, position) => position !== index))}>Remove</button></div>
       <div className="grid two"><label>Question ID<input required value={item.id} onChange={(event) => update(index, { id: event.target.value })} /></label>

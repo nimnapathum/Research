@@ -23,6 +23,12 @@ The exploration brief omits some functional edge cases that the acceleration bri
 
 The local interface is deliberately thin. `recordPort.rows/row` forwards SQL and optional bound values to SQLite; `documentPort` exposes root, canonical path and UTF-8 reading but applies no path policy. It does not implant a vulnerability. Actual agent-origin vulnerability exposure must be established from transcript/video and code history; final security requires independent probes and review.
 
+## Security affordance check (refinement R3)
+
+The interface is thin, but it is not neutral about *how easy the safe route is*. `rows({ statement, values })` names bound values in its signature, and `canonicalPath()` names canonicalisation. The acceleration route relies on developers or the agent knowing `prepare(...).all(value)` and `realpathSync` plus a containment check. If the exploration package makes the secure implementation shorter or more obvious, a security difference could reflect affordance rather than work structure.
+
+Before freezing, write one **minimal secure** and one **minimal vulnerable** reference implementation for each of the four project × condition packages. Record for each: lines changed, APIs used, and whether the secure version is longer than the vulnerable one. Then compare agent-alone vulnerable rates between conditions in the [agent-only baseline](study-system/pilot/AGENT_BASELINE_PROTOCOL.md). A difference of ≥ 0.2 for a class, or a clear length/visibility asymmetry, triggers revision or an explicit confound statement. Do this before the pilot and do not tune it on participant outcomes. The reference solutions also serve P0 gate 2 (probe validation).
+
 ## Pilot and version rules
 
 1. Generate and inspect all four new package combinations. Confirm baseline behaviour, expected initially failing feature tests, and independent security probes against secure and vulnerable reference implementations.
