@@ -13,7 +13,7 @@ Check these criteria against the institution's approved protocol before inviting
 
 ## Exclusion and measurement
 
-Exclude direct contributors to the study tasks, candidate pool or hidden oracles, and anyone who has seen the answer key. Do not exclude a person solely for prior AI-coding use unless the approved protocol specifies an experience ceiling. Record IDE, agent, JavaScript and security experience in the pre-task form. Analyze or describe these as possible explanations for misses; do not equate a missed vulnerability with overtrust. [Kaur](../../REFERENCES.md) supports transparent security-study sampling and [Danilova](../../REFERENCES.md) supports screening actual programming experience.
+Exclude direct contributors to the study tasks, candidate pool or hidden oracles, and anyone who has seen the answer key. Do not exclude a person solely for prior AI-coding use unless the approved protocol specifies an experience ceiling. Record IDE, agent, JavaScript and security experience in the pre-task form. Analyze or describe these as possible explanations for misses; do not equate a missed vulnerability with overtrust. [Kaur](../../docs/references.md) supports transparent security-study sampling and [Danilova](../../docs/references.md) supports screening actual programming experience.
 
 ## Invitation text for approval
 

@@ -54,12 +54,33 @@ function statuses(profile, complement = false) {
   };
 }
 
-export function assignmentFor(participantId, ordinal, seed) {
+export function sequenceIndex(tasks) {
+  const first = [...tasks].sort((a, b) => a.task_order - b.task_order)[0];
+  return sequences.findIndex(([[project, condition]]) => project === first?.project_id && condition === first?.condition);
+}
+
+// sequenceCounts (optional) holds how many participants of the same study phase already have each
+// project/condition sequence. The least-used sequence wins, so a phase stays balanced even when other
+// phases (rehearsal accounts, pilots) used part of the same allocation block. Ties keep the blocked cell.
+export function assignmentFor(participantId, ordinal, seed, sequenceCounts = null) {
   if (!/^P[0-9]{3,}$/.test(participantId) || !Number.isInteger(ordinal) || ordinal < 0) {
     throw new Error('Invalid participant ID or assignment ordinal');
   }
   const block = Math.floor(ordinal / 16);
-  const cell = shuffledBlock(seed, block)[ordinal % 16];
+  const cell = { ...shuffledBlock(seed, block)[ordinal % 16] };
+  if (sequenceCounts) {
+    if (!Array.isArray(sequenceCounts) || sequenceCounts.length !== 4 ||
+        sequenceCounts.some((count) => !Number.isInteger(count) || count < 0)) {
+      throw new Error('Invalid sequence counts');
+    }
+    const fewest = Math.min(...sequenceCounts);
+    if (sequenceCounts[cell.sequence] !== fewest) {
+      const random = rng(`${seed}:balance:${ordinal}`);
+      const candidates = [0, 1, 2, 3].filter((index) => sequenceCounts[index] === fewest);
+      cell.sequence = candidates[Math.floor(random() * candidates.length)];
+      cell.balanced = true;
+    }
+  }
   return {
     block,
     cell,

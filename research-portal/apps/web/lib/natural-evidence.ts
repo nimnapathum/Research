@@ -1,8 +1,10 @@
 import 'server-only';
+import { execFile } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { constants } from 'node:fs';
+import { constants, existsSync } from 'node:fs';
 import { access, chmod, link, mkdir, open, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
+import { promisify } from 'node:util';
 
 export const evidenceKinds = {
   capture_zip: 500 * 1024 * 1024,
@@ -45,12 +47,30 @@ async function structured(folder: string, kind: EvidenceKind) {
   try { return JSON.parse(await readFile(join(folder, `${kind}.data`), 'utf8')) as Record<string, unknown>; }
   catch { return null; }
 }
+// Study files that participants have uploaded in place of AGENT_TRANSCRIPT.jsonl, recognised by shape.
+function misplacedStudyFile(object: Record<string, unknown>) {
+  if (object.filename === 'AGENT_TRANSCRIPT.jsonl' && 'sha256' in object) return 'AGENT_CAPTURE_MANIFEST.json';
+  if ('transcript_records' in object && 'hook_events' in object) return 'AGENT_CAPTURE_HEALTH.json';
+  if ('snapshot_sha256' in object && Array.isArray(object.files)) return 'SNAPSHOT_MANIFEST.json';
+  if ('sql_probability_pct' in object) return 'the security rating';
+  if ('snapshot_count' in object) return 'CAPTURE_HEALTH.json';
+  return null;
+}
 async function agentCaptureSummary(path: string, taskId: string) {
   const text = (await readFile(path, 'utf8')).trim();
   if (!text) throw new Error('Agent transcript has no readable content');
   const lines = text.split(/\r?\n/);
+  let whole: unknown = null;
+  try { whole = JSON.parse(text); } catch {}
+  if (whole && typeof whole === 'object' && !Array.isArray(whole)) {
+    const wrong = misplacedStudyFile(whole as Record<string, unknown>);
+    if (wrong) throw new Error(`This is ${wrong}, not the agent transcript. Upload ${taskId}-agent/AGENT_TRANSCRIPT.jsonl.`);
+  }
   let header: Record<string, unknown>;
   try { header = JSON.parse(lines[0]); } catch { return { format: 'manual_export' }; }
+  if (header && typeof header === 'object' && typeof header.task_id === 'string' && header.task_id !== taskId) {
+    throw new Error(`This agent transcript was recorded for ${String(header.task_id).slice(0, 20)}, not ${taskId}. Upload ${taskId}-agent/AGENT_TRANSCRIPT.jsonl.`);
+  }
   if (header?.kind !== 'study_agent_capture') return { format: 'manual_export' };
   const records = lines.map((line) => JSON.parse(line) as Record<string, unknown>);
   const health = records.at(-1)!;
@@ -65,6 +85,30 @@ async function agentCaptureSummary(path: string, taskId: string) {
     conversations: health.conversations, errors: health.errors,
     timestamp_semantics: health.timestamp_semantics };
 }
+const runFile = promisify(execFile);
+const inspector = [process.cwd(), resolve(/* turbopackIgnore: true */ process.cwd(), '..'),
+  resolve(/* turbopackIgnore: true */ process.cwd(), '../../..')]
+  .map((base) => resolve(/* turbopackIgnore: true */ base, 'study-system/analysis/inspect_natural_code.py'))
+  .find((path) => existsSync(path));
+// Read-only identity check of an uploaded ZIP (never extracted or run). Rejects code history or a final
+// snapshot recorded for another task, and the two ZIPs swapped. Skipped where the inspector is absent.
+async function checkZipIdentity(kind: 'capture_zip' | 'final_zip', path: string, taskId: string) {
+  if (!inspector) return null;
+  let output: string;
+  try {
+    output = (await runFile('python3', ['-I', inspector, '--check', kind, path, taskId],
+      { encoding: 'utf8', timeout: 60000, maxBuffer: 64 * 1024 })).stdout;
+  } catch (error) {
+    const stdout = String((error as { stdout?: string }).stdout || '');
+    let message = '';
+    try { message = String((JSON.parse(stdout) as { error?: string }).error || ''); } catch {}
+    if (message) throw new Error(message);
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null; // python3 missing on this host
+    throw new Error('The ZIP could not be checked; compress the original folder again and retry');
+  }
+  return JSON.parse(output) as { snapshot_sha256?: string; final_snapshot_sha256?: string };
+}
+
 export async function naturalEvidenceStatus(participantCode: string, taskId: string) {
   const folder = taskFolder(participantCode, taskId);
   const items = Object.fromEntries(await Promise.all(requiredEvidence.map(async (kind) =>
@@ -160,6 +204,13 @@ export async function saveNaturalEvidence(participantCode: string, taskId: strin
     if (['final_manifest', 'rating_json', 'capture_health'].includes(kind)) {
       const object = JSON.parse(await readFile(temporary, 'utf8')) as Record<string, unknown>;
       validateJson(kind, object, taskId);
+    }
+    if (kind === 'capture_zip' || kind === 'final_zip') {
+      const checked = await checkZipIdentity(kind, temporary, taskId);
+      const manifest = kind === 'final_zip' && checked ? await structured(folder, 'final_manifest') : null;
+      if (manifest && checked?.snapshot_sha256 && manifest.snapshot_sha256 !== checked.snapshot_sha256) {
+        throw new Error('This final ZIP does not match the SNAPSHOT_MANIFEST.json already uploaded for this task');
+      }
     }
     const agentSummary = kind === 'agent_transcript' ? await agentCaptureSummary(temporary, taskId) : null;
     const sha256 = hash.digest('hex');

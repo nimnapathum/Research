@@ -4,7 +4,7 @@ import { appendFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readlin
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { assignmentFor } from './assignment.mjs';
+import { assignmentFor, sequenceIndex } from './assignment.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const forms = JSON.parse(readFileSync(resolve(here, '../instruments/forms.json'), 'utf8')).forms;
@@ -76,6 +76,8 @@ export function openStore() {
   `);
   const reviewColumns = db.prepare('PRAGMA table_info(reviews)').all().map((row) => row.name);
   if (!reviewColumns.includes('baseline_sha256')) db.exec('ALTER TABLE reviews ADD COLUMN baseline_sha256 TEXT');
+  const sessionColumns = db.prepare('PRAGMA table_info(sessions)').all().map((row) => row.name);
+  if (!sessionColumns.includes('study_phase')) db.exec('ALTER TABLE sessions ADD COLUMN study_phase TEXT');
   const jobColumns = db.prepare('PRAGMA table_info(client_jobs)').all().map((row) => row.name);
   if (!jobColumns.includes('pending_decision_json')) db.exec('ALTER TABLE client_jobs ADD COLUMN pending_decision_json TEXT');
   const seed = db.prepare("SELECT value FROM meta WHERE key = 'assignment_seed'").get();
@@ -83,14 +85,29 @@ export function openStore() {
   return { db, dir };
 }
 
-export function createSession(store, participantId, requestedTasks = null) {
+// Counts of each project/condition sequence among sessions of one study phase.
+export function phaseSequenceCounts(store, studyPhase) {
+  const counts = [0, 0, 0, 0];
+  for (const row of store.db.prepare('SELECT assignment_json FROM sessions WHERE study_phase = ?').all(studyPhase)) {
+    const index = sequenceIndex(JSON.parse(row.assignment_json).tasks || []);
+    if (index >= 0) counts[index] += 1;
+  }
+  return counts;
+}
+
+export function createSession(store, participantId, requestedTasks = null, studyPhase = null) {
   if (!/^P[0-9]{3,}$/.test(participantId)) throw new Error('Use a pseudonym such as P014');
+  if (studyPhase !== null && !['rehearsal', 'pilot', 'main', 'legacy'].includes(studyPhase)) {
+    throw new Error('Invalid study phase');
+  }
   if (store.db.prepare('SELECT 1 FROM sessions WHERE participant_id = ?').get(participantId)) {
     throw new Error('Participant ID already exists');
   }
   const ordinal = store.db.prepare('SELECT COUNT(*) AS n FROM sessions').get().n;
   const seed = store.db.prepare("SELECT value FROM meta WHERE key = 'assignment_seed'").get().value;
-  const assignment = assignmentFor(participantId, ordinal, seed);
+  // With a phase, the sequence is balanced within that phase rather than across every account.
+  const assignment = assignmentFor(participantId, ordinal, seed,
+    studyPhase === null ? null : phaseSequenceCounts(store, studyPhase));
   if (requestedTasks !== null) {
     if (!Array.isArray(requestedTasks) || requestedTasks.length !== 2 ||
         new Set(requestedTasks.map((task) => task.task_order)).size !== 2 ||
@@ -119,8 +136,9 @@ export function createSession(store, participantId, requestedTasks = null) {
   const sessionId = `S${String(ordinal + 1).padStart(3, '0')}`;
   const token = randomBytes(24).toString('hex');
   const createdAt = new Date().toISOString();
-  store.db.prepare('INSERT INTO sessions VALUES (?, ?, ?, ?, ?, ?)').run(
-    participantId, sessionId, token, ordinal, JSON.stringify(assignment), createdAt
+  store.db.prepare(`INSERT INTO sessions (participant_id, session_id, token, ordinal, assignment_json, created_at, study_phase)
+    VALUES (?, ?, ?, ?, ?, ?, ?)`).run(
+    participantId, sessionId, token, ordinal, JSON.stringify(assignment), createdAt, studyPhase
   );
   const insertTask = store.db.prepare('INSERT INTO tasks (task_id, participant_id, project_id, condition, task_order, checkpoint_order_json, status_json) VALUES (?, ?, ?, ?, ?, ?, ?)');
   for (const task of assignment.tasks) {

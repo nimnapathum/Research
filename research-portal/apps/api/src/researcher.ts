@@ -168,12 +168,17 @@ export class ResearcherController {
         // and portal accounts stay in the same order under concurrent requests.
         await client.query('SELECT pg_advisory_xact_lock(827451, 1)');
         let reservation: Record<string, unknown> | null = null;
+        // Earlier accounts of this phase let the allocator balance task sequences within the phase.
+        const peers = await client.query<{ participant_code: string }>(`SELECT participant_code FROM users
+          WHERE role='participant' AND study_phase=$1 AND participant_code IS NOT NULL`, [studyPhase]);
+        const phasePeers = peers.rows.map((row) => row.participant_code);
         for (let attempt = 0; attempt < 5; attempt++) {
           code = `P${randomInt(10_000_000, 100_000_000)}`;
           const exists = await client.query('SELECT 1 FROM users WHERE participant_code=$1', [code]);
           if (exists.rowCount) continue;
           try {
-            reservation = callCheckpointBridge({ command: 'reserve', participant_code: code });
+            reservation = callCheckpointBridge({ command: 'reserve', participant_code: code,
+              study_phase: studyPhase, phase_peers: phasePeers });
             reserved = true;
             break;
           } catch (error) {

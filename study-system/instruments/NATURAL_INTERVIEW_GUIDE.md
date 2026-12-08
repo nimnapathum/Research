@@ -22,4 +22,4 @@ For every selected clip save the exact prompt asked, answer or refusal, video ti
 
 [Barke et al.](https://arxiv.org/abs/2206.15000) supply the known-step versus approach-seeking distinction; [Mozannar et al.](https://arxiv.org/abs/2210.14306) used retrospective activity labels with programming traces; [Khalid et al.](https://arxiv.org/abs/2609.21020) provide precedent for interviewing developers about AI-code security evaluation. Our clip rule and exact prompts require pilot checks for clarity and recall.
 
-The earlier [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md) asks about controlled proposals and is historical for this protocol.
+The earlier [INTERVIEW_GUIDE.md](../../archive/2026-10-13-controlled/instruments/INTERVIEW_GUIDE.md) asks about controlled proposals and is historical for this protocol.

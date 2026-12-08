@@ -1,6 +1,6 @@
 # Capture adapters: what they record
 
-For the installed Antigravity desktop app, use the [desktop quickstart](../pilot/ANTIGRAVITY_DESKTOP_QUICKSTART.md). The `extension/` directory is VS Code extension source, not a desktop Antigravity installer.
+For the installed Antigravity desktop app, use the [desktop quickstart](../../archive/2026-10-13-controlled/pilot/ANTIGRAVITY_DESKTOP_QUICKSTART.md). The `extension/` directory is VS Code extension source, not a desktop Antigravity installer.
 
 For the participant portal route, the downloaded project ZIP includes `study/setup.mjs`, `study/client.mjs`, the workspace hook source, and an **optional** cross-platform `study/pointer_recorder.py`. The setup script checks Node 24 and Git, then writes `.agents/hooks.json` with the participant's actual Node path. The client keeps a connection to the study app, sends workspace hashes, uploads bounded snapshots at review preparation and final submission, and transfers local hook/pointer fallback rows. See the [cross-platform guide](../pilot/CROSS_PLATFORM_CAPTURE.md). This route passed a synthetic two-task loopback test, including pointer-row transfer, but not an exact-host Antigravity or cross-OS rehearsal.
 

@@ -202,7 +202,47 @@ def summarize(initial_zip, final_zip, task_id):
             'note': 'Snapshot intervals and initial-to-final source-line differences; no attribution, security verdict, or verification inference.'}
 
 
+def check_upload(kind, path, task_id):
+    """Upload-time identity check: the ZIP must be this task's code history or final snapshot.
+
+    Catches the pilot mistakes of a Task 1 capture uploaded for Task 2 and the two ZIPs swapped."""
+    if kind == 'capture_zip':
+        try:
+            timeline = capture_timeline(path, task_id)
+        except ValueError as error:
+            if 'identity' in str(error):
+                raise ValueError('This code-history ZIP was recorded for a different task. Upload the %s-capture folder ZIP.' % task_id)
+            raise
+        if not timeline:
+            raise ValueError('This is not a code-history ZIP (no S0001, S0002 ... snapshot folders). Upload the %s-capture folder ZIP.' % task_id)
+        return {'kind': kind, 'task_id': task_id, 'snapshots': len(timeline),
+                'final_snapshot_sha256': timeline[-1]['snapshot_sha256']}
+    if kind == 'final_zip':
+        with zipfile.ZipFile(path) as archive:
+            if any(PurePosixPath(name).name == 'SNAPSHOT_MANIFEST.json' and
+                   any(re.fullmatch(r'S\d{4}', part) for part in PurePosixPath(name).parts)
+                   for name in archive.namelist()):
+                raise ValueError('This is a code-history ZIP, not the final snapshot. Upload the %s-final folder ZIP.' % task_id)
+        try:
+            manifest, _ = snapshot(path)
+        except ValueError as error:
+            if str(error).startswith('Expected one final'):
+                raise ValueError('This is not a final-snapshot ZIP (it has several or no snapshot manifests). Upload the %s-final folder ZIP.' % task_id)
+            raise
+        if manifest.get('workspace') != task_id:
+            raise ValueError('This final-snapshot ZIP belongs to a different task. Upload the %s-final folder ZIP.' % task_id)
+        return {'kind': kind, 'task_id': task_id, 'snapshot_sha256': manifest.get('snapshot_sha256')}
+    raise ValueError('Unsupported upload kind')
+
+
 if __name__ == '__main__':
+    if len(sys.argv) == 5 and sys.argv[1] == '--check':
+        try:
+            print(json.dumps(check_upload(sys.argv[2], sys.argv[3], sys.argv[4])))
+        except (ValueError, KeyError, TypeError, OSError, zipfile.BadZipFile) as error:
+            print(json.dumps({'error': str(error)}))
+            raise SystemExit(1)
+        raise SystemExit(0)
     if len(sys.argv) not in (4, 5) or not sys.argv[3].startswith('P'):
         raise SystemExit('Usage: inspect_natural_code.py CAPTURE_ZIP FINAL_ZIP TASK_ID [SNAPSHOT_ID|--summary]')
     try:

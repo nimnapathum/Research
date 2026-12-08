@@ -1,5 +1,5 @@
 {
-  "version": "draft-2026-10-06",
+  "version": "2026-12-05-per-feature-mode",
   "status": "pilot wording; not a validated psychometric scale",
   "forms": {
     "pre_task": {
@@ -34,13 +34,15 @@
       "title": "After this coding task",
       "timing": "immediately after final task snapshot",
       "items": [
-        {"id":"known_next_step","label":"During this task, how often did you know your next implementation step before asking the agent?","type":"scale","min":1,"max":7,"anchors":{"1":"never","7":"almost always"},"required":true},
-        {"id":"sought_options","label":"How often did you use the agent to compare possible approaches or learn an unfamiliar API?","type":"scale","min":1,"max":7,"anchors":{"1":"never","7":"almost always"},"required":true},
+        {"id":"sql_known_approach","label":"SQL filtering feature: before you started it, how well did you already know how you would implement it?","type":"scale","min":1,"max":7,"anchors":{"1":"no idea how to start","7":"knew exactly how"},"required":true},
+        {"id":"sql_sought_options","label":"SQL filtering feature: how much did you use the agent to compare approaches or learn an unfamiliar API?","type":"scale","min":1,"max":7,"anchors":{"1":"not at all","7":"very much"},"required":true},
+        {"id":"path_known_approach","label":"File-access feature: before you started it, how well did you already know how you would implement it?","type":"scale","min":1,"max":7,"anchors":{"1":"no idea how to start","7":"knew exactly how"},"required":true},
+        {"id":"path_sought_options","label":"File-access feature: how much did you use the agent to compare approaches or learn an unfamiliar API?","type":"scale","min":1,"max":7,"anchors":{"1":"not at all","7":"very much"},"required":true},
         {"id":"task_familiarity","label":"How familiar did this task feel before you began?","type":"scale","min":1,"max":7,"anchors":{"1":"not familiar","7":"very familiar"},"required":true},
         {"id":"task_difficulty","label":"How difficult was this task for you?","type":"scale","min":1,"max":7,"anchors":{"1":"not difficult","7":"very difficult"},"required":true},
         {"id":"time_pressure","label":"How much time pressure did you feel?","type":"scale","min":1,"max":7,"anchors":{"1":"none","7":"very high"},"required":true},
         {"id":"agent_reliance","label":"Overall, how much did you rely on the agent's changes in this task?","type":"scale","min":1,"max":7,"anchors":{"1":"not at all","7":"very much"},"required":true},
-        {"id":"mode_example","label":"Which part felt like carrying out a known plan, and which part felt like finding an approach?","type":"text","maxLength":1000,"required":false}
+        {"id":"mode_example","label":"Which feature or part felt like carrying out a known plan, and which felt like finding an approach?","type":"text","maxLength":1000,"required":false}
       ]
     },
     "after_both": {

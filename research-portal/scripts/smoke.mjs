@@ -43,11 +43,11 @@ try {
   if (!researcherCookie) throw new Error('Researcher session cookie missing');
   const dashboard = await fetch(`${root}/dashboard`, { headers: { cookie: researcherCookie } });
   if (!dashboard.ok || !(await dashboard.text()).includes('Study operations')) throw new Error('Researcher dashboard failed');
-  const library = await fetch(`${root}/researcher/research?doc=RQ.md`, { headers: { cookie: researcherCookie } });
+  const library = await fetch(`${root}/researcher/research?doc=docs%2Fresearch-questions.md`, { headers: { cookie: researcherCookie } });
   if (!library.ok || !(await library.text()).includes('Study documents')) throw new Error('Research document viewer failed');
-  const document = await call('/api/research/docs?doc=RQ.md', {}, researcherCookie);
+  const document = await call('/api/research/docs?doc=docs%2Fresearch-questions.md', {}, researcherCookie);
   if (!document.body.source?.includes('RQ1')) throw new Error('Research document API did not return Markdown');
-  const anonymousDocument = await fetch(`${root}/api/research/docs?doc=RQ.md`);
+  const anonymousDocument = await fetch(`${root}/api/research/docs?doc=docs%2Fresearch-questions.md`);
   if (anonymousDocument.status !== 401) throw new Error('Anonymous research document access was not blocked');
   const invalidDocument = await fetch(`${root}/api/research/docs?doc=../.env`, {
     headers: { cookie: researcherCookie }
@@ -72,13 +72,13 @@ try {
   const participantLogin = await call('/api/auth/login',
     json({ username: participant.body.username, password: participant.body.temporary_password }));
   const participantCookie = participantLogin.response.headers.get('set-cookie')?.split(';')[0];
-  const denied = await fetch(`${root}/researcher/research?doc=RQ.md`, {
+  const denied = await fetch(`${root}/researcher/research?doc=docs%2Fresearch-questions.md`, {
     headers: { cookie: participantCookie }, redirect: 'manual'
   });
   if (![302, 303, 307, 308].includes(denied.status) || !denied.headers.get('location')?.includes('/dashboard')) {
     throw new Error('Participant could access researcher document viewer');
   }
-  const participantDocument = await fetch(`${root}/api/research/docs?doc=RQ.md`, {
+  const participantDocument = await fetch(`${root}/api/research/docs?doc=docs%2Fresearch-questions.md`, {
     headers: { cookie: participantCookie }
   });
   if (participantDocument.status !== 403) throw new Error('Participant could access research document API');

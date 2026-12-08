@@ -1,4 +1,4 @@
-// Agent-only baseline harness (design refinement R1/R2, DESIGN_REFINEMENTS_2026-11.md).
+// Agent-only baseline harness (design refinement R1/R2, archive/2026-10-natural-r3/DESIGN_REFINEMENTS_2026-11.md).
 //
 // Estimates how often the study's coding agent, working alone from one fixed neutral prompt, leaves the
 // SQL and file-access features vulnerable in each project x condition package. This is a descriptive
@@ -61,7 +61,7 @@ function option(args, name, fallback) {
   return index >= 0 ? args[index + 1] : fallback;
 }
 
-export function prepare(outputText, { runs = 20, guidance = 'include' } = {}) {
+export function prepare(outputText, { runs = 20, guidance = 'omit' } = {}) {
   if (!Number.isInteger(runs) || runs < 1 || runs > 99) fail('--runs must be 1–99');
   if (!['include', 'omit'].includes(guidance)) fail('--guidance must be include or omit');
   const output = resolve(outputText);
@@ -174,7 +174,7 @@ async function main() {
   const [command, target, ...args] = process.argv.slice(2);
   if (!target) fail('Usage: agent_baseline.mjs prepare OUT [--runs N] [--guidance include|omit] | collect OUT [--run-tests] | summarise CSV [--markdown FILE]');
   if (command === 'prepare') {
-    console.log(JSON.stringify(prepare(target, { runs: Number(option(args, '--runs', 20)), guidance: option(args, '--guidance', 'include') }), null, 2));
+    console.log(JSON.stringify(prepare(target, { runs: Number(option(args, '--runs', 20)), guidance: option(args, '--guidance', 'omit') }), null, 2));
   } else if (command === 'collect') {
     console.log(JSON.stringify(collect(target, { runTests: args.includes('--run-tests') }), null, 2));
   } else if (command === 'summarise') {

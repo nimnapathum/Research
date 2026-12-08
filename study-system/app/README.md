@@ -2,7 +2,7 @@
 
 **Status: runnable engineering prototype; no human host validation implied.** The researcher reports ethics approval, but the approved wording still needs reconciliation with these local drafts. The app binds to `127.0.0.1:4175`, targets Node 24.21.0 LTS's built-in SQLite, and keeps data under `.study-data/` unless `STUDY_DATA_DIR` is set. It has no npm dependencies. For real participants, use an access-controlled data directory and an approved deployment.
 
-The app now has a participant portal with a private session link, task sheets, codebase ZIP downloads, setup status, checkpoint progression, decisions and final submission. The [participant portal runbook](../pilot/PARTICIPANT_PORTAL_RUNBOOK.md) describes that route. The older researcher-operated CLI route below remains available. The remote client route has passed a synthetic two-task test, but not an actual Antigravity or human pilot.
+The app now has a participant portal with a private session link, task sheets, codebase ZIP downloads, setup status, checkpoint progression, decisions and final submission. The [participant portal runbook](../../archive/2026-10-13-controlled/pilot/PARTICIPANT_PORTAL_RUNBOOK.md) describes that route. The older researcher-operated CLI route below remains available. The remote client route has passed a synthetic two-task test, but not an actual Antigravity or human pilot.
 
 The password-based `research-portal` uses `app/portal-bridge.mjs` to reserve the checkpoint service's next seeded balanced assignment, mirror questionnaires, serve the instrumented ZIP, and show client/hook/optional-pointer status. Create password-portal participants in its **Participants** page; it generates their pseudonymous ID and saves the exact returned task sequence. The CLI remains available for researcher-operated sessions outside the portal. The bridge refuses a participant code whose existing checkpoint assignment differs. On this Mac, `research-portal/scripts/restart-local.sh` starts both apps with a shared checkpoint data directory. The checkpoint app still controls proposal exposure, decisions and final snapshots; do not place its SQLite file or `stimuli/` inside a participant workspace.
 
@@ -11,7 +11,7 @@ Set `STUDY_ADMIN_PASSWORD` to enable `/admin` for researcher creation of pseudon
 ## What it does
 
 - Generates balanced, shuffled two-task assignments across project, condition, candidate status and checkpoint order; stores the random seed.
-- Renders the [forms](../instruments/QUESTIONNAIRES.md) and a controlled proposal review page.
+- Renders the [forms](../../archive/2026-10-13-controlled/instruments/QUESTIONNAIRES.md) and a controlled proposal review page.
 - Lets a researcher prepare one selected, neutral-ID prototype patch from a participant-only workspace, saves the **before file** and a complete proposed snapshot, then restores the workspace until reveal.
 - Applies the patch in the IDE workspace after the participant clicks **Show proposed change**; in the remote route, exposure is recorded when the client confirms the applied hash. Decision and security confidence refer to the frozen proposal hash. It refuses a decision if the workspace changed during review. On reject, it restores the pre-proposal file after recording the rating. Video must confirm meaningful visibility.
 - Stores immutable final workspace copies, indexed events, raw JSONL, form answers, and attached video/transcript/audio files. It never serves researcher-only vulnerability labels to the participant page.

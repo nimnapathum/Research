@@ -7,7 +7,7 @@ import path, { dirname, isAbsolute, join, relative, resolve, sep } from 'node:pa
 import { fileURLToPath } from 'node:url';
 
 // Capture-script revision, independent of the frozen research protocol version.
-export const CAPTURE_REVISION = '2026-11-14-windows-v1';
+export const CAPTURE_REVISION = '2026-12-05-live-check-v1';
 const MAX_SOURCE_BYTES = 20 * 1024 * 1024;
 const MAX_OUTPUT_BYTES = 40 * 1024 * 1024;
 const MAX_CONVERSATIONS = 10;
@@ -343,6 +343,50 @@ export class TranscriptCollector {
   }
 }
 
+// Live go/no-go check for the participant and researcher after the first prompt. A health file alone is
+// not enough: in the 2026-12 pilot four Windows tasks ran to the end with no transcript. The check needs
+// (1) a watcher that polled in the last 15 s, (2) agent hook events, (3) at least one captured user prompt,
+// (4) no hook errors and (5) only the study's fixed agent model.
+export function liveStatus(config, info = {}, clock = Date.now) {
+  const problems = [];
+  const healthPath = join(config.output, 'AGENT_CAPTURE_HEALTH.json');
+  const health = existsSync(healthPath) ? json(healthPath) : null;
+  if (!health) problems.push('The agent watcher has not started. Run `node study/agent-observer.mjs watch` in its own terminal.');
+  else if (health.status !== 'running') problems.push(`The agent watcher is not running (status: ${health.status}).`);
+  else {
+    const age = clock() - Date.parse(health.last_poll_at || health.started_at || '');
+    if (!Number.isFinite(age) || age > STALE_WATCHER_MS) problems.push('The agent watcher stopped polling. Was its terminal closed? Use `restart`, then `watch`.');
+  }
+  const prompts = []; const models = new Set(); let records = 0; let hookEvents = 0;
+  const transcript = join(config.output, 'AGENT_TRANSCRIPT.jsonl');
+  if (existsSync(transcript)) {
+    for (const line of readFileSync(transcript, 'utf8').split('\n')) {
+      if (!line.trim()) continue;
+      let record; try { record = JSON.parse(line); } catch { continue; }
+      if (record.kind === 'hook_event') { hookEvents += 1; if (record.model_name) models.add(record.model_name); }
+      if (record.kind !== 'transcript_record') continue;
+      records += 1;
+      if (record.raw?.type === 'USER_INPUT') {
+        const text = String(record.raw.content ?? '').replace(/<\/?USER_REQUEST>/g, '').trim();
+        prompts.push(text.length > 80 ? `${text.slice(0, 77)}...` : text);
+      }
+    }
+  }
+  const registry = join(config.output, 'registry');
+  const conversations = existsSync(registry) ? readdirSync(registry).filter((file) => file.endsWith('.json')).length : 0;
+  const hookErrors = existsSync(join(config.output, 'hook-errors')) ? readdirSync(join(config.output, 'hook-errors')).filter((file) => file.endsWith('.json')).length : 0;
+  if (!conversations) problems.push('No study conversation is registered. Start a NEW agent conversation in this project after `watch` is running, and check that study-natural-observer is enabled in Antigravity Hooks.');
+  else if (!hookEvents) problems.push('The conversation registered but no agent hook events were collected yet. Wait a few seconds and run status again.');
+  if (conversations && !prompts.length) problems.push('No prompt has been captured yet. Wait for the agent to reply, then run status again. If it stays at zero, tell the researcher before continuing.');
+  if (hookErrors) problems.push(`${hookErrors} hook error(s) were recorded. Tell the researcher.`);
+  const expected = info.agent_model || null;
+  const otherModels = expected ? [...models].filter((model) => model !== expected) : [];
+  if (otherModels.length) problems.push(`The agent used ${otherModels.join(', ')}; this study uses ${expected}. Switch the model in the agent panel and keep it for the whole task.`);
+  return { ok: problems.length === 0, task_id: config.task_id, checked_at: now(), watcher_status: health?.status ?? 'not_started',
+    conversations, transcript_records: records, hook_events: hookEvents, prompts_captured: prompts.length,
+    latest_prompt: prompts.at(-1) ?? null, models_seen: [...models], expected_model: expected, hook_errors: hookErrors, problems };
+}
+
 async function main() {
   const workspace = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const [command, argument] = process.argv.slice(2);
@@ -410,7 +454,17 @@ async function main() {
     console.log('Waiting for a fresh study conversation. Leave this terminal running; stop with Ctrl+C after the agent is idle and the final rating is saved.');
   } else if (command === 'status') {
     const config = json(join(workspace, '.study-observer', 'config.json'));
-    console.log(JSON.stringify(json(join(config.output, 'AGENT_CAPTURE_HEALTH.json')), null, 2));
-  } else throw new Error('Usage: agent-observer.mjs setup NEW_OUTPUT_DIRECTORY | restart NEW_OUTPUT_DIRECTORY | watch | status');
+    const result = liveStatus(config, taskInfo(workspace));
+    if (argument === '--json') console.log(JSON.stringify(result, null, 2));
+    else if (result.ok) {
+      console.log(`CAPTURE OK for ${result.task_id}: ${result.prompts_captured} prompt(s), ${result.transcript_records} transcript records, model ${result.models_seen.join(', ') || 'not reported yet'}.`);
+      console.log(`Latest captured prompt: "${result.latest_prompt}"`);
+      console.log('Check that this is the prompt you just sent, then continue.');
+    } else {
+      console.log(`CAPTURE NOT CONFIRMED for ${result.task_id}. Do not continue the task yet.`);
+      for (const problem of result.problems) console.log(`- ${problem}`);
+    }
+    process.exitCode = result.ok ? 0 : 1;
+  } else throw new Error('Usage: agent-observer.mjs setup NEW_OUTPUT_DIRECTORY | restart NEW_OUTPUT_DIRECTORY | watch | status [--json]');
 }
 if (isMainModule(import.meta.url)) await main();

@@ -81,7 +81,7 @@ test('watcher records initial capture and health status on normal stop', async (
   const health = JSON.parse(readFileSync(join(output, 'CAPTURE_HEALTH.json'), 'utf8'));
   assert.equal(health.snapshot_count, 1);
   assert.deepEqual(health.errors, []);
-  assert.equal(health.capture_revision, '2026-11-14-windows-v1');
+  assert.equal(health.capture_revision, '2026-12-05-live-check-v1');
   // Windows cannot deliver a catchable SIGINT to a child from another process (only a console Ctrl+C
   // can), so kill() terminates it abruptly there; the graceful-stop assertion is POSIX-only.
   if (process.platform !== 'win32') {

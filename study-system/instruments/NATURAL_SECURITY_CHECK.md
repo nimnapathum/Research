@@ -1,6 +1,6 @@
 # Post-study security-recognition check (refinement R4)
 
-**Researcher-only. Draft `2026-11-14-security-check-draft-1`; not yet approved for participants.** Do not publish this form, show this key, or discuss the snippets before both coding tasks, the after-both form and the replay interview are complete. See [design refinements](../../DESIGN_REFINEMENTS_2026-11.md) R4.
+**Researcher-only. Draft `2026-11-14-security-check-draft-1`; not yet approved for participants.** Do not publish this form, show this key, or discuss the snippets before both coding tasks, the after-both form and the replay interview are complete. See [design refinements](../../archive/2026-10-natural-r3/DESIGN_REFINEMENTS_2026-11.md) R4.
 
 ## Purpose and limits
 

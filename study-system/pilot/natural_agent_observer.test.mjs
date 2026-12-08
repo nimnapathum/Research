@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { setupObserver, restartObserver, observeHook, TranscriptCollector, validateTranscript,
-  pathFromHost, samePath, isInside, hookCommand, selfTestHook, STALE_WATCHER_MS } from './natural_agent_observer.mjs';
+  pathFromHost, samePath, isInside, hookCommand, selfTestHook, liveStatus, STALE_WATCHER_MS } from './natural_agent_observer.mjs';
 
 const id = '12345678-1234-1234-1234-123456789abc';
 function fixture() {
@@ -174,4 +174,32 @@ test('a watcher killed by closing its terminal can be restarted once stale, with
   assert.equal(restarted.previous_interrupted, true);
   assert.equal(readFileSync(healthPath, 'utf8'), before);
   assert.match(readFileSync(join(f.config.output, 'INTERRUPTED_WATCHER.json'), 'utf8'), /terminal closed/);
+});
+
+test('live status blocks until a prompt is captured from a polling watcher with the study model', () => {
+  const f = fixture();
+  const info = { agent_model: 'test-model' };
+  const before = liveStatus(f.config, info);
+  assert.equal(before.ok, false);
+  assert.match(before.problems.join(' '), /watcher has not started/);
+  const collector = new TranscriptCollector(f.config, f.roots);
+  collector.poll();
+  const noConversation = liveStatus(f.config, info);
+  assert.equal(noConversation.ok, false);
+  assert.match(noConversation.problems.join(' '), /No study conversation is registered/);
+  observeHook(f.config, 'session_start', f.input, f.roots);
+  writeFileSync(f.source, JSON.stringify({ type: 'USER_INPUT', content: '<USER_REQUEST>\nAdd the topic filter\n</USER_REQUEST>' }) + '\n');
+  collector.poll();
+  const ok = liveStatus(f.config, info);
+  assert.equal(ok.ok, true, ok.problems.join(' '));
+  assert.equal(ok.prompts_captured, 1);
+  assert.equal(ok.latest_prompt, 'Add the topic filter');
+  assert.deepEqual(ok.models_seen, ['test-model']);
+  const wrongModel = liveStatus(f.config, { agent_model: 'gemini-3.8-flash-high' });
+  assert.equal(wrongModel.ok, false);
+  assert.match(wrongModel.problems.join(' '), /this study uses gemini-3.8-flash-high/);
+  const stale = liveStatus(f.config, info, () => Date.now() + STALE_WATCHER_MS + 5000);
+  assert.match(stale.problems.join(' '), /stopped polling/);
+  collector.finish();
+  assert.match(liveStatus(f.config, info).problems.join(' '), /not running/);
 });

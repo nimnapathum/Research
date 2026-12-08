@@ -34,7 +34,17 @@ function atomic(action) {
   }
 }
 if (input.command === 'reserve') {
-  const result = atomic(() => createSession(store, code));
+  const phase = input.study_phase ?? null;
+  const peers = Array.isArray(input.phase_peers) ? input.phase_peers : [];
+  if (peers.some((peer) => !/^P[0-9]{3,}$/.test(String(peer)))) throw new Error('Invalid phase peer code');
+  const result = atomic(() => {
+    // Label earlier accounts of the same phase (created before phases were stored) so they count.
+    if (phase) {
+      const label = store.db.prepare('UPDATE sessions SET study_phase = ? WHERE participant_id = ? AND study_phase IS NULL');
+      for (const peer of peers) label.run(phase, peer);
+    }
+    return createSession(store, code, null, phase);
+  });
   process.stdout.write(JSON.stringify({ participant_code: code, tasks: result.assignment.tasks.map(
     ({ task_id, project_id, condition, task_order, checkpoint_order }) =>
       ({ task_id, project_id, condition, task_order, checkpoint_order })) }));

@@ -11,6 +11,20 @@ The 18 October hosted release has the original phase-specific analytics and revi
 5. After reviewed outcomes are entered, Analytics maps the evidence to RQ1–RQ4. It shows confidence separately on secure and vulnerable features, all assigned final-feature categories, paired vulnerability counts, class-specific denominators and participant-paired Brier differences. The displayed feature Brier score is `(probability_secure/100 - assessed_secure[0 or 1])²`; a task score averages SQL and path, and a participant line requires both task scores. Bootstrap intervals are withheld below three complete pairs. Empty or unassessable features are never labelled secure. Each paired estimate requires both classes to be assessable in both conditions; the Brier estimate additionally requires hash-matched ratings.
 6. The code activity display reads the submitted capture and final ZIPs **without running their code**. It verifies initial and final source hashes, counts source files changed and source lines added/removed between those states, and counts intermediate snapshot intervals whose manifests list a `src/` or `lib/` change. Intermediate interval counts are manifest-based until the separate full archive audit. Activity does not establish an agent-origin change, human review, a security check or a secure outcome. The computed result is cached beside the immutable evidence, keyed by both ZIP receipt hashes and final snapshot hash; a missing or invalid ZIP yields an explicit unavailable state.
 7. Download **feature analysis CSV** for exactly one phase and check its rows against raw receipts and independent review sheets. Prepare the five resolved coding tables: `coding_status.csv`, `episodes.csv`, `checks.csv`, `exposures.csv` and `session_log.csv`. On Analytics, open **Import completed coding tables** and select those files. The portal regenerates `features.csv` from the current phase, runs `natural_behavior_report.py` on the five uploaded tables, retains all inputs plus JSON/Markdown reports, and displays observed-mode shares, reviewed security checks, confirmed agent-origin exposure outcomes, check–outcome association and class-specific process counts. It refuses missing or inconsistent task coverage. If later task or assessment data changes, it marks the report stale until the tables are imported again. Keep coder originals and reconciliation records; the portal cannot infer these behavioural codes automatically. The same script can still be run locally with `--markdown-output` as a cross-check.
+8. Download **analysis workbook (Excel)** on Analytics for the selected phase. The portal runs `study-system/analysis/natural_workbook.py` (Python standard library only; it never runs participant code) on the stored evidence. It returns one `.xlsx` with these sheets:
+   - Summary: formula-based counts and means, plus automatic warnings about missing transcripts, confounded order, provisional labels or no vulnerable cases.
+   - Tasks: timing, confidence, agent activity and self-reported mode.
+   - Confidence: one row per task and weakness class, with Brier formulas.
+   - Paired by condition.
+   - Participants.
+   - Prompts, with home-folder names redacted.
+   - Agent commands.
+   - Code timeline, from the hash-checked snapshots.
+   - Open answers.
+   - Data quality.
+   - About.
+
+   Outcome labels come only from resolved reviewer assessments that match the exact final snapshot; until then they show `pending`. Treat the file as participant data: keep it within the approved team and out of Git.
 
 The live charts do **not** determine observed cognitive mode, human acceptance, verification behavior or agent-origin vulnerability exposure. Code those from the recording, agent transcript, source history and replay interview using [the natural codebook](../study-system/instruments/NATURAL_CODEBOOK.md). The feature CSV is a preparation aid, not an automatic research result. Apply [the analysis plan](../NATURAL_ANALYSIS_PLAN.md) to missingness, reviewer agreement, feature functionality, class contrasts and the final study report.
 

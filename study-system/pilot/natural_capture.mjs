@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, renameS
 import path, { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const CAPTURE_REVISION = '2026-11-14-windows-v1';
+export const CAPTURE_REVISION = '2026-12-05-live-check-v1';
 // Editors and agents briefly lock or replace files while saving (especially on Windows with antivirus
 // scanning). These codes mean "try again next tick", not a capture failure.
 const transientCodes = new Set(['EBUSY', 'EPERM', 'EACCES', 'ENOENT', 'EMFILE', 'ENFILE']);

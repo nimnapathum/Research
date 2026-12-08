@@ -1,4 +1,4 @@
-# Evidence ledger and source limits
+# References
 
 The links below are primary papers or official technical sources. “Use” means the decision they help justify; it does not mean the paper proves this particular protocol is correct. Confirm bibliographic formatting against the final publication before submission.
 
@@ -43,7 +43,7 @@ The links below are primary papers or official technical sources. “Use” mean
 
 ## Original proposal
 
-Researcher-provided PDF: [22000526_Research_Proposal.pdf](</Users/nimnapathum/Trust Calibration in Developer-LLM + SE/LLM4SE/LLM4SE/22000526_Research_Proposal.pdf>). Treat its citations and design claims as historical material; verify each source before carrying it into the final thesis. The current design intentionally supersedes its generic trust, mode-classifier, and correctness-error framing.
+The researcher's original proposal PDF (`22000526_Research_Proposal.pdf`, kept outside this repository). Treat its citations and design claims as historical material; verify each source before carrying it into the final thesis. The current design intentionally supersedes its generic trust, mode-classifier, and correctness-error framing.
 
 ## Sources verified for the natural protocol audit
 
@@ -51,5 +51,3 @@ Checked primary pages on 13 October 2026 for Barke, Perry, Khalid, Mozannar, Tan
 
 - Lakens (2022), [Sample Size Justification](https://doi.org/10.1525/collabra.33267): supports transparent resource/sensitivity/precision arguments; does not prescribe 30 for this design or justify using an unstable small-pilot effect as truth.
 - Gneiting and Raftery (2007), [Strictly Proper Scoring Rules, Prediction, and Estimation](https://doi.org/10.1198/016214506000001437): supports proper probability scoring; does not validate our security-rating wording or make Brier score a pure measure of trust.
-
-See [RESEARCH_AUDIT.md](RESEARCH_AUDIT.md) for the current source-to-refinement mapping.

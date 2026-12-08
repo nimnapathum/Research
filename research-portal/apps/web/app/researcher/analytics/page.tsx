@@ -78,7 +78,10 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           <option value="main">Main study</option><option value="legacy">Legacy unclassified</option>
         </select><button className="button secondary" type="submit">Show phase</button>
         <span className="small muted">Phases are shown separately to protect the main-study analysis.</span>
-        <a className="button secondary" href={`/api/researcher/natural-features?phase=${phase}`}>Download feature analysis CSV</a></form>
+        <a className="button secondary" href={`/api/researcher/natural-features?phase=${phase}`}>Download feature analysis CSV</a>
+        <a className="button secondary" href={`/api/researcher/natural-workbook?phase=${phase}`}
+          title="Excel workbook: summary, tasks, confidence, paired comparison, prompts, agent commands, code timeline, answers and data quality">
+          Download analysis workbook (Excel)</a></form>
       <section className="card" style={{ marginTop: 16 }}><h2>What is ready to interpret?</h2>
         <div className="table-wrap"><table><thead><tr><th>Question</th><th>Current evidence</th><th>Needed before a conclusion</th></tr></thead><tbody>
           <tr><td>RQ1 · Security confidence</td><td>{scored.length}/{cells.length} final features have a matched rating and assessable review; {paired?.participants || 0} complete participant pairs.</td><td>Inspect confidence on secure and vulnerable code separately, missing pairs, and observed-mode coding.</td></tr>
@@ -105,8 +108,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           })} /> : <div className="empty">No final-code ratings uploaded in this phase.</div>}
           <p className="small muted">Mean reported probability (0–100%) for ratings tied to the final snapshot hash. Missing or mismatched ratings are excluded. Confidence alone is not a security or trust result.</p></section></div>
       <div className="grid two" style={{ marginTop: 16 }}><section className="card"><h2>Condition check · reported interaction</h2>
-        <BarChart max={7} rows={scaleRows([{ key: 'known_next_step', label: 'known next step' },
-          { key: 'sought_options', label: 'sought approaches' }])} />
+        <BarChart max={7} rows={scaleRows([{ key: 'sql_known_approach', label: 'SQL knew approach' },
+          { key: 'sql_sought_options', label: 'SQL sought approaches' },
+          { key: 'path_known_approach', label: 'file knew approach' },
+          { key: 'path_sought_options', label: 'file sought approaches' },
+          { key: 'known_next_step', label: 'known next step (pilot form)' },
+          { key: 'sought_options', label: 'sought approaches (pilot form)' }])} />
         <p className="small muted">Mean after-task self-report on a 1–7 scale. These study-created items help check whether the condition worked; they do not assign cognitive mode. Confirm with independent episode coding.</p>
       </section><section className="card"><h2>Condition check · competing explanations</h2>
         <BarChart max={7} rows={scaleRows([{ key: 'task_familiarity', label: 'familiarity' },
@@ -206,7 +213,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
               <p className="small muted">Descriptive association; skill and suspicion may influence both checking and outcome.</p></div></div>
           {coded.report.warnings.length > 0 && <details><summary>{coded.report.warnings.length} analysis warnings</summary><ul>{coded.report.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul></details>}
         </>}
-        {!coded && <p className="small muted">No completed coding report for this phase yet. Use the <Link href="/researcher/research?doc=NATURAL_ANALYSIS_PLAN.md">analysis plan</Link> and coding templates; an empty check table is not a zero-check observation until coding status is complete.</p>}
+        {!coded && <p className="small muted">No completed coding report for this phase yet. Use the <Link href="/researcher/research?doc=docs%2Fmeasures-and-analysis.md">analysis plan</Link> and coding templates; an empty check table is not a zero-check observation until coding status is complete.</p>}
       </section>
       <section className="card" style={{ marginTop: 16 }}><h2>Code change activity from submitted ZIPs</h2>
         <CodeChangePlot rows={changedCode} />
@@ -251,7 +258,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           : <div className="empty">No assigned tasks in this phase.</div>}
       </section>
       <section className="card" style={{ marginTop: 16 }}><h2>Interpretation boundary</h2>
-        <p>Reviewed security outcomes come from researcher-entered records of two independent assessments, never from upload presence. The conditions change both task guidance and interface familiarity; this page cannot attribute differences to a pure mental-state effect. Rehearsal and pilot phases support feasibility checks. Use the <Link href="/researcher/research?doc=NATURAL_ANALYSIS_PLAN.md">analysis plan</Link> for the main participant-paired estimates and missing-data rules.</p>
+        <p>Reviewed security outcomes come from researcher-entered records of two independent assessments, never from upload presence. The conditions change both task guidance and interface familiarity; this page cannot attribute differences to a pure mental-state effect. Rehearsal and pilot phases support feasibility checks. Use the <Link href="/researcher/research?doc=docs%2Fmeasures-and-analysis.md">analysis plan</Link> for the main participant-paired estimates and missing-data rules.</p>
       </section>
     </Shell>;
   }

@@ -56,7 +56,8 @@ export class ParticipantController {
       status,started_at,submitted_at FROM study_tasks WHERE participant_id=$1 ORDER BY task_order`, [user.id]);
     const forms = await this.db.query(`SELECT q.id,q.title,q.stage,q.version,q.schema_json,
       r.id AS response_id,r.task_id AS response_task_id,r.submitted_at
-      FROM questionnaires q LEFT JOIN questionnaire_responses r ON r.questionnaire_id=q.id AND r.participant_id=$1
+      FROM questionnaires q LEFT JOIN (questionnaire_responses r JOIN questionnaires rq ON rq.id=r.questionnaire_id)
+        ON rq.stage=q.stage AND r.participant_id=$1
       WHERE q.status='published' ORDER BY CASE q.stage
       WHEN 'pre_task' THEN 1 WHEN 'after_task' THEN 2 WHEN 'after_both' THEN 3 WHEN 'post_study' THEN 4 ELSE 5 END`, [user.id]);
     const uploads = await this.db.query(`SELECT id,kind,original_filename,imported_count,created_at
@@ -72,8 +73,10 @@ export class ParticipantController {
     const form = await this.db.query(`SELECT id,title,stage,version,schema_json FROM questionnaires
       WHERE id=$1 AND status='published'`, [id]);
     if (!form.rows[0]) throw new NotFoundException('Questionnaire unavailable');
-    const answers = await this.db.query(`SELECT task_id,answers,submitted_at FROM questionnaire_responses
-      WHERE questionnaire_id=$1 AND participant_id=$2 ORDER BY submitted_at`, [id, user.id]);
+    // Answers given to an earlier, archived version of the same stage still count as answered.
+    const answers = await this.db.query(`SELECT r.task_id,r.answers,r.submitted_at FROM questionnaire_responses r
+      JOIN questionnaires rq ON rq.id=r.questionnaire_id
+      WHERE rq.stage=$1 AND r.participant_id=$2 ORDER BY r.submitted_at`, [form.rows[0].stage, user.id]);
     return { ...form.rows[0], schema_json: this.schemaFor(form.rows[0].stage, form.rows[0].schema_json),
       responses: answers.rows };
   }
@@ -105,6 +108,10 @@ export class ParticipantController {
         ON q.id=r.questionnaire_id WHERE r.participant_id=$1 AND q.stage='after_both'`, [user.id]);
       if (!finished.rowCount) throw new BadRequestException('Complete the after-both form first');
     }
+    const earlier = await this.db.query(`SELECT 1 FROM questionnaire_responses r JOIN questionnaires rq
+      ON rq.id=r.questionnaire_id WHERE r.participant_id=$1 AND rq.stage=$2 AND r.task_id IS NOT DISTINCT FROM $3`,
+    [user.id, form.rows[0].stage, body.taskId || null]);
+    if (earlier.rowCount) throw new BadRequestException('This questionnaire was already submitted');
     const answers = validateAnswers(this.schemaFor(form.rows[0].stage, form.rows[0].schema_json), body.answers);
     if (['after_task', 'after_both'].includes(form.rows[0].stage) &&
         process.env.CHECKPOINT_BRIDGE_ENABLED === '1' && process.env.STUDY_PROTOCOL !== 'natural') {

@@ -54,3 +54,35 @@ class SnapshotInspectionTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class UploadCheckTest(unittest.TestCase):
+    def test_upload_identity_rejects_other_tasks_and_swapped_zips(self):
+        from inspect_natural_code import check_upload
+        source = b'export const value = 1;\n'
+        own = manifest(source, '2026-10-18T00:01:00.000Z')
+        other = dict(own, workspace='P12345678-T2')
+        with tempfile.TemporaryDirectory() as folder:
+            def capture(name, record):
+                path = Path(folder, name)
+                with zipfile.ZipFile(path, 'w') as archive:
+                    archive.writestr('S0001/src/example.mjs', source)
+                    archive.writestr('S0001/SNAPSHOT_MANIFEST.json', json.dumps(record))
+                return str(path)
+
+            def final(name, record):
+                path = Path(folder, name)
+                with zipfile.ZipFile(path, 'w') as archive:
+                    archive.writestr('src/example.mjs', source)
+                    archive.writestr('SNAPSHOT_MANIFEST.json', json.dumps(record))
+                return str(path)
+            self.assertEqual(check_upload('capture_zip', capture('c.zip', own), TASK)['snapshots'], 1)
+            self.assertEqual(check_upload('final_zip', final('f.zip', own), TASK)['snapshot_sha256'], own['snapshot_sha256'])
+            with self.assertRaisesRegex(ValueError, 'different task'):
+                check_upload('capture_zip', capture('c2.zip', other), TASK)
+            with self.assertRaisesRegex(ValueError, 'different task'):
+                check_upload('final_zip', final('f2.zip', other), TASK)
+            with self.assertRaisesRegex(ValueError, 'not a code-history ZIP'):
+                check_upload('capture_zip', final('f3.zip', own), TASK)
+            with self.assertRaisesRegex(ValueError, 'code-history ZIP, not the final'):
+                check_upload('final_zip', capture('c3.zip', own), TASK)

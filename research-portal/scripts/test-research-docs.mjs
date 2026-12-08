@@ -41,37 +41,33 @@ try {
     if (response.status !== status) throw new Error(`${path}: expected ${status}, got ${response.status}`);
     return response;
   }
-  await expectStatus('/api/research/docs?doc=RQ.md', '', 401);
-  await expectStatus('/api/research/docs?doc=RQ.md', 'study_sid=participant', 403);
+  const rq = '/api/research/docs?doc=docs%2Fresearch-questions.md';
+  await expectStatus(rq, '', 401);
+  await expectStatus(rq, 'study_sid=participant', 403);
   await expectStatus('/api/research/docs?doc=../.env', 'study_sid=researcher', 404);
-  const document = await expectStatus('/api/research/docs?doc=RQ.md', 'study_sid=researcher', 200);
+  const document = await expectStatus(rq, 'study_sid=researcher', 200);
   if (!(await document.json()).source.includes('RQ1')) throw new Error('Markdown content missing');
-  const current = await expectStatus('/api/research/docs?doc=CURRENT_STUDY.md', 'study_sid=researcher', 200);
-  if (!(await current.json()).source.includes('work-structure')) throw new Error('Current-study evidence map missing');
-  const guide = await expectStatus('/api/research/docs?doc=STUDY_GUIDE.md', 'study_sid=researcher', 200);
-  const guideSource = (await guide.json()).source;
-  if (!guideSource.includes('main-study procedure') || !guideSource.includes('RQ1') ||
-      !guideSource.includes('SCREEN_RECORDING_EVALUATION_PLAN.md') || !guideSource.includes('REFERENCES.md')) {
-    throw new Error('A–Z study guide missing its evidence and source path');
+  const overview = await expectStatus('/api/research/docs?doc=docs%2FREADME.md', 'study_sid=researcher', 200);
+  const overviewSource = (await overview.json()).source;
+  for (const page of ['research-questions.md', 'study-procedure.md', 'task-materials.md', 'measures-and-analysis.md',
+    'pilot-results-and-changes.md', 'running-a-session.md', 'portal-and-deployment.md', 'references.md']) {
+    if (!overviewSource.includes(`](${page})`)) throw new Error(`Overview does not link ${page}`);
+    await expectStatus(`/api/research/docs?doc=docs%2F${page}`, 'study_sid=researcher', 200);
   }
-  const audit = await expectStatus('/api/research/docs?doc=PORTAL_METHOD_AUDIT.md', 'study_sid=researcher', 200);
-  if (!(await audit.json()).source.includes('Portal–methodology inspection')) throw new Error('Portal method audit missing');
-  const workflow = await expectStatus('/api/research/docs?doc=RQ_ANALYTICS_REVIEW.md', 'study_sid=researcher', 200);
-  if (!(await workflow.json()).source.includes('coding_status.csv')) throw new Error('RQ analysis workflow missing');
-  const readiness = await expectStatus('/api/research/docs?doc=PILOT_READINESS_AUDIT_2026-10-18.md', 'study_sid=researcher', 200);
-  if (!(await readiness.json()).source.includes('P0: required before the next real-user pilot')) {
-    throw new Error('Current pilot release gates missing');
+  // Only the curated docs/ set is served; archived and code-side Markdown is not.
+  for (const hidden of ['archive%2F2026-10-natural-r3%2FSTUDY_GUIDE.md', 'study-system%2Fstimuli%2FSTIMULUS_V2.md', 'README.md']) {
+    await expectStatus(`/api/research/docs?doc=${hidden}`, 'study_sid=researcher', 404);
   }
-  const page = await expectStatus('/researcher/research?doc=RQ.md', 'study_sid=researcher', 200);
+  const page = await expectStatus('/researcher/research?doc=docs%2Fresearch-questions.md', 'study_sid=researcher', 200);
   if (!(await page.text()).includes('Study documents')) throw new Error('Research page missing');
   const landing = await expectStatus('/researcher/research', 'study_sid=researcher', 200);
   const landingSource = await landing.text();
-  if (!landingSource.includes('STUDY_GUIDE.md') || !landingSource.includes('Historical designs and status') ||
-      !landingSource.includes('PILOT_READINESS_AUDIT_2026-10-18.md') ||
-      !landingSource.includes('SCREEN_RECORDING_EVALUATION_PLAN.md') ||
-      !landingSource.includes('NATURAL_ANALYSIS_PLAN.md')) {
-    throw new Error('Research landing does not point to the current protocol');
+  if (!landingSource.includes('Study overview (start here)') || !landingSource.includes('Pilot results and changes') ||
+      landingSource.includes('Historical designs and status')) {
+    throw new Error('Research landing does not show the curated document set');
   }
+  const old = await fetch(`${base}/researcher/research?doc=STUDY_GUIDE.md`, { headers: { cookie: 'study_sid=researcher' }, redirect: 'manual' });
+  if (![303, 307, 308].includes(old.status)) throw new Error(`Archived document link should redirect, got ${old.status}`);
   console.log('PASS: research document loading and access controls');
 } finally {
   web.kill('SIGTERM');

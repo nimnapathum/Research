@@ -1,6 +1,6 @@
 # How each checkpoint works
 
-**Controlled-review protocol only.** This file is still packaged by the current exporter. It is not the participant workflow for the proposed [natural-coding pilot](../../NATURAL_WORKFLOW_METHOD.md). Do not distribute this ZIP for that revised pilot until the portal, exporter and instructions have been changed together.
+**Controlled-review protocol only.** This file is still packaged by the current exporter. It is not the participant workflow for the proposed [natural-coding pilot](../../archive/2026-10-13-natural-r2/NATURAL_WORKFLOW_METHOD.md). Do not distribute this ZIP for that revised pilot until the portal, exporter and instructions have been changed together.
 
 You will complete four small feature checkpoints in each project while using the coding agent in agent mode.
 

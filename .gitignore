@@ -13,3 +13,9 @@ tmp/
 research-portal/.local-evidence/
 research-portal/.local-packages/
 research-portal/.local-logs/
+
+# Participant data never goes in Git
+output/pilot-data-*/
+output/main-data-*/
+__pycache__/
+*.pyc

@@ -52,6 +52,18 @@ Synthetic tests cover registration/scope rejection, preserving other hooks, iner
 
 On each intended host, use a synthetic task to make two distinct prompts, get an agent edit and a test run, then stop. Confirm the exact prompts/replies in `raw`, hook timing against the video, source revisions/hashes, final health, portal receipt and researcher retrieval. Record IDE/model/OS versions, source schema and any missing events. Quantitative user-prompt timing requires identifying the actual source timestamp semantics in that rehearsal; use collection time as an interval/proxy only when appropriate. Do not claim precise acceptance latency or automatic mode recognition.
 
+### Live capture check (capture revision `2026-12-05-live-check-v1`)
+
+In the December 2026 pilot, four of six tasks (all on Windows) finished with no agent transcript, and nobody noticed until upload. `status` now checks the live folder instead of printing the health file:
+
+- the watcher polled within the last 15 seconds (a closed terminal fails this);
+- a fresh conversation is registered and has hook events (a disabled hook or a missing `node` fails this);
+- at least one user prompt is in `AGENT_TRANSCRIPT.jsonl`; the latest one is printed so the participant can confirm it is the prompt they just sent;
+- no hook errors were recorded;
+- every model in the hook events equals `agent_model` from `SESSION_INFO.json`.
+
+It prints `CAPTURE OK` (exit 0) or `CAPTURE NOT CONFIRMED` with the fixes (exit 1); `status --json` gives the full result. START_HERE makes the check required after the first prompt and again after any restart. The facilitator should see the `CAPTURE OK` line before the participant continues.
+
 ### Windows support (capture revision `2026-11-14-windows-v1`)
 
 Packages generated from this revision record `capture_revision` in `SESSION_INFO.json` and in every health file. Earlier ZIPs keep their frozen scripts.

@@ -11,7 +11,9 @@ import { serverApi } from '@/lib/server-api';
 import type { StudyUser } from '@/lib/types';
 
 const answers = [
-  ['known_next_step', 'Knew next step'], ['sought_options', 'Sought approaches'],
+  ['sql_known_approach', 'SQL: knew approach'], ['sql_sought_options', 'SQL: sought approaches'],
+  ['path_known_approach', 'File access: knew approach'], ['path_sought_options', 'File access: sought approaches'],
+  ['known_next_step', 'Knew next step (pilot form)'], ['sought_options', 'Sought approaches (pilot form)'],
   ['task_familiarity', 'Task familiarity'], ['task_difficulty', 'Task difficulty'],
   ['time_pressure', 'Time pressure'], ['agent_reliance', 'Agent reliance']
 ] as const;

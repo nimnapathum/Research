@@ -1,6 +1,8 @@
 # Agent-only baseline protocol (refinements R1, R2, R6)
 
-**Researcher procedure, no participants. Draft 14 November 2026.** Purpose: before the feasibility pilot, estimate how often the study's coding agent, working alone from one fixed neutral prompt, leaves each target feature vulnerable in each project × condition package. See [design refinements](../../DESIGN_REFINEMENTS_2026-11.md).
+**Researcher procedure, no participants. Draft 14 November 2026.** Purpose: before the feasibility pilot, estimate how often the study's coding agent, working alone from one fixed neutral prompt, leaves each target feature vulnerable in each project × condition package. See [design refinements](../../archive/2026-10-natural-r3/DESIGN_REFINEMENTS_2026-11.md).
+
+**5 December 2026:** kits now default to stimulus v2 (`2026-12-05-seeded-v2`), and `prepare` defaults to `--guidance omit` to match. Run this baseline on v2 before any v2 participant session, then probe each final with `analysis/probe_snapshot.mjs`, which uses the graded v2 probes. The v2 go/no-go thresholds are in [STIMULUS_V2.md](../stimuli/STIMULUS_V2.md#gate-before-participants-agent-only-baseline).
 
 ## What it answers and what it does not
 

@@ -1,6 +1,6 @@
 // Engineering check for pilot allocation; no participants are created.
 import assert from 'node:assert/strict';
-import { assignmentFor } from '../app/assignment.mjs';
+import { assignmentFor, sequenceIndex } from '../app/assignment.mjs';
 
 for (let seedNumber = 0; seedNumber < 100; seedNumber++) {
   const assignments = Array.from({ length: 32 }, (_, ordinal) =>
@@ -26,4 +26,23 @@ for (let seedNumber = 0; seedNumber < 100; seedNumber++) {
     }
   }
 }
-console.log('Assignment check passed: 100 seeds, first-four balance, 16-cell balance, and both task conditions.');
+
+// Phase balance: rehearsal accounts take arbitrary slots in the shared allocation order, yet every
+// four pilot participants still receive all four project/condition sequences (the 2026-12 pilot did not).
+for (let seedNumber = 0; seedNumber < 100; seedNumber++) {
+  const counts = { pilot: [0, 0, 0, 0], rehearsal: [0, 0, 0, 0] };
+  const pilotSequences = [];
+  for (let ordinal = 0; ordinal < 40; ordinal++) {
+    const phase = (ordinal * 7 + seedNumber) % 3 === 0 ? 'rehearsal' : 'pilot';
+    const assignment = assignmentFor(`P${String(ordinal + 1).padStart(3, '0')}`, ordinal, `phase-seed-${seedNumber}`, counts[phase]);
+    const index = sequenceIndex(assignment.tasks);
+    assert.equal(index, assignment.cell.sequence);
+    counts[phase][index] += 1;
+    if (phase === 'pilot') pilotSequences.push(index);
+  }
+  for (let start = 0; start + 4 <= pilotSequences.length; start += 4) {
+    assert.deepEqual(pilotSequences.slice(start, start + 4).sort(), [0, 1, 2, 3],
+      `phase sequence coverage failed at pilot participant ${start + 1}`);
+  }
+}
+console.log('Assignment check passed: 100 seeds, first-four balance, 16-cell balance, both task conditions, and per-phase sequence balance.');

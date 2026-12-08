@@ -4,12 +4,35 @@ import pg from 'pg';
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is required');
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
 const defaults = JSON.parse(readFileSync('data/default-forms.json', 'utf8'));
+// jsonb does not keep key order, so compare item lists in a key-sorted form.
+const canonical = (value) => Array.isArray(value) ? value.map(canonical)
+  : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, canonical(value[key])]))
+  : value;
+const same = (a, b) => JSON.stringify(canonical(a)) === JSON.stringify(canonical(b));
 try {
   for (const stage of ['pre_task', 'after_task', 'after_both']) {
     const form = defaults.forms[stage];
-    await pool.query(`INSERT INTO questionnaires(slug, title, stage, version, schema_json, status, published_at)
-      VALUES($1,$2,$3,1,$4::jsonb,'published',now()) ON CONFLICT(slug,version) DO NOTHING`,
-    [stage, form.title, stage, JSON.stringify({ items: form.items, source_version: defaults.version })]);
+    const schema = JSON.stringify({ items: form.items, source_version: defaults.version });
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const latest = await client.query(`SELECT id,version,schema_json FROM questionnaires WHERE slug=$1
+        ORDER BY version DESC LIMIT 1 FOR UPDATE`, [stage]);
+      const current = latest.rows[0];
+      if (!current) {
+        await client.query(`INSERT INTO questionnaires(slug, title, stage, version, schema_json, status, published_at)
+          VALUES($1,$2,$3,1,$4::jsonb,'published',now())`, [stage, form.title, stage, schema]);
+      } else if (!same(current.schema_json?.items, form.items)) {
+        // A changed default becomes a new published version. Earlier versions are archived, never edited,
+        // so stored responses keep the exact wording they answered. Run this between sessions only.
+        await client.query(`UPDATE questionnaires SET status='archived' WHERE stage=$1 AND status='published'`, [stage]);
+        await client.query(`INSERT INTO questionnaires(slug, title, stage, version, schema_json, status, published_at)
+          VALUES($1,$2,$3,$4,$5::jsonb,'published',now())`, [stage, form.title, stage, current.version + 1, schema]);
+        console.log(`Published ${stage} version ${current.version + 1} (${defaults.version}); version ${current.version} archived.`);
+      }
+      await client.query('COMMIT');
+    } catch (error) { await client.query('ROLLBACK'); throw error; }
+    finally { client.release(); }
   }
   await pool.query(`INSERT INTO questionnaires(slug,title,stage,version,schema_json,status)
     VALUES('interview-notes','Replay interview notes','interview',1,$1::jsonb,'draft')

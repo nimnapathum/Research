@@ -1,6 +1,6 @@
 # Natural analysis tables
 
-Copy these header-only CSVs into restricted session/analysis storage. They contain no participant results. Follow [NATURAL_ANALYSIS_PLAN.md](../../../NATURAL_ANALYSIS_PLAN.md) and [NATURAL_CODEBOOK.md](../../instruments/NATURAL_CODEBOOK.md).
+Copy these header-only CSVs into restricted session/analysis storage. They contain no participant results. Follow [NATURAL_ANALYSIS_PLAN.md](../../../archive/2026-10-natural-r3/NATURAL_ANALYSIS_PLAN.md) and [NATURAL_CODEBOOK.md](../../instruments/NATURAL_CODEBOOK.md).
 
 For `features.csv`, keep every assigned SQL/path feature, including missing ones. Download a phase-specific prefilled copy from **Researcher → Analytics → Download feature analysis CSV**, then verify it against the raw rating, final manifest and two original review sheets. Condition is `acceleration` or `exploration`; class is `sql` or `path`; project is `A` or `B`; order is 1 or 2. A resolved security label is `target_secure`, `vulnerable`, `not_implemented` or `unassessable`; functionality is `pass`, `fail`, `not_implemented` or `unassessable`. Assessments count only after task submission. Leave the two outcome labels blank when review status is `unreviewed` or `disagreement`; record `not_reviewed`, `task_not_submitted`, or the actual missing reason. Probabilities are 0–100 or blank with a reason; both hashes must be `sha256:` plus 64 hexadecimal characters and agree before scoring. Do not fabricate a label to satisfy the script.
 
