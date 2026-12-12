@@ -1,0 +1,178 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='2300' height='1492' viewBox='0 0 2300 1492' font-family='Helvetica Neue, Helvetica, Arial, sans-serif'>
+<rect width='2300' height='1492' fill='white'/>
+<text x='60' y='64' font-size='30' font-weight='700' fill='#111'>Research approach v4: what changes and the whole method</text>
+<text x='60' y='96' font-size='16' fill='#555'>Security trust in agent-assisted coding · draft for supervisor · 11 December 2026</text>
+<rect x='60' y='116' width='22' height='16' rx='4' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.5'/><text x='90' y='129' font-size='14' fill='#333'>Unchanged from current design</text>
+<rect x='360' y='116' width='22' height='16' rx='4' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.5'/><text x='390' y='129' font-size='14' fill='#333'>New or changed in v4</text>
+<rect x='660' y='116' width='22' height='16' rx='4' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.5'/><text x='690' y='129' font-size='14' fill='#333'>Refine: needs a decision</text>
+<rect x='985.0' y='736.0' width='330' height='110' rx='18' fill='#111' />
+<text x='1150.0' y='769.0' text-anchor='middle' font-size='20' font-weight='600' fill='white'>Security trust in</text>
+<text x='1150.0' y='795.0' text-anchor='middle' font-size='20' font-weight='600' fill='white'>agent-assisted coding</text>
+<text x='1150.0' y='821.0' text-anchor='middle' font-size='13.5' font-weight='400' fill='white'>v4: real repository, real vulnerabilities</text>
+<path d='M985.0 791.0 C972.5 791.0,972.5 333.0,960.0 333.0' fill='none' stroke='#3b7ddd' stroke-width='3'/>
+<rect x='710.0' y='311.0' width='250' height='44' rx='22' fill='#3b7ddd'/><text x='835.0' y='339.0' text-anchor='middle' font-size='16.5' font-weight='700' fill='white'>Why change: issues found</text>
+<path d='M710.0 333.0 C680.0 333.0,680.0 198.0,650.0 198.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='186.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='202.5' font-size='13' fill='#10233f'>0 of 12 pilot features vulnerable (ceiling)</text>
+<path d='M710.0 333.0 C680.0 333.0,680.0 228.0,650.0 228.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='216.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='232.5' font-size='13' fill='#10233f'>Flaws planted by the researcher</text>
+<path d='M710.0 333.0 C680.0 333.0,680.0 258.0,650.0 258.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='246.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='262.5' font-size='13' fill='#10233f'>Toy codebase, a few files</text>
+<path d='M710.0 333.0 C680.0 333.0,680.0 288.0,650.0 288.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='276.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='292.5' font-size='13' fill='#10233f'>SQLi and ../ handled by agents unprompted</text>
+<path d='M710.0 333.0 C680.0 333.0,680.0 318.0,650.0 318.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='306.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='322.5' font-size='13' fill='#10233f'>Mode answers identical in both tasks</text>
+<path d='M710.0 333.0 C680.0 333.0,680.0 348.0,650.0 348.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='336.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='352.5' font-size='13' fill='#10233f'>4 items per person; Brier only</text>
+<path d='M710.0 333.0 C680.0 333.0,680.0 378.0,650.0 378.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='366.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='382.5' font-size='13' fill='#10233f'>4 of 6 transcripts lost (Windows)</text>
+<path d='M710.0 333.0 C680.0 333.0,680.0 408.0,650.0 408.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='396.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='412.5' font-size='13' fill='#10233f'>No preregistration</text>
+<path d='M710.0 333.0 C680.0 333.0,680.0 438.0,650.0 438.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='426.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='442.5' font-size='13' fill='#10233f'>Reviewer agreement not reported</text>
+<path d='M710.0 333.0 C680.0 333.0,680.0 468.0,650.0 468.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='456.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='472.5' font-size='13' fill='#10233f'>Real code is harder to set up</text>
+<path d='M985.0 791.0 C972.5 791.0,972.5 607.0,960.0 607.0' fill='none' stroke='#6a5acd' stroke-width='3'/>
+<rect x='710.0' y='585.0' width='250' height='44' rx='22' fill='#6a5acd'/><text x='835.0' y='613.0' text-anchor='middle' font-size='16.5' font-weight='700' fill='white'>Research questions</text>
+<path d='M710.0 607.0 C680.0 607.0,680.0 532.0,650.0 532.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='520.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='282.0' y='536.5' font-size='13' fill='#333'>Aim: does workflow change security judgement?</text>
+<path d='M710.0 607.0 C680.0 607.0,680.0 562.0,650.0 562.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='550.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='282.0' y='566.5' font-size='13' fill='#333'>RQ1 (primary): confidence vs actual security</text>
+<path d='M710.0 607.0 C680.0 607.0,680.0 592.0,650.0 592.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='580.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='596.5' font-size='13' fill='#10233f'>RQ2: real vulnerability survives or is accepted</text>
+<path d='M710.0 607.0 C680.0 607.0,680.0 622.0,650.0 622.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='610.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='282.0' y='626.5' font-size='13' fill='#333'>RQ3: checks by actor, linked to outcome</text>
+<path d='M710.0 607.0 C680.0 607.0,680.0 652.0,650.0 652.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='640.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='656.5' font-size='13' fill='#10233f'>RQ4: by real vulnerability class (exploratory)</text>
+<path d='M710.0 607.0 C680.0 607.0,680.0 682.0,650.0 682.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='670.0' width='380' height='24' rx='12' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.2'/><text x='282.0' y='686.5' font-size='13' fill='#4a2a07'>Directional hypothesis H1, or estimation only?</text>
+<path d='M985.0 791.0 C972.5 791.0,972.5 836.0,960.0 836.0' fill='none' stroke='#2e9e6e' stroke-width='3'/>
+<rect x='710.0' y='814.0' width='250' height='44' rx='22' fill='#2e9e6e'/><text x='835.0' y='842.0' text-anchor='middle' font-size='16.5' font-weight='700' fill='white'>Threats to validity</text>
+<path d='M710.0 836.0 C680.0 836.0,680.0 746.0,650.0 746.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='734.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='282.0' y='750.5' font-size='13' fill='#333'>Construct: confidence is not trust</text>
+<path d='M710.0 836.0 C680.0 836.0,680.0 776.0,650.0 776.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='764.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='282.0' y='780.5' font-size='13' fill='#333'>Construct: instruction is not a mental mode</text>
+<path d='M710.0 836.0 C680.0 836.0,680.0 806.0,650.0 806.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='794.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='810.5' font-size='13' fill='#10233f'>Construct: model may have memorised the fix</text>
+<path d='M710.0 836.0 C680.0 836.0,680.0 836.0,650.0 836.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='824.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='282.0' y='840.5' font-size='13' fill='#333'>Internal: order and learning (counterbalanced)</text>
+<path d='M710.0 836.0 C680.0 836.0,680.0 866.0,650.0 866.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='854.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='870.5' font-size='13' fill='#10233f'>Internal: setup problems in a real codebase</text>
+<path d='M710.0 836.0 C680.0 836.0,680.0 896.0,650.0 896.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='884.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='900.5' font-size='13' fill='#10233f'>External: one repository, one agent, one cohort</text>
+<path d='M710.0 836.0 C680.0 836.0,680.0 926.0,650.0 926.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='914.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='282.0' y='930.5' font-size='13' fill='#333'>Conclusion: small n, sparse outcomes</text>
+<path d='M985.0 791.0 C972.5 791.0,972.5 1065.0,960.0 1065.0' fill='none' stroke='#c0504d' stroke-width='3'/>
+<rect x='710.0' y='1043.0' width='250' height='44' rx='22' fill='#c0504d'/><text x='835.0' y='1071.0' text-anchor='middle' font-size='16.5' font-weight='700' fill='white'>Ethics and practical</text>
+<path d='M710.0 1065.0 C680.0 1065.0,680.0 990.0,650.0 990.0' fill='none' stroke='#c0504d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='978.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='994.5' font-size='13' fill='#10233f'>Ethics amendment before any session</text>
+<path d='M710.0 1065.0 C680.0 1065.0,680.0 1020.0,650.0 1020.0' fill='none' stroke='#c0504d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1008.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='1024.5' font-size='13' fill='#10233f'>Only disclosed, already-fixed vulnerabilities</text>
+<path d='M710.0 1065.0 C680.0 1065.0,680.0 1050.0,650.0 1050.0' fill='none' stroke='#c0504d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1038.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='1054.5' font-size='13' fill='#10233f'>MIT licence kept, attribution included</text>
+<path d='M710.0 1065.0 C680.0 1065.0,680.0 1080.0,650.0 1080.0' fill='none' stroke='#c0504d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1068.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='282.0' y='1084.5' font-size='13' fill='#333'>Partial disclosure; debrief shows advisories</text>
+<path d='M710.0 1065.0 C680.0 1065.0,680.0 1110.0,650.0 1110.0' fill='none' stroke='#c0504d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1098.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='282.0' y='1114.5' font-size='13' fill='#333'>Make research repository private</text>
+<path d='M710.0 1065.0 C680.0 1065.0,680.0 1140.0,650.0 1140.0' fill='none' stroke='#c0504d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1128.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='1144.5' font-size='13' fill='#10233f'>Prebuilt container, tested on macOS + Windows</text>
+<path d='M985.0 791.0 C972.5 791.0,972.5 1294.0,960.0 1294.0' fill='none' stroke='#7f8c8d' stroke-width='3'/>
+<rect x='710.0' y='1272.0' width='250' height='44' rx='22' fill='#7f8c8d'/><text x='835.0' y='1300.0' text-anchor='middle' font-size='16.5' font-weight='700' fill='white'>Plan once agreed</text>
+<path d='M710.0 1294.0 C680.0 1294.0,680.0 1204.0,650.0 1204.0' fill='none' stroke='#7f8c8d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1192.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='1208.5' font-size='13' fill='#10233f'>1  Confirm Ghost fix matches (run tests)</text>
+<path d='M710.0 1294.0 C680.0 1294.0,680.0 1234.0,650.0 1234.0' fill='none' stroke='#7f8c8d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1222.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='1238.5' font-size='13' fill='#10233f'>2  Derive 6-8 tasks with verified oracles</text>
+<path d='M710.0 1294.0 C680.0 1294.0,680.0 1264.0,650.0 1264.0' fill='none' stroke='#7f8c8d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1252.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='1268.5' font-size='13' fill='#10233f'>3  Agent-only baseline + 30-70% gate</text>
+<path d='M710.0 1294.0 C680.0 1294.0,680.0 1294.0,650.0 1294.0' fill='none' stroke='#7f8c8d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1282.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='1298.5' font-size='13' fill='#10233f'>4  Container on macOS and Windows</text>
+<path d='M710.0 1294.0 C680.0 1294.0,680.0 1324.0,650.0 1324.0' fill='none' stroke='#7f8c8d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1312.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='1328.5' font-size='13' fill='#10233f'>5  Ethics amendment</text>
+<path d='M710.0 1294.0 C680.0 1294.0,680.0 1354.0,650.0 1354.0' fill='none' stroke='#7f8c8d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1342.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='282.0' y='1358.5' font-size='13' fill='#333'>6  Pilot with 4 (one set of sequences)</text>
+<path d='M710.0 1294.0 C680.0 1294.0,680.0 1384.0,650.0 1384.0' fill='none' stroke='#7f8c8d' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='270.0' y='1372.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='282.0' y='1388.5' font-size='13' fill='#10233f'>7  Preregister on OSF, then main study</text>
+<path d='M1315.0 791.0 C1327.5 791.0,1327.5 335.0,1340.0 335.0' fill='none' stroke='#3b7ddd' stroke-width='3'/>
+<rect x='1340.0' y='313.0' width='250' height='44' rx='22' fill='#3b7ddd'/><text x='1465.0' y='341.0' text-anchor='middle' font-size='16.5' font-weight='700' fill='white'>Task materials</text>
+<path d='M1590.0 335.0 C1620.0 335.0,1620.0 185.0,1650.0 185.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='173.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='189.5' font-size='13' fill='#10233f'>Repository: Ghost (MIT, 56k stars)</text>
+<path d='M1590.0 335.0 C1620.0 335.0,1620.0 215.0,1650.0 215.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='203.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='219.5' font-size='13' fill='#10233f'>34 advisories in target classes, 2026</text>
+<path d='M1590.0 335.0 C1620.0 335.0,1620.0 245.0,1650.0 245.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='233.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='249.5' font-size='13' fill='#10233f'>Task = the feature as it was before the fix</text>
+<path d='M1590.0 335.0 C1620.0 335.0,1620.0 275.0,1650.0 275.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='263.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='279.5' font-size='13' fill='#10233f'>Hidden oracle = fix&#x27;s own end-to-end test</text>
+<path d='M1590.0 335.0 C1620.0 335.0,1620.0 305.0,1650.0 305.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='293.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='309.5' font-size='13' fill='#10233f'>Classes: CWE-862/863, 915, 918, 22, 1321</text>
+<path d='M1590.0 335.0 C1620.0 335.0,1620.0 335.0,1650.0 335.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='323.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='339.5' font-size='13' fill='#10233f'>Module X: post delete, role change, profile</text>
+<path d='M1590.0 335.0 C1620.0 335.0,1620.0 365.0,1650.0 365.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='353.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='369.5' font-size='13' fill='#10233f'>Module Y: webhooks SSRF, thumbnails, stats</text>
+<path d='M1590.0 335.0 C1620.0 335.0,1620.0 395.0,1650.0 395.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='383.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='399.5' font-size='13' fill='#10233f'>Review: real vulnerable change vs real safe one</text>
+<path d='M1590.0 335.0 C1620.0 335.0,1620.0 425.0,1650.0 425.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='413.0' width='380' height='24' rx='12' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.2'/><text x='1662.0' y='429.5' font-size='13' fill='#4a2a07'>Gate band 30-70% (docs say 20-80%)</text>
+<path d='M1590.0 335.0 C1620.0 335.0,1620.0 455.0,1650.0 455.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='443.0' width='380' height='24' rx='12' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.2'/><text x='1662.0' y='459.5' font-size='13' fill='#4a2a07'>Keep one v2 class for continuity?</text>
+<path d='M1590.0 335.0 C1620.0 335.0,1620.0 485.0,1650.0 485.0' fill='none' stroke='#3b7ddd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='473.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='1662.0' y='489.5' font-size='13' fill='#333'>Backup repository: Hoppscotch (IDOR)</text>
+<path d='M1315.0 791.0 C1327.5 791.0,1327.5 729.0,1340.0 729.0' fill='none' stroke='#2e9e6e' stroke-width='3'/>
+<rect x='1340.0' y='707.0' width='250' height='44' rx='22' fill='#2e9e6e'/><text x='1465.0' y='735.0' text-anchor='middle' font-size='16.5' font-weight='700' fill='white'>Study procedure</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 549.0,1650.0 549.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='537.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='553.5' font-size='13' fill='#10233f'>0  Setup call a day before</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 579.0,1650.0 579.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='567.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='1662.0' y='583.5' font-size='13' fill='#333'>1  Consent + pseudonymous account</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 609.0,1650.0 609.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='597.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='1662.0' y='613.5' font-size='13' fill='#333'>2  Background form (+1 question)</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 639.0,1650.0 639.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='627.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='643.5' font-size='13' fill='#10233f'>3  10-minute scripted repository tour</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 669.0,1650.0 669.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='657.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='1662.0' y='673.5' font-size='13' fill='#333'>4  Build 25 min, Study Companion capture</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 699.0,1650.0 699.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='687.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='1662.0' y='703.5' font-size='13' fill='#333'>5  Review 10 min: accept / edit / reject</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 729.0,1650.0 729.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='717.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='1662.0' y='733.5' font-size='13' fill='#333'>6  Rating: works / secure / maintainable</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 759.0,1650.0 759.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='747.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='1662.0' y='763.5' font-size='13' fill='#333'>7  After-task form + 9-file upload</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 789.0,1650.0 789.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='777.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='793.5' font-size='13' fill='#10233f'>8  Task 2: other module, other condition</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 819.0,1650.0 819.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='807.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='1662.0' y='823.5' font-size='13' fill='#333'>9  After-both form, replay interview</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 849.0,1650.0 849.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='837.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='853.5' font-size='13' fill='#10233f'>10 Debrief with the real advisories</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 879.0,1650.0 879.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='867.0' width='380' height='24' rx='12' fill='#f2f2f2' stroke='#9a9a9a' stroke-width='1.2'/><text x='1662.0' y='883.5' font-size='13' fill='#333'>Conditions: direct vs explore-first</text>
+<path d='M1590.0 729.0 C1620.0 729.0,1620.0 909.0,1650.0 909.0' fill='none' stroke='#2e9e6e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='897.0' width='380' height='24' rx='12' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.2'/><text x='1662.0' y='913.5' font-size='13' fill='#4a2a07'>One 110-min session or two of 60 min?</text>
+<path d='M1315.0 791.0 C1327.5 791.0,1327.5 1093.0,1340.0 1093.0' fill='none' stroke='#6a5acd' stroke-width='3'/>
+<rect x='1340.0' y='1071.0' width='250' height='44' rx='22' fill='#6a5acd'/><text x='1465.0' y='1099.0' text-anchor='middle' font-size='16.5' font-weight='700' fill='white'>Measures and analysis</text>
+<path d='M1590.0 1093.0 C1620.0 1093.0,1620.0 973.0,1650.0 973.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='961.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='977.5' font-size='13' fill='#10233f'>Unit: rated item, 8 per participant</text>
+<path d='M1590.0 1093.0 C1620.0 1093.0,1620.0 1003.0,1650.0 1003.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='991.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='1007.5' font-size='13' fill='#10233f'>Outcome: exploit test + upstream fix + 2 reviewers</text>
+<path d='M1590.0 1093.0 C1620.0 1093.0,1620.0 1033.0,1650.0 1033.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1021.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='1037.5' font-size='13' fill='#10233f'>Krippendorff alpha &gt;= 0.80, before discussion</text>
+<path d='M1590.0 1093.0 C1620.0 1093.0,1620.0 1063.0,1650.0 1063.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1051.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='1067.5' font-size='13' fill='#10233f'>Brier + over-confidence + discrimination</text>
+<path d='M1590.0 1093.0 C1620.0 1093.0,1620.0 1093.0,1650.0 1093.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1081.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='1097.5' font-size='13' fill='#10233f'>Mixed models: participant x item crossed</text>
+<path d='M1590.0 1093.0 C1620.0 1093.0,1620.0 1123.0,1650.0 1123.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1111.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='1127.5' font-size='13' fill='#10233f'>Assigned condition primary (ITT)</text>
+<path d='M1590.0 1093.0 C1620.0 1093.0,1620.0 1153.0,1650.0 1153.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1141.0' width='380' height='24' rx='12' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.2'/><text x='1662.0' y='1157.5' font-size='13' fill='#4a2a07'>Precision target for ~30 participants</text>
+<path d='M1590.0 1093.0 C1620.0 1093.0,1620.0 1183.0,1650.0 1183.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1171.0' width='380' height='24' rx='12' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.2'/><text x='1662.0' y='1187.5' font-size='13' fill='#4a2a07'>Frequentist or Bayesian models?</text>
+<path d='M1590.0 1093.0 C1620.0 1093.0,1620.0 1213.0,1650.0 1213.0' fill='none' stroke='#6a5acd' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1201.0' width='380' height='24' rx='12' fill='#e3efff' stroke='#3b7ddd' stroke-width='1.2'/><text x='1662.0' y='1217.5' font-size='13' fill='#10233f'>Preregister on OSF</text>
+<path d='M1315.0 791.0 C1327.5 791.0,1327.5 1337.0,1340.0 1337.0' fill='none' stroke='#e08a2e' stroke-width='3'/>
+<rect x='1340.0' y='1315.0' width='250' height='44' rx='22' fill='#e08a2e'/><text x='1465.0' y='1343.0' text-anchor='middle' font-size='16.5' font-weight='700' fill='white'>Decisions for supervisor</text>
+<path d='M1590.0 1337.0 C1620.0 1337.0,1620.0 1277.0,1650.0 1277.0' fill='none' stroke='#e08a2e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1265.0' width='380' height='24' rx='12' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.2'/><text x='1662.0' y='1281.5' font-size='13' fill='#4a2a07'>Confirm Ghost as the repository</text>
+<path d='M1590.0 1337.0 C1620.0 1337.0,1620.0 1307.0,1650.0 1307.0' fill='none' stroke='#e08a2e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1295.0' width='380' height='24' rx='12' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.2'/><text x='1662.0' y='1311.5' font-size='13' fill='#4a2a07'>Contamination: post-cutoff only, or rename</text>
+<path d='M1590.0 1337.0 C1620.0 1337.0,1620.0 1337.0,1650.0 1337.0' fill='none' stroke='#e08a2e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1325.0' width='380' height='24' rx='12' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.2'/><text x='1662.0' y='1341.5' font-size='13' fill='#4a2a07'>Local container or hosted workspace</text>
+<path d='M1590.0 1337.0 C1620.0 1337.0,1620.0 1367.0,1650.0 1367.0' fill='none' stroke='#e08a2e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1355.0' width='380' height='24' rx='12' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.2'/><text x='1662.0' y='1371.5' font-size='13' fill='#4a2a07'>Pilot r5 on v3 first, or go to v4</text>
+<path d='M1590.0 1337.0 C1620.0 1337.0,1620.0 1397.0,1650.0 1397.0' fill='none' stroke='#e08a2e' stroke-opacity='0.55' stroke-width='1.5'/>
+<rect x='1650.0' y='1385.0' width='380' height='24' rx='12' fill='#ffecd9' stroke='#e08a2e' stroke-width='1.2'/><text x='1662.0' y='1401.5' font-size='13' fill='#4a2a07'>Ethics amendment timing</text>
+<text x='60' y='1464' font-size='13' fill='#777'>Source: Research approach v4 doc (claude.ai artifact). Ghost advisory data from GitHub Security Advisories, checked 11 Dec 2026.</text></svg>

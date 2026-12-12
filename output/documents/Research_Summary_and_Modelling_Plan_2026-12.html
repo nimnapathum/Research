@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Research Summary and Modelling Plan</title>
+<style>
+  @page { size: A4; margin: 14mm 16mm 14mm 16mm; }
+  :root {
+    --ink: #1d2330; --muted: #5b6475; --line: #d9dee7; --soft: #f3f5f9;
+    --accent: #2f5d8a; --accent-soft: #e6eef7; --warm: #9a5b13; --warm-soft: #fbf1e4;
+    --good: #2f6b4f; --good-soft: #e5f2eb;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: var(--ink); background: #fff;
+    font: 9.6pt/1.42 "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  h1 { font-size: 20pt; line-height: 1.15; margin: 0 0 4pt; letter-spacing: -0.2pt; }
+  h2 { font-size: 13pt; margin: 16pt 0 6pt; padding-bottom: 3pt; border-bottom: 1.5pt solid var(--accent); color: var(--accent);
+       break-after: avoid; }
+  h3 { font-size: 10.5pt; margin: 10pt 0 4pt; break-after: avoid; }
+  p { margin: 0 0 6pt; }
+  ul, ol { margin: 0 0 6pt; padding-left: 15pt; }
+  li { margin-bottom: 2pt; }
+  .sub { color: var(--muted); font-size: 10pt; margin-bottom: 10pt; }
+  .meta { display: flex; gap: 14pt; flex-wrap: wrap; color: var(--muted); font-size: 8.6pt; border-top: 1px solid var(--line);
+          border-bottom: 1px solid var(--line); padding: 5pt 0; margin-bottom: 10pt; }
+  .meta b { color: var(--ink); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; margin: 4pt 0 8pt; font-size: 8.5pt; line-height: 1.32; }
+  th, td { border: 1px solid var(--line); padding: 3.5pt 5pt; vertical-align: top; text-align: left; }
+  th { background: var(--soft); font-weight: 600; }
+  tr { break-inside: avoid; }
+  .callout { border-left: 3pt solid var(--accent); background: var(--accent-soft); padding: 6pt 9pt; margin: 6pt 0 9pt; break-inside: avoid; }
+  .callout.warm { border-color: var(--warm); background: var(--warm-soft); }
+  .callout.good { border-color: var(--good); background: var(--good-soft); }
+  .callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8pt; }
+  .card { border: 1px solid var(--line); border-radius: 4pt; padding: 6pt 8pt; break-inside: avoid; }
+  .card h3 { margin-top: 0; }
+  .tag { display: inline-block; font-size: 7.4pt; font-weight: 600; padding: 0.5pt 5pt; border-radius: 8pt; margin-right: 3pt;
+         background: var(--soft); color: var(--muted); border: 1px solid var(--line); vertical-align: 1pt; }
+  .tag.core { background: var(--good-soft); color: var(--good); border-color: #b9dcc8; }
+  .tag.cond { background: var(--warm-soft); color: var(--warm); border-color: #ecd2ad; }
+  .small { font-size: 8.3pt; color: var(--muted); }
+  .page-break { break-before: page; }
+  figure { margin: 4pt 0 8pt; break-inside: avoid; }
+  figcaption { font-size: 8.2pt; color: var(--muted); margin-top: 2pt; }
+  svg text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .rq { display: grid; grid-template-columns: 34pt 1fr; gap: 2pt 6pt; margin-bottom: 6pt; }
+  .rq b { color: var(--accent); }
+  code { font-family: Menlo, Consolas, monospace; font-size: 8pt; background: var(--soft); padding: 0 2pt; border-radius: 2pt; }
+</style>
+</head>
+<body>
+
+<h1>Security Trust in Agent-Assisted Coding</h1>
+<div class="sub">Research summary, method changes since the interim defense, expected outcomes and candidate computational models</div>
+<div class="meta">
+  <span><b>Author:</b> Nimna Pathum</span>
+  <span><b>Date:</b> 4 December 2026</span>
+  <span><b>Protocol:</b> natural-2026-10-13-r3 (capture rev. 2026-11-14)</span>
+  <span><b>Status:</b> feasibility pilot in progress; no security-labelled results yet</span>
+</div>
+
+<h2>1. The research at a glance</h2>
+<p><b>Problem.</b> Developers now hand whole features to coding agents. Working code can still contain SQL injection or path traversal, and earlier studies show that developers' belief in the security of AI-assisted code can differ from its actual security (Perry et al.). What is not known is how the <i>way</i> a developer works with an agent relates to what they check, how confident they are and what security problems survive into the code they submit.</p>
+<p><b>Aim.</b> Examine whether developers working with a coding agent in <b>acceleration</b> (they know the next step and use the agent to execute it) and <b>exploration</b> (they use the agent to find an approach) differ in security judgement, reliance on generated changes, verification and calibration of security confidence. The two modes come from Barke et al.'s <i>Grounded Copilot</i>.</p>
+
+<div class="rq">
+  <b>RQ1</b><span>How does alignment between developers' security confidence and assessed code security differ between acceleration- and exploration-oriented conditions, and how does it relate to the observed interaction mode?</span>
+  <b>RQ2</b><span>How do the two conditions affect whether security vulnerabilities remain in the final submitted code?</span>
+  <b>RQ3</b><span>How do security verification behaviours before and after integrating agent-generated code differ between conditions, and how are they associated with vulnerabilities in the final code?</span>
+  <b>RQ4</b><span>Do these patterns differ between SQL injection (CWE-89) and path traversal (CWE-22)?</span>
+</div>
+
+<div class="callout">
+<p><b>Design in one paragraph.</b> Each early-career JavaScript developer (final-year students or ≤ 2 paid years) completes <b>two free coding tasks</b> with the Antigravity coding agent: one under an acceleration package (concrete brief plus implementation map) and one under an exploration package (abstract product goal plus an unfamiliar code interface). Both projects need a database filter (SQL) and a restricted file read (path). Project, condition and order are counterbalanced across four sequences. We capture the exact final code, two security-confidence probabilities per task, agent transcripts, two-second code snapshots, screen video, short forms and a replay interview. Two independent reviewers assess the final code without seeing ratings or conditions. The person is the unit of analysis, and each participant serves as their own comparison.</p>
+</div>
+
+<h2>2. How the method changed, compared</h2>
+<figure>
+<svg viewBox="0 0 720 118" width="100%" role="img" aria-label="Timeline of method versions">
+  <line x1="20" y1="44" x2="700" y2="44" stroke="#9aa6b8" stroke-width="2"/>
+  <g font-size="10.5">
+    <circle cx="60" cy="44" r="7" fill="#9aa6b8"/>
+    <text x="60" y="22" text-anchor="middle" font-weight="700" fill="#1d2330">Feb 2026</text>
+    <text x="60" y="68" text-anchor="middle" fill="#1d2330">Initial proposal</text>
+    <text x="60" y="82" text-anchor="middle" fill="#5b6475" font-size="9">generic trust,</text>
+    <text x="60" y="94" text-anchor="middle" fill="#5b6475" font-size="9">auto mode inference</text>
+
+    <circle cx="205" cy="44" r="7" fill="#9aa6b8"/>
+    <text x="205" y="22" text-anchor="middle" font-weight="700" fill="#1d2330">6–12 Oct</text>
+    <text x="205" y="68" text-anchor="middle" fill="#1d2330">Controlled checkpoint</text>
+    <text x="205" y="82" text-anchor="middle" fill="#5b6475" font-size="9">16 planted patches,</text>
+    <text x="205" y="94" text-anchor="middle" fill="#5b6475" font-size="9">forced keep / reject</text>
+
+    <circle cx="350" cy="44" r="7" fill="#2f5d8a"/>
+    <text x="350" y="22" text-anchor="middle" font-weight="700" fill="#1d2330">13–19 Oct</text>
+    <text x="350" y="68" text-anchor="middle" fill="#1d2330">Natural protocol r3</text>
+    <text x="350" y="82" text-anchor="middle" fill="#5b6475" font-size="9">free agent coding,</text>
+    <text x="350" y="94" text-anchor="middle" fill="#5b6475" font-size="9">two task packages</text>
+
+    <circle cx="495" cy="44" r="7" fill="#2f5d8a"/>
+    <text x="495" y="22" text-anchor="middle" font-weight="700" fill="#1d2330">19–20 Oct</text>
+    <text x="495" y="68" text-anchor="middle" fill="#1d2330">3 hosted pilots + defense</text>
+    <text x="495" y="82" text-anchor="middle" fill="#5b6475" font-size="9">capture gaps, weak</text>
+    <text x="495" y="94" text-anchor="middle" fill="#5b6475" font-size="9">mode separation</text>
+
+    <circle cx="640" cy="44" r="7" fill="#2f6b4f"/>
+    <text x="640" y="22" text-anchor="middle" font-weight="700" fill="#1d2330">14 Nov</text>
+    <text x="640" y="68" text-anchor="middle" fill="#1d2330">Design refinements</text>
+    <text x="640" y="82" text-anchor="middle" fill="#5b6475" font-size="9">baseline, simulation,</text>
+    <text x="640" y="94" text-anchor="middle" fill="#5b6475" font-size="9">Windows support</text>
+  </g>
+</svg>
+<figcaption>Figure 1. Method versions. Blue and green points are the current design line; grey points are historical.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:15%">Aspect</th><th style="width:20%">Initial proposal (Feb)</th><th style="width:22%">Controlled checkpoint (early Oct)</th><th style="width:22%">Current natural protocol</th><th>Why it changed</th></tr>
+  <tr><td><b>Outcome</b></td><td>General correctness and trust in AI code</td><td>Keep/reject decision on each planted patch</td><td>Security of the <i>exact final code</i> plus confidence in it</td><td>Narrowed to security and measurable belief-versus-outcome alignment</td></tr>
+  <tr><td><b>Vulnerabilities</b></td><td>Not specified</td><td>Guaranteed: researcher-built insecure patches revealed at checkpoints</td><td>Natural: whatever the agent and developer actually produce</td><td>Planted patches were not real agent output and constrained natural work</td></tr>
+  <tr><td><b>Interaction mode</b></td><td>Inferred automatically from IDE events</td><td>Assigned by condition card</td><td>Assigned package <i>and</i> independently coded observed mode</td><td>Automatic inference was unvalidated; assignment ≠ actual behaviour</td></tr>
+  <tr><td><b>Condition contrast</b></td><td>—</td><td>Orientation card only (also visible to the agent)</td><td>Card for the human only, plus concrete map versus unfamiliar interface; briefs differ in detail</td><td>Card-only contrast was too weak in rehearsal; agent must not see the condition</td></tr>
+  <tr><td><b>Classes</b></td><td>Generic</td><td>SQL and path</td><td>SQL and path in both tasks</td><td>MITRE 2024 Top 25 ranks #3 and #5; testable in small Node.js apps</td></tr>
+  <tr><td><b>Evidence</b></td><td>IDE events</td><td>Checkpoint app logs</td><td>Agent transcript observer, 2-s snapshots, video, forms, replay interview, masked two-reviewer assessment</td><td>Triangulation is needed for provenance, checks and intent</td></tr>
+  <tr><td><b>Analysis</b></td><td>Not fixed</td><td>Per-proposal exposure and retention</td><td>Participant-paired Brier difference (RQ1), paired vulnerability counts (RQ2), coded check sequences (RQ3), class split (RQ4)</td><td>Pairing controls stable skill differences; missingness is explicit</td></tr>
+</table>
+
+<h3>Changes since the interim defense (October → November 2026)</h3>
+<p>The three hosted pilots (19 October) showed that submission and hash-linking work (6/6 tasks). They also showed that <b>4 of 6 agent transcripts were empty</b>, all three participants did exploration first, self-reported modes did not separate, and no security reviews existed yet. The November refinements address these findings and the risks found in a design review:</p>
+<table>
+  <tr><th style="width:30%">Risk found</th><th>Refinement</th></tr>
+  <tr><td>Kit failed on Windows participants (silent zero-event capture)</td><td>Windows-safe hook command with self-test, path matching that ignores drive-letter case and accepts file URIs, recovery when a terminal is closed, lock-tolerant snapshots, cross-OS CI</td></tr>
+  <tr><td>Explicit security rules may make vulnerabilities too rare to analyse</td><td><b>Agent-only baseline</b>: ≥ 20 runs per package with no human. This estimates the agent's own vulnerability rate and gives a reference for the human contribution</td></tr>
+  <tr><td>Exploration interface may make the secure route easier</td><td>Matched secure and vulnerable reference solutions per package, plus a security-affordance check before freezing</td></tr>
+  <tr><td>Skill confounds trust</td><td>Draft post-study security-recognition check (6 snippets), taken after all task measures so it cannot prime them</td></tr>
+  <tr><td>Precision of n ≈ 30 never quantified</td><td>Simulation: only participants with all four features assessable enter the main estimate, so 30 completed participants give about 20 complete pairs. Recruit about 45, or add a per-class sensitivity analysis</td></tr>
+  <tr><td>Path security depends on the operating system</td><td>Path probes run under both Linux and Windows path rules; the participant's OS is recorded</td></tr>
+</table>
+
+<h2>3. Current method in brief</h2>
+<div class="grid2">
+  <div class="card"><h3>Procedure (one participant, ~90 min)</h3>
+  <ol>
+    <li>Consent, pseudonymous portal account, pre-task form (9 items), practice.</li>
+    <li>Task 1: start agent observer and code watcher, code freely (≤ 30 min).</li>
+    <li>Freeze final snapshot → rate SQL and path security (0–100%) → after-task form → upload 6 evidence files.</li>
+    <li>Task 2: other project, other package, fresh agent conversation.</li>
+    <li>After-both form, replay interview, (optional) security-recognition check, debrief.</li>
+  </ol></div>
+  <div class="card"><h3>Assessment and analysis</h3>
+  <ul>
+    <li>Two masked reviewers label each final feature <i>target-secure / vulnerable / not implemented / unassessable</i>, using functional tests and attack probes.</li>
+    <li><b>RQ1:</b> Brier score (p − y)² per feature; acceleration-minus-exploration difference per person; bootstrap interval.</li>
+    <li><b>RQ2:</b> paired vulnerable-feature counts; functional-and-secure joint outcome.</li>
+    <li><b>RQ3:</b> coded checks around agent changes, and whether insecure exposures were repaired or survived.</li>
+    <li><b>RQ4:</b> the same split by class (exploratory).</li>
+  </ul></div>
+</div>
+<p class="small">Claim boundary: the causal comparison is between assigned <i>packages</i>, not pure mental states. The study is not AI versus no AI, and the briefs are security-salient by design.</p>
+
+<h2>4. Possible outcomes and what each would mean</h2>
+<p>The supervisor's advice is to collect the data first and fix the modelling direction afterwards. The table below lists the realistic outcome scenarios in advance, so that the choice of analysis and model is made by a pre-stated rule, not after seeing the security results.</p>
+<table>
+  <tr><th style="width:23%">Scenario after data collection</th><th style="width:30%">What it would mean</th><th style="width:24%">RQs that stay answerable</th><th>Best-fitting models (§5)</th></tr>
+  <tr><td><b>S1.</b> Packages separate the modes <i>and</i> vulnerable finals are reasonably common (≥ 15%)</td><td>Full design works; condition effects on calibration and final security can be estimated (with wide intervals)</td><td>RQ1–RQ4</td><td>M2, M3, M4, M5</td></tr>
+  <tr><td><b>S2.</b> Packages do <i>not</i> separate observed modes</td><td>Package effects are reported as package effects; the mode question becomes observational (actual mode as predictor)</td><td>RQ1–RQ2 by package; mode associations</td><td>M2 (it measures actual mode), M3, M5</td></tr>
+  <tr><td><b>S3.</b> Vulnerable finals are rare (&lt; 5%)</td><td>A substantive finding: security-salient agent coding produced few flaws. Calibration reduces to how confidence is distributed on secure code</td><td>RQ2 (floor result), RQ3 behaviour, confidence descriptives</td><td>M1, M5, M6, agent baseline comparison</td></tr>
+  <tr><td><b>S4.</b> Developers end with <i>more</i> (or fewer) vulnerabilities than the agent-only baseline</td><td>Developers degraded (or repaired) agent output: a direct human-contribution finding</td><td>RQ2 against the reference rate; RQ3 explains how</td><td>M1, M5, M6</td></tr>
+  <tr><td><b>S5.</b> Confidence uniformly high (pilot: 70–90%) regardless of security</td><td>Poor discrimination and overconfidence on vulnerable code, the pattern Perry et al. warned about</td><td>RQ1 (central), RQ3</td><td>M3, M4</td></tr>
+  <tr><td><b>S6.</b> Capture remains incomplete for some sessions</td><td>Provenance and timing come from snapshots and video; coverage is reported per RQ</td><td>RQ1–RQ2 intact; RQ3 on the covered subset</td><td>M1 (snapshot fallback)</td></tr>
+</table>
+
+<h2>5. Computer-science contribution: candidate models</h2>
+<p>The defense panel asked for a computational contribution beyond the empirical study. The study's data suit this well. Every session yields time-stamped agent events, code snapshots every two seconds, prompts, human-coded episodes and expert security labels: a rare, fully linked dataset. Six candidate models follow, ordered by how robust each is to the data we may actually get.</p>
+
+<figure>
+<svg viewBox="0 0 720 210" width="100%" role="img" aria-label="Data sources feeding candidate models">
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7d8899"/></marker></defs>
+  <g font-size="10">
+    <g fill="#f3f5f9" stroke="#c9d0db">
+      <rect x="10" y="10" width="160" height="30" rx="4"/><rect x="10" y="48" width="160" height="30" rx="4"/>
+      <rect x="10" y="86" width="160" height="30" rx="4"/><rect x="10" y="124" width="160" height="30" rx="4"/>
+      <rect x="10" y="162" width="160" height="30" rx="4"/>
+    </g>
+    <g fill="#1d2330">
+      <text x="20" y="29">Agent transcript + hook events</text><text x="20" y="67">2-second code snapshots</text>
+      <text x="20" y="105">Video + coded episodes / checks</text><text x="20" y="143">Confidence ratings + forms</text>
+      <text x="20" y="181">Reviewer labels + agent baseline</text>
+    </g>
+    <g fill="#e5f2eb" stroke="#9fcbb3">
+      <rect x="275" y="18" width="190" height="34" rx="4"/><rect x="275" y="62" width="190" height="34" rx="4"/><rect x="275" y="106" width="190" height="34" rx="4"/>
+    </g>
+    <g fill="#fbf1e4" stroke="#e2c39a">
+      <rect x="275" y="150" width="190" height="34" rx="4"/>
+    </g>
+    <g fill="#1d2330" font-weight="600">
+      <text x="285" y="39">M1 Code-provenance tracker</text><text x="285" y="83">M2 Interaction-mode classifier</text>
+      <text x="285" y="127">M5 Verification-process model</text><text x="285" y="171">M3/M4 Trust-calibration models</text>
+    </g>
+    <g fill="#e6eef7" stroke="#a9c1db"><rect x="560" y="40" width="150" height="34" rx="4"/><rect x="560" y="120" width="150" height="34" rx="4"/></g>
+    <g fill="#1d2330" font-weight="600"><text x="570" y="61">M6 Security assessor</text><text x="570" y="141">Findings for RQ1–RQ4</text></g>
+    <g stroke="#7d8899" stroke-width="1.2" fill="none" marker-end="url(#arrow)">
+      <path d="M170 25 L273 33"/><path d="M170 63 L273 37"/><path d="M170 25 L273 76"/><path d="M170 101 L273 82"/>
+      <path d="M170 101 L273 121"/><path d="M170 25 L273 117"/><path d="M170 139 L273 163"/><path d="M170 177 L273 170"/>
+      <path d="M170 177 L558 60"/><path d="M465 35 L558 128"/><path d="M465 79 L558 133"/><path d="M465 123 L558 137"/>
+      <path d="M465 167 L558 145"/><path d="M635 74 L635 118"/>
+    </g>
+  </g>
+</svg>
+<figcaption>Figure 2. Study data feeding the candidate models. Green: robust to rare vulnerabilities. Orange: needs enough vulnerable cases. Blue: assessment and findings.</figcaption>
+</figure>
+
+<table>
+  <tr><th style="width:17%">Model</th><th style="width:27%">What it does (input → output)</th><th style="width:20%">Ground truth and evaluation</th><th style="width:17%">Data needed / risk</th><th>Contribution</th></tr>
+  <tr><td><span class="tag core">core</span><b>M1. Code-provenance tracker</b></td><td>Aligns agent edit events with snapshot diffs to label each final SQL/path line as agent-written, human-written or human-modified agent code. Computes an agent-code retention ratio per feature.</td><td>Line-level F1 against video-coded provenance on a 20% double-coded subset</td><td>All sessions; falls back to snapshot timing when transcripts are missing (pilot: 4/6 empty)</td><td>Algorithm + reusable tool; automates RQ2/RQ3 exposure tracing</td></tr>
+  <tr><td><span class="tag core">core</span><b>M2. Interaction-mode classifier</b></td><td>Predicts <i>acceleration / exploration / mixed</i> per episode from prompt text (question versus instruction, uncertainty cues), timing, files viewed before prompting and edit size. Compares a feature-based model with an LLM few-shot classifier.</td><td>Human-coded episodes; leave-one-participant-out CV; compared with inter-coder κ as the ceiling</td><td>≈ 300–600 episodes from 60 sessions; labels needed anyway for RQ1</td><td>Revisits the original automatic mode-inference idea, now with validated labels</td></tr>
+  <tr><td><span class="tag core">core</span><b>M5. Verification-process model</b></td><td>Treats each session as an event sequence (prompt → agent edit → inspect → test → security check → repair → submit). Builds a Markov / process-mining model per condition, e.g. P(security check | agent edit to a sink).</td><td>Transition differences between conditions via permutation test; conformance to coded logs</td><td>Coded event logs only; independent of vulnerability prevalence</td><td>Process model of secure agent-assisted coding</td></tr>
+  <tr><td><span class="tag">support</span><b>M6. Automated security assessor</b></td><td>Combines a static taint check (request → SQL / file sink) with dynamic attack probes for CWE-89/22; optionally an LLM reviewer. Output: secure / vulnerable per feature.</td><td>Precision and recall against the two human reviewers</td><td>Agent-only baseline adds 160–320 labelled snapshots, the largest labelled set in the study</td><td>Scalable evaluator; tests LLM-as-security-reviewer</td></tr>
+  <tr><td><span class="tag cond">conditional</span><b>M3. Overconfidence-risk model</b></td><td>Predicts whether a feature will be rated ≥ 80% secure while actually vulnerable, from checks done, inspection of sink code, agent-code share (M1), mode share (M2) and experience.</td><td>Bayesian mixed logistic model (person random intercept); leave-one-participant-out log-loss and calibration</td><td>Needs about ≥ 15 vulnerable finals; viable in S1/S5 only</td><td>Identifies observable signals of misplaced trust; basis for IDE nudges</td></tr>
+  <tr><td><span class="tag cond">conditional</span><b>M4. Signal-detection model of judgement</b></td><td>Separates <i>discrimination</i> (d′: does confidence distinguish secure from vulnerable code?) from <i>bias</i> (c: tendency to call code secure), by condition and class.</td><td>Hierarchical Bayesian estimates with credible intervals; compared with Brier decomposition</td><td>Needs both outcome labels in each condition</td><td>Theory-grounded trust-calibration measure for code judgement</td></tr>
+</table>
+
+<div class="callout good">
+<p><b>Recommended direction.</b> Build the evidence pipeline first, and pick the modelling question once the data show which scenario applies:</p>
+<ul>
+  <li><b>Core contribution (works in every scenario): M1 + M2.</b> A provenance tracker and a validated interaction-mode classifier together turn raw agent sessions into analysable evidence. M2 also delivers on the original proposal's idea of automatic mode detection, which the panel will recognise.</li>
+  <li><b>Second analysis, chosen by a pre-stated rule:</b> if ≥ 15 vulnerable finals and both labels occur in each condition, add M3/M4 (trust calibration). Otherwise use M5 (process model) and M6 with the agent baseline.</li>
+</ul>
+</div>
+
+<h3>How this fits "collect data first"</h3>
+<ul>
+  <li><b>Specify now, fit later.</b> Fix each model's features, labels, validation (leave-one-participant-out) and success criteria <i>before</i> data collection and record them in DECISIONS.md. This keeps the supervisor's sequence while avoiding the charge of tuning models to the results.</li>
+  <li><b>Data the models need are already collected.</b> Hook events, snapshots, prompts and the coded episodes required for RQ1–RQ3 feed M1, M2 and M5 directly. The only extra work is fixing capture gaps (Windows and empty transcripts) so that every session is usable.</li>
+  <li><b>Decision gate.</b> After the agent-only baseline and the first ~10 main participants, count vulnerable finals and coded episodes. This decides whether M3/M4 are viable, without looking at condition differences.</li>
+  <li><b>Honest scale.</b> With about 30 people these are interpretable, small-data models evaluated per participant, not deep-learning systems. Their value lies in linking agent behaviour, human checks and security outcomes.</li>
+</ul>
+
+<h2>6. Limits and next steps</h2>
+<div class="grid2">
+  <div class="card"><h3>What the study will not establish</h3>
+  <ul>
+    <li>A pure cognitive-mode effect: the packages bundle brief detail, map and interface familiarity.</li>
+    <li>AI versus no-AI harm: there is no unaided control, and the agent baseline is a reference rate, not a control.</li>
+    <li>General trust traits: four judgements per person support group-level calibration only.</li>
+    <li>Generalisation beyond early-career developers, two weakness classes and security-salient tasks.</li>
+  </ul></div>
+  <div class="card"><h3>Next steps (in order)</h3>
+  <ol>
+    <li>Run the agent-only baseline and matched reference solutions; validate the probes.</li>
+    <li>Decide the agent-guidance variant, the security check and the recruitment target (supervisor and ethics).</li>
+    <li>Rehearse capture on real Windows and macOS hosts; complete the remaining pilots with balanced order.</li>
+    <li>Pre-specify M1/M2 (and the M3–M5 gate), then freeze the protocol and recruit.</li>
+    <li>Collect data, label, apply the gate, fit models, report.</li>
+  </ol></div>
+</div>
+<p class="small">Key sources: Barke et al., <i>Grounded Copilot</i> (OOPSLA 2023); Perry et al., <i>Do Users Write More Insecure Code with AI Assistants?</i> (CCS 2023); Khalid et al. (2026) on security evaluation of AI suggestions; Mozannar et al. (CHI 2024) on retrospective programmer-activity labels; MITRE CWE Top 25 (2024); Gneiting &amp; Raftery (2007) on proper scoring rules; Lakens (2022) on sample-size justification. Full references are in REFERENCES.md.</p>
+
+</body>
+</html>

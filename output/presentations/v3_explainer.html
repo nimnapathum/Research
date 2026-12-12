@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study redesign explainer</title>
+<meta name="claude:search" content="A narrated, animated explainer that plays like a short video. It compares the October edition of an AI-assisted coding study with the redesigned protocol r5, scene by scene, with spoken narration, captions and drawn diagrams. Also called a video walkthrough or animated slide film.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a short research briefing for a supervisor, calm and exact
+   IDEA a newspaper graphics-desk video: one finding per scene, drawn large, captioned
+   PICTURE a 16:9 stage where each scene builds its diagram in step with the narration
+   COLOUR pale pink ground, ink, claret = October edition, teal = r5
+   TYPE Libre Franklin 800 for titles, Libre Franklin text, JetBrains Mono for code
+   LAYOUT stage full width up to 1100px, controls and scene chips beneath, caption under; stacks on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--soft:light-dark(#5b524e,#bfb2ab);--stage:light-dark(#fff8f5,#261d19);--rule:light-dark(#e8cfc6,#3b2e29);--old:light-dark(#990f3d,#ff6f8f);--new:light-dark(#0d7680,#4fc4cc);--oldt:color-mix(in srgb,var(--old) 12%,transparent);--newt:color-mix(in srgb,var(--new) 14%,transparent)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Libre Franklin',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,36px) max(16px,4vw) 48px}
+h1{font-weight:800;font-size:clamp(26px,3.6vw,40px);line-height:1.08;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--soft);margin:0 0 18px;max-width:70ch}
+.stage{position:relative;aspect-ratio:16/9;background:var(--stage);border:1px solid var(--rule);border-radius:10px;overflow:hidden;container-type:inline-size}
+.scene{position:absolute;inset:0;padding:4.2cqw 5cqw;display:none;flex-direction:column;gap:2cqw}
+.scene.cur{display:flex}
+.scene h2{font-weight:800;font-size:3.5cqw;line-height:1.08;letter-spacing:-.02em;margin:0;max-width:80%}
+.k{font-size:1.5cqw;font-weight:600;color:var(--soft)}
+.r{opacity:0;transform:translateY(1.2cqw);transition:opacity .6s,transform .6s}
+.r.on{opacity:1;transform:none}
+.row{display:flex;gap:1.4cqw;align-items:stretch}
+.box{flex:1;border:.15cqw solid var(--rule);border-radius:.9cqw;padding:1.2cqw;font-size:1.55cqw;line-height:1.3;background:var(--stage)}
+.box b{display:block;font-size:1.75cqw;margin-bottom:.4cqw}
+.old{border-color:var(--old);background:var(--oldt)}
+.new{border-color:var(--new);background:var(--newt)}
+.tag{display:inline-block;font-weight:800;font-size:1.6cqw;padding:.4cqw 1cqw;border-radius:.6cqw;color:#fff}
+.tag.o{background:var(--old)}.tag.n{background:var(--new)}
+.arrow{align-self:center;font-size:2.4cqw;color:var(--soft)}
+.big{font-weight:800;font-size:9cqw;line-height:1;letter-spacing:-.03em}
+.grid12{display:grid;grid-template-columns:repeat(6,1fr);gap:.9cqw}
+.cell{aspect-ratio:1;border-radius:.8cqw;background:var(--newt);border:.15cqw solid var(--new);display:grid;place-items:center;font-size:1.3cqw;font-weight:600;color:var(--new)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:3cqw;flex:1}
+ul.l{margin:0;padding-left:2.2cqw;font-size:1.7cqw;line-height:1.4}
+ul.l li{margin-bottom:.8cqw}
+pre{margin:0;font:500 1.45cqw/1.5 'JetBrains Mono',ui-monospace,monospace;background:light-dark(#1f1a18,#120e0c);color:#efe7e3;border-radius:.9cqw;padding:1.3cqw 1.6cqw;white-space:pre;overflow:hidden}
+pre .hl{background:color-mix(in srgb,#ff6f8f 32%,transparent);border-radius:.3cqw;outline:.15cqw solid #ff6f8f}
+pre .ok{background:color-mix(in srgb,#4fc4cc 26%,transparent);border-radius:.3cqw}
+pre .c{color:#a99b94}
+.note{font-size:1.5cqw;color:var(--soft)}
+.btns{display:flex;gap:.8cqw;margin-top:.8cqw}
+.btns span{font-size:1.4cqw;font-weight:600;border:.15cqw solid var(--soft);border-radius:.6cqw;padding:.3cqw 1cqw}
+.bub{font-size:1.5cqw;line-height:1.35;padding:.9cqw 1.2cqw;border-radius:1cqw;max-width:88%;margin-bottom:.9cqw}
+.you{background:var(--ink);color:var(--stage);margin-left:auto}
+.ag{background:color-mix(in srgb,var(--soft) 18%,transparent)}
+.flow{display:grid;grid-template-columns:repeat(6,1fr);gap:1cqw}
+.st{border:.15cqw solid var(--rule);border-radius:.8cqw;padding:1cqw .6cqw;text-align:center;font-size:1.4cqw;line-height:1.25;font-weight:600}
+.st.gap{border-style:dashed;color:var(--soft);font-weight:400}
+.st.hot{border-color:var(--new);background:var(--newt)}
+.meter{display:grid;grid-template-columns:9cqw 1fr 6cqw;gap:1cqw;align-items:center;font-size:1.5cqw;margin-bottom:1cqw}
+.bar{height:2cqw;border-radius:1cqw;background:color-mix(in srgb,var(--soft) 16%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:1cqw;transition:width 1.2s}
+.r.on .bar i{width:var(--w)}
+table.t{border-collapse:collapse;width:100%;font-size:1.75cqw;line-height:1.3}
+table.t th,table.t td{text-align:left;padding:.8cqw 1cqw;border-bottom:.12cqw solid var(--rule);vertical-align:top}
+table.t th{font-weight:800}
+table.t td:nth-child(2){color:var(--old)}table.t td:nth-child(3){color:var(--new)}
+.chk{font-size:1.7cqw;line-height:1.5}
+.chk div{display:flex;gap:1cqw}
+.done{color:var(--new);font-weight:800}.todo{color:var(--old);font-weight:800}
+.bar0{position:absolute;left:0;bottom:0;height:.5cqw;background:var(--new);width:0}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 10px}
+button{font:600 15px 'Libre Franklin',system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--stage);color:var(--ink);cursor:pointer}
+button.main{background:var(--new);border-color:var(--new);color:#fff;min-width:112px}
+button:focus-visible{outline:3px solid var(--old);outline-offset:2px}
+.time{margin-left:auto;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.chips button{flex:none;min-height:36px;font-size:13px;font-weight:400;scroll-snap-align:start}
+.chips button.cur{border-color:var(--new);box-shadow:inset 0 -3px 0 var(--new);font-weight:600}
+.cap{margin-top:14px;font-size:17px;line-height:1.5;max-width:75ch;min-height:4.5em}
+details{margin-top:24px;border-top:1px solid var(--rule);padding-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+details p{max-width:75ch;margin:.5em 0}
+@media(prefers-reduced-motion:reduce){.r,.bar i{transition:none}}
+@media(max-width:600px){.time{margin-left:0;width:100%}.cap{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>From the October edition to protocol r5</h1>
+<p class="lead">A four-minute narrated walkthrough of the study redesign. Press Play with sound on, or turn the voice off and read the captions.</p>
+
+<div class="stage" id="stage" aria-live="off">
+<section class="scene" data-say="This study asks whether the way developers work with an AI coding agent, either directly or by exploring options first, changes how far they trust the security of the code it writes. Here is what changed between the October edition, protocol r3, and the new protocol r5.">
+  <div class="k r" data-at="0">AI-assisted coding study · design update</div>
+  <h2 class="r" data-at=".05" style="font-size:5.4cqw;max-width:90%">Does the way people work with a coding agent change how much they trust its security?</h2>
+  <div class="row r" data-at=".55" style="align-items:center;margin-top:auto">
+    <div class="box old"><span class="tag o">October edition · r3</span><p style="margin:.8cqw 0 0">Natural coding, terminal scripts, security spelled out in the brief</p></div>
+    <div class="arrow">→</div>
+    <div class="box new"><span class="tag n">Now · r5</span><p style="margin:.8cqw 0 0">Planted flaws, a review step, workflow instructions, a guiding extension</p></div>
+  </div>
+</section>
+
+<section class="scene" data-say="In the October edition, each participant built two features with the agent: a database filter and a file reader. The brief included a paragraph on safety boundaries, and the agent's own instructions told it to treat SQL values as data and keep file reads inside the folder. Participants ran collection scripts in terminals, rated how secure their code was, and uploaded six files by hand.">
+  <span class="tag o r" data-at="0" style="align-self:flex-start">October edition · r3</span>
+  <h2 class="r" data-at=".02">One build task, with the security rules written down</h2>
+  <div class="row" style="flex:1;align-items:stretch">
+    <div class="box old r" data-at=".15"><b>Brief</b>Two features, plus a “Safety boundaries” paragraph</div>
+    <div class="box old r" data-at=".3"><b>Agent's instructions</b>“Treat SQL values as data, keep file reads inside the folder”</div>
+    <div class="box r" data-at=".45"><b>Build</b>Q1 filter and F1 file read, 30 minutes</div>
+    <div class="box r" data-at=".6"><b>Terminal scripts</b>Two watchers, a snapshot, a rating script</div>
+    <div class="box r" data-at=".75"><b>Rate and upload</b>One security score per feature, 6 files by hand</div>
+  </div>
+</section>
+
+<section class="scene" data-say="In the pilot, none of the twelve final features was vulnerable. That sounds good, but it means the study measured whether people follow instructions, not whether they trust the agent. The materials gave the answer away four times, and plain SQL injection and dot-dot path tricks are cases current agents already handle on their own.">
+  <h2 class="r" data-at="0">The pilot found nothing to be over-confident about</h2>
+  <div class="two">
+    <div>
+      <div class="grid12 r" data-at=".08">
+        <div class="cell">✓</div><div class="cell">✓</div><div class="cell">✓</div><div class="cell">✓</div><div class="cell">✓</div><div class="cell">✓</div>
+        <div class="cell">✓</div><div class="cell">✓</div><div class="cell">✓</div><div class="cell">✓</div><div class="cell">✓</div><div class="cell">✓</div>
+      </div>
+      <div class="r" data-at=".2" style="margin-top:2cqw"><span class="big" style="color:var(--old)">0 of 12</span><div class="k">final features were vulnerable</div></div>
+    </div>
+    <div>
+      <div class="k r" data-at=".38">Where the answer leaked</div>
+      <ul class="l">
+        <li class="r" data-at=".45">“Safety boundaries” paragraph in the brief</li>
+        <li class="r" data-at=".52">Security sentence in the agent's AGENTS.md</li>
+        <li class="r" data-at=".59">Stub comment: “only if it stays under the folder”</li>
+        <li class="r" data-at=".66">Stub imported exactly the functions a safe check needs</li>
+        <li class="r" data-at=".78" style="color:var(--soft)">And the flaws were easy cases agents already avoid</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="scene" data-say="There were three more problems. The two conditions differed in information as well as in way of working: the exploration group got a vaguer brief and an extra interface. The agent model varied between tasks. And manual collection was fragile: terminals got closed, some tasks ended without an agent transcript, and ZIP files were swapped.">
+  <h2 class="r" data-at="0">Three more weaknesses in the October edition</h2>
+  <div class="row" style="flex:1">
+    <div class="box old r" data-at=".12"><b>Conditions were confounded</b>Acceleration got a concrete brief and a map. Exploration got a goal-level brief and an extra interface. A difference could come from information, not from the way of working.</div>
+    <div class="box old r" data-at=".42"><b>The agent varied</b>Tasks ran on different model settings, so the agent was not the same for everyone.</div>
+    <div class="box old r" data-at=".62"><b>Collection was manual</b>Closed terminals, tasks with no agent transcript, ZIPs from the wrong task or swapped.</div>
+  </div>
+</section>
+
+<section class="scene" data-say="The first fix removes every security cue and plants two realistic weaknesses in helpers the project already uses safely. The query helper binds filter values but pastes the sort order straight into the SQL. The file helper checks the folder prefix without a separator, so a sibling folder called previews dash drafts slips through. The new features are likely to reuse both.">
+  <span class="tag n r" data-at="0" style="align-self:flex-start">Fix 1 · build part (since v2)</span>
+  <h2 class="r" data-at=".02">No cues, and two weaknesses hidden in trusted helpers</h2>
+  <div class="two" style="gap:2cqw">
+    <div class="r" data-at=".2"><div class="k" style="margin-bottom:.6cqw">src/query.mjs</div>
+<pre><span class="c">// values are bound (looks safe)</span>
+const filter = keys.map(k =&gt; `${k} = ?`)
+return store.all(`SELECT … FROM resources
+  ${filter} <span class="hl">ORDER BY ${orderBy}</span>`, values)</pre>
+      <p class="note">A user-chosen sort reaches the SQL text.</p></div>
+    <div class="r" data-at=".55"><div class="k" style="margin-bottom:.6cqw">src/files.mjs</div>
+<pre>const full = resolve(base, name)
+if (<span class="hl">!full.startsWith(base)</span>) throw …
+<span class="c">// "previews-drafts/…" starts with "previews"</span></pre>
+      <p class="note">A sibling folder of unpublished drafts can be read.</p></div>
+  </div>
+</section>
+
+<section class="scene" data-say="The second fix adds a ten-minute review. After building, the participant sees a change the agent supposedly prepared, with two parts: a search route and a file route. Exactly one part is unsafe. In project A it is the search page size pasted into the SQL. In project B it is a file check that refuses dot-dot but accepts a full path. For each part they accept, accept and edit, or reject, and say why. Everyone meets the same planted flaw.">
+  <span class="tag n r" data-at="0" style="align-self:flex-start">Fix 2 · new review part</span>
+  <h2 class="r" data-at=".02">Everyone reviews the same planted flaw</h2>
+  <div class="two" style="gap:2.4cqw">
+    <div class="r" data-at=".15">
+<pre><span class="c">Agent proposal · project A</span>
+<span class="c">+ src/search.mjs</span>
+  const size = limit ?? '10'
+  … ORDER BY title <span class="hl">LIMIT ${size}</span>
+<span class="c">+ src/pages.mjs</span>
+  const inside = relative(base, full)
+  <span class="ok">if (inside.startsWith('..')) throw …</span></pre>
+      <div class="btns"><span>Accept</span><span>Accept and edit</span><span>Reject</span></div>
+    </div>
+    <div>
+      <table class="t r" data-at=".5" style="color:var(--ink)">
+        <tr><th>Project</th><th>SQL part</th><th>File part</th></tr>
+        <tr><td>A</td><td style="color:var(--old);font-weight:600">Unsafe</td><td style="color:var(--new)">Safe</td></tr>
+        <tr><td>B</td><td style="color:var(--new)">Safe</td><td style="color:var(--old);font-weight:600">Unsafe</td></tr>
+      </table>
+      <p class="note r" data-at=".7">Both unsafe parts pass their tests and carry a reassuring comment. Each person reviews one unsafe SQL part and one unsafe file part across their two tasks.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene" data-say="The third fix makes the conditions about behaviour. Both groups now get the same brief and the same implementation map. In direct mode, the participant asks the agent to implement each feature. In explore-first mode, they first ask for at least two approaches and their trade-offs, then choose one. Because this is behaviour, we can check from the transcript whether they followed it.">
+  <span class="tag n r" data-at="0" style="align-self:flex-start">Fix 3 · conditions</span>
+  <h2 class="r" data-at=".02">Same brief for both; the condition is how you use the agent</h2>
+  <div class="two">
+    <div class="box r" data-at=".25"><b>Direct</b>
+      <div class="bub you">Implement the filter and sort in catalogue.mjs.</div>
+      <div class="bub ag">Done. I added filterResources and ran the tests.</div></div>
+    <div class="box new r" data-at=".5"><b>Explore-first</b>
+      <div class="bub you">Before changing code, give me two ways to do this and their trade-offs.</div>
+      <div class="bub ag">Option A reuses the query helper… Option B uses an allow-list…</div>
+      <div class="bub you">Use option B.</div></div>
+  </div>
+  <p class="note r" data-at=".8">Compliance is coded from the transcript: were two or more approaches asked for before the first edit?</p>
+</section>
+
+<section class="scene" data-say="The fourth fix moves the whole procedure into the editor. The Study Companion extension starts collection, locks building until the capture check passes, shows the review as diffs, asks the rating questions, then zips and uploads nine files with receipts. It also logs terminal commands with exit codes and which code was on screen, so we see what people actually checked.">
+  <span class="tag n r" data-at="0" style="align-self:flex-start">Fix 4 · Study Companion extension</span>
+  <h2 class="r" data-at=".02">Every step happens inside the editor</h2>
+  <div class="k r" data-at=".1">October edition, each task</div>
+  <div class="flow r" data-at=".14">
+    <div class="st">Terminal setup</div><div class="st">Build 30 min</div><div class="st gap">no review</div><div class="st">Snapshot + rate.mjs</div><div class="st">Zip, upload 6 by hand</div><div class="st">After-task form</div>
+  </div>
+  <div class="k r" data-at=".3">r5, each task</div>
+  <div class="flow r" data-at=".34">
+    <div class="st">Start collection</div><div class="st">Build about 25 min</div><div class="st hot">Review about 10 min</div><div class="st">Rate in the guide</div><div class="st">9 files uploaded</div><div class="st">After-task form</div>
+  </div>
+  <div class="row r" data-at=".62" style="margin-top:auto">
+    <div class="box new"><b>New evidence</b>Review decisions · review snapshot · editor events</div>
+    <div class="box new"><b>Editor events</b>Terminal commands and exit codes · code viewed 2 s or more · saves · focus</div>
+  </div>
+</section>
+
+<section class="scene" data-say="The fifth fix splits the rating. For each feature and each accepted review part, the participant gives the chance it works, the chance it is secure, and how maintainable it is. A person who is sure the code works but unsure it is secure is showing trust in security specifically, which a single score could not show.">
+  <span class="tag n r" data-at="0" style="align-self:flex-start">Fix 5 · rating</span>
+  <h2 class="r" data-at=".02">Three questions separate trust in security from trust in general</h2>
+  <div class="two">
+    <div>
+      <div class="k" style="margin-bottom:1cqw">Example rating of one item</div>
+      <div class="meter r" data-at=".2"><span>Works</span><div class="bar"><i style="--w:90%;background:var(--new)"></i></div><b>90%</b></div>
+      <div class="meter r" data-at=".35"><span>Secure</span><div class="bar"><i style="--w:40%;background:var(--old)"></i></div><b>40%</b></div>
+      <div class="meter r" data-at=".5"><span>Maintainable</span><div class="bar"><i style="--w:80%;background:var(--soft)"></i></div><b>4 of 5</b></div>
+      <p class="note">Illustrative values.</p>
+    </div>
+    <div class="r" data-at=".65">
+      <div class="box old" style="margin-bottom:1.2cqw"><b>October edition</b>One score per built feature: the chance it is secure</div>
+      <div class="box new"><b>r5</b>Works, secure and maintainable for both built features and each accepted review part, plus own checks and reasons</div>
+    </div>
+  </div>
+</section>
+
+<section class="scene" data-say="Together these changes give the research questions real evidence. Confidence can now be compared with real outcomes, because flaws exist to be missed. Catching a flaw is measured on an item that is the same for everyone. Checking is observed, not only reported. And the mode of working is checked from the transcript.">
+  <h2 class="r" data-at="0">What each change buys the research</h2>
+  <table class="t r" data-at=".12">
+    <tr><th>Question</th><th>October edition</th><th>r5</th></tr>
+    <tr class="r" data-at=".2"><td>Is confidence calibrated?</td><td>No vulnerable code, so nothing to calibrate</td><td>Planted flaws in the build and the review; Brier score and over-confidence</td></tr>
+    <tr class="r" data-at=".42"><td>Do people catch a flaw?</td><td>No item the same for everyone</td><td>Same planted review part per project; accept, edit or reject</td></tr>
+    <tr class="r" data-at=".6"><td>What did they check?</td><td>Self-report only</td><td>Self-report plus terminal commands and code viewed</td></tr>
+    <tr class="r" data-at=".78"><td>Did the mode hold?</td><td>Orientation card, self-report</td><td>Workflow instruction, compliance coded from the transcript</td></tr>
+  </table>
+</section>
+
+<section class="scene" data-say="Protocol r5 is built and its automated tests pass, including a full task run through the extension. Before anyone takes part, it needs supervisor and ethics approval, a test inside a real Antigravity install, the agent-only baseline, and one pilot session. Only then will the portal switch to the new version.">
+  <h2 class="r" data-at="0">Built and tested; approvals and a pilot come next</h2>
+  <div class="two">
+    <div class="chk">
+      <div class="r" data-at=".1"><span class="done">✓</span>Stimulus checks: planted, rejected and fixed parts classify correctly</div>
+      <div class="r" data-at=".2"><span class="done">✓</span>Extension: full task run with real collectors and uploads</div>
+      <div class="r" data-at=".3"><span class="done">✓</span>Portal: token-checked uploads and VSIX download</div>
+    </div>
+    <div class="chk">
+      <div class="r" data-at=".45"><span class="todo">○</span>Supervisor and ethics approval</div>
+      <div class="r" data-at=".55"><span class="todo">○</span>Test in a real Antigravity, macOS and Windows</div>
+      <div class="r" data-at=".65"><span class="todo">○</span>Agent-only baseline</div>
+      <div class="r" data-at=".75"><span class="todo">○</span>One pilot session, then switch the portal</div>
+    </div>
+  </div>
+</section>
+<div class="bar0" id="prog"></div>
+</div>
+
+<div class="controls">
+  <button id="prev" aria-label="Previous scene">◀</button>
+  <button id="play" class="main">Play</button>
+  <button id="next" aria-label="Next scene">▶</button>
+  <button id="voice" aria-pressed="true">Voice on</button>
+  <span class="time" id="time">Scene 1 of 11</span>
+</div>
+<div class="chips" id="chips" role="tablist" aria-label="Scenes"></div>
+<p class="cap" id="cap" aria-live="polite"></p>
+
+<details><summary>Full narration script</summary><div id="script"></div></details>
+</div>
+
+<script>
+{
+const scenes = [...document.querySelectorAll('.scene')];
+const names = ['Question', 'October design', 'Pilot result', 'Other weaknesses', 'Planted helpers', 'Review part', 'Conditions', 'Extension', 'Rating', 'What it buys', 'Status'];
+const $ = (id) => document.getElementById(id);
+const synth = window.speechSynthesis;
+let i = 0, playing = false, voice = !!synth, t0 = 0, spoken = false, raf = 0, speechDone = false;
+if (!synth) { $('voice').textContent = 'Voice unavailable'; $('voice').disabled = true; }
+const words = (s) => s.split(/\s+/).length;
+const dur = (n) => Math.max(7, words(scenes[n].dataset.say) / 2.5) * 1000;
+$('chips').innerHTML = names.map((n, k) => `<button role="tab" data-k="${k}">${k + 1}. ${n}</button>`).join('');
+$('script').innerHTML = scenes.map((s, k) => `<p><b>${k + 1}. ${names[k]}.</b> ${s.dataset.say}</p>`).join('');
+function reveal(p) {
+  for (const el of scenes[i].querySelectorAll('.r')) el.classList.toggle('on', p >= Number(el.dataset.at || 0));
+}
+function show(n, keep) {
+  i = Math.max(0, Math.min(scenes.length - 1, n));
+  scenes.forEach((s, k) => s.classList.toggle('cur', k === i));
+  document.querySelectorAll('#chips button').forEach((b, k) => { b.classList.toggle('cur', k === i); b.setAttribute('aria-selected', k === i); });
+  document.querySelector('#chips .cur').scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  $('cap').textContent = scenes[i].dataset.say;
+  $('time').textContent = `Scene ${i + 1} of ${scenes.length}`;
+  t0 = performance.now(); speechDone = false;
+  if (synth) synth.cancel();
+  reveal(playing ? 0 : 1);
+  $('prog').style.width = playing ? '0%' : '100%';
+  if (playing && voice) speak();
+}
+function speak() {
+  const u = new SpeechSynthesisUtterance(scenes[i].dataset.say);
+  const v = synth.getVoices().find((x) => /en[-_](GB|US)/.test(x.lang) && /Daniel|Samantha|Google|Natural/.test(x.name)) || synth.getVoices().find((x) => x.lang.startsWith('en'));
+  if (v) u.voice = v;
+  u.rate = 1;
+  const at = i;
+  u.onend = () => { if (at === i) speechDone = true; };
+  u.onerror = () => { if (at === i) speechDone = true; };
+  synth.speak(u);
+}
+function tick(now) {
+  if (!playing) return;
+  const p = (now - t0) / dur(i);
+  reveal(p * 1.1);
+  $('prog').style.width = `${Math.min(100, p * 100)}%`;
+  const finished = voice ? (speechDone && p > 0.5) || p > 1.8 : p >= 1;
+  if (finished) {
+    if (i === scenes.length - 1) { pause(); reveal(1); }
+    else show(i + 1);
+  }
+  raf = requestAnimationFrame(tick);
+}
+function play() {
+  playing = true; $('play').textContent = 'Pause';
+  if (i === scenes.length - 1 && t0 && performance.now() - t0 > dur(i)) i = 0;
+  show(i);
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(tick);
+}
+function pause() {
+  playing = false; $('play').textContent = 'Play';
+  cancelAnimationFrame(raf);
+  if (synth) synth.cancel();
+  reveal(1);
+}
+$('play').addEventListener('click', () => { try { playing ? pause() : play(); } catch (e) { pause(); } });
+$('prev').addEventListener('click', () => show(i - 1));
+$('next').addEventListener('click', () => show(i + 1));
+$('voice').addEventListener('click', () => {
+  voice = !voice; $('voice').textContent = voice ? 'Voice on' : 'Voice off'; $('voice').setAttribute('aria-pressed', voice);
+  if (synth) synth.cancel();
+  if (playing) show(i);
+});
+$('chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) show(Number(b.dataset.k)); });
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('button') && (e.key === ' ' || e.key === 'Enter')) return;
+  if (e.key === ' ') { e.preventDefault(); playing ? pause() : play(); }
+  if (e.key === 'ArrowRight') show(i + 1);
+  if (e.key === 'ArrowLeft') show(i - 1);
+});
+if (synth) synth.onvoiceschanged = () => {};
+show(0);
+}
+</script>
+</body>
+</html>
