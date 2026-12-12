@@ -1,0 +1,25 @@
+{
+  "name": "study-companion",
+  "displayName": "Study Companion",
+  "description": "Guides one task of the AI-assisted coding study: collection, review, rating and upload.",
+  "version": "0.3.0",
+  "publisher": "nimnapathum-research",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Other"],
+  "activationEvents": ["workspaceContains:study/SESSION_INFO.json"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      { "command": "study.openGuide", "title": "Study: Open guide" },
+      { "command": "study.checkCapture", "title": "Study: Check capture" },
+      { "command": "study.openReview", "title": "Study: Show review diffs" },
+      { "command": "study.openOutputFolder", "title": "Study: Open output folder" }
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "node scripts/package-vsix.js"
+  }
+}

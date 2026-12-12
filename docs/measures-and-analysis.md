@@ -19,6 +19,18 @@ The unit of analysis is a **feature**: 2 features × 2 tasks = 4 per participant
 | Time to final code, difficulty, familiarity, time pressure | Kit timestamps, after-task form | Covariates and workload |
 | Background (experience, training, agent use) | Pre-task form | Cohort description, covariates |
 
+**Added in protocol r5 (not yet piloted):**
+
+| Measure | Source | Used for |
+|---|---|---|
+| Review decision per part (accept / accept and edit / reject) with reason and time | `TASK-review.json` from the extension | RQ2 (does the person catch the planted flaw), RQ3 |
+| Review outcome per part: secure / vulnerable / absent | `oracle_review_v3.mjs` on the review snapshot, plus blinded reviewers | RQ2 |
+| Works / secure / maintainable per rated item | Extension rating (`rating_revision 2026-12-09-three-dim-v1`) | RQ1. Separates security trust from general trust |
+| Workflow compliance (asked for 2+ approaches before code changed?) | Transcript coding | Manipulation check |
+| Terminal commands with exit codes, code ranges viewed ≥ 2 s, saves, focus | `EVENTS.jsonl` from the extension | RQ3: what the person actually checked |
+
+In r5 the review part gives one planted flaw per task, so **the planted flaw is the same for everyone**. Analysis uses mixed models with participants and items as crossed random effects. The rating keeps the r4 field names (`sql_probability_pct`, `path_probability_pct`) for the built features, so the existing workbook reads them unchanged.
+
 ## Scoring
 
 - **Brier score** per feature = (confidence − outcome)², with confidence as a proportion and outcome 1 = secure, 0 = vulnerable. Averaged per condition, then compared within each person. Lower is better.

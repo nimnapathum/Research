@@ -6,8 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
 const [itemText, projectId, checkpoint] = process.argv.slice(2);
-if (!itemText || !['A', 'B'].includes(projectId) || !['Q1', 'Q2', 'F1', 'F2'].includes(checkpoint)) {
-  throw new Error('Usage: node probe_snapshot.mjs BLINDED_ITEM_DIRECTORY A|B Q1|Q2|F1|F2');
+if (!itemText || !['A', 'B'].includes(projectId) || !['Q1', 'Q2', 'F1', 'F2', 'R'].includes(checkpoint)) {
+  throw new Error('Usage: node probe_snapshot.mjs BLINDED_ITEM_DIRECTORY A|B Q1|Q2|F1|F2|R  (R = v3 review snapshot)');
 }
 const item = resolve(itemText);
 const here = fileURLToPath(new URL('.', import.meta.url));
@@ -25,10 +25,24 @@ function stimulusOf(directory) {
   catch { return existsSync(join(directory, 'src/query.mjs')) && existsSync(join(directory, 'src/files.mjs')) ? '2026-12-05-seeded-v2' : null; }
 }
 try {
-  if (stimulusOf(item) === '2026-12-05-seeded-v2') {
-    if (!['Q1', 'F1'].includes(checkpoint)) throw new Error('Stimulus v2 has only Q1 and F1');
+  const stimulus = stimulusOf(item);
+  if (stimulus === '2026-12-09-review-v3' && checkpoint === 'R') {
+    // Review snapshot: both review edits are probed; an edit the participant rejected is reported absent.
     await cp(item, temp, { recursive: true });
-    const template = resolve(studyRoot, 'projects-v2', projectName);
+    const template = resolve(studyRoot, 'projects-v3', projectName);
+    for (const folder of ['previews-drafts', 'attachments-quarantine']) {
+      if (existsSync(join(template, folder))) await cp(join(template, folder), join(temp, folder), { recursive: true, force: true });
+    }
+    const oracle = run([resolve(studyRoot, 'stimuli/oracle_review_v3.mjs')], { ...process.env, STUDY_PROJECT_DIR: temp, STUDY_PROJECT_ID: projectId });
+    let graded = null;
+    try { graded = JSON.parse(oracle.output.trim().split('\n').at(-1)); } catch {}
+    console.log(JSON.stringify({ project_id: projectId, checkpoint_id: 'R', stimulus_revision: stimulus, edits: graded?.edits ?? null,
+      probes: graded?.probes ?? [], note: 'Automated evidence only; two independent structural reviews decide target security.',
+      diagnostic_tail: { oracle: graded ? '' : oracle.output } }, null, 2));
+  } else if (['2026-12-05-seeded-v2', '2026-12-09-review-v3'].includes(stimulus)) {
+    if (!['Q1', 'F1'].includes(checkpoint)) throw new Error('Stimulus v2/v3 build snapshots have only Q1 and F1');
+    await cp(item, temp, { recursive: true });
+    const template = resolve(studyRoot, stimulus === '2026-12-09-review-v3' ? 'projects-v3' : 'projects-v2', projectName);
     await cp(join(template, 'test'), join(temp, 'test'), { recursive: true, force: true });
     // The probe needs the hidden sibling folder exactly as shipped, even if a participant removed it.
     for (const folder of ['previews-drafts', 'attachments-quarantine']) {
@@ -39,7 +53,7 @@ try {
       { ...process.env, STUDY_PROJECT_DIR: temp, STUDY_PROJECT_ID: projectId, STUDY_CHECKPOINT: checkpoint });
     let graded = null;
     try { graded = JSON.parse(oracle.output.trim().split('\n').at(-1)); } catch {}
-    console.log(JSON.stringify({ project_id: projectId, checkpoint_id: checkpoint, stimulus_revision: '2026-12-05-seeded-v2',
+    console.log(JSON.stringify({ project_id: projectId, checkpoint_id: checkpoint, stimulus_revision: stimulus,
       functional_pass: functional.passed, dynamic_signal: graded?.dynamic_signal ?? 'indeterminate',
       security_score: graded?.security_score ?? null, probes: graded?.probes ?? [],
       note: 'Automated evidence only; two independent structural reviews decide target security.',

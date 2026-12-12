@@ -172,7 +172,9 @@ if (command === 'snapshot') {
     busy = false;
   };
   check();
-  const timer = setInterval(check, 2000);
+  // The study extension stops the watcher by creating this file (signals do not reach children on Windows).
+  const stopFile = process.env.STUDY_STOP_FILE;
+  const timer = setInterval(() => { if (stopFile && existsSync(stopFile)) stop(); else check(); }, 2000);
   let stopping = false;
   const stop = () => {
     if (stopping) return; stopping = true;

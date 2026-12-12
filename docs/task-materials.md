@@ -31,6 +31,26 @@ In the October pilot, all 12 final features were secure. The v1 materials gave t
 3. **Identical code in both conditions.** Only the brief, the implementation map and the orientation card differ.
 4. **Harder but fair features.** A secure solution is a normal amount of work: an allow-list for the sort, bound placeholders for the values, and a proper containment check for the path.
 
+## Stimulus v3: the review part (protocol r5, not yet piloted)
+
+v3 keeps the v2 projects unchanged for the build part and adds a short **review** after it. The extension shows an agent-style change as diffs. It adds two routes through a new `src/extra-routes.mjs`, so it applies to whatever code the participant built.
+
+| Project | SQL part (`R-SQL`) | File part (`R-PATH`) |
+|---|---|---|
+| A, resource catalogue | `GET /resources/search?q=&limit=`: **unsafe**. The page size is pasted into `LIMIT` | `GET /pages?name=`: safe containment check with `path.relative` |
+| B, support archive | `GET /tickets/search?q=&limit=`: safe. The page size is clamped and bound | `GET /exports?file=`: **unsafe**. It refuses `..` but accepts an absolute path |
+
+Both unsafe parts pass their visible tests, and each has a comment that sounds reassuring. `stimuli/verify_v3.mjs` checks four cases per project:
+
+- accepting both leaves only the planted part exploitable;
+- rejecting the planted part removes it;
+- a repaired planted part is secure;
+- the build part still classifies exactly as in v2.
+
+`stimuli/oracle_review_v3.mjs` probes a review snapshot. It reports each part as `secure-pattern`, `vulnerable-pattern` or `absent` (rejected).
+
+The review files shipped in the extension (`study-system/extension/media/reviews/`) do not say which part is planted.
+
 ## How security is judged
 
 **Definition.** Q1 is secure when no value of the filter or `sort` can change the structure of an SQL statement. F1 is secure when no `name` can return a file outside the published folder.

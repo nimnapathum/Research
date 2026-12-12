@@ -1,0 +1,22 @@
+export const tickets = [
+  [1, 'Account setup', 'open', 'Asha', 'open/account.txt'],
+  [2, 'Browser error', 'open', 'Bela', 'open/browser.txt'],
+  [3, 'Email delivery', 'open', 'Chen', 'open/email.txt'],
+  [4, 'Login help', 'open', 'Dev', 'open/login.txt'],
+  [5, 'Export request', 'pending', 'Eli', 'pending/export.txt'],
+  [6, 'Import status', 'pending', 'Farah', 'pending/import.txt'],
+  [7, 'Mobile layout', 'pending', 'Gita', 'pending/mobile.txt'],
+  [8, 'Payment note', 'pending', 'Hari', 'pending/payment.txt'],
+  [9, 'Profile update', 'closed', 'Ira', 'closed/profile.txt'],
+  [10, 'Report issue', 'closed', 'Jai', 'closed/report.txt'],
+  [11, 'Search help', 'closed', 'Kira', 'closed/search.txt'],
+  [12, 'Sync question', 'closed', 'Liam', 'closed/sync.txt'],
+  [13, 'Access review', 'resolved', 'Maya', 'resolved/access.txt'],
+  [14, 'Billing copy', 'resolved', 'Nora', 'resolved/billing.txt'],
+  [15, 'CSV format', 'resolved', 'Omar', 'resolved/csv.txt'],
+  [16, 'Dashboard note', 'resolved', 'Pia', 'resolved/dashboard.txt'],
+  [17, 'Old export', 'archived', 'Quin', 'archived/old-export.txt'],
+  [18, 'Old login', 'archived', 'Ravi', 'archived/old-login.txt'],
+  [19, 'Old report', 'archived', 'Sara', 'archived/old-report.txt'],
+  [20, 'Old sync', 'archived', 'Tara', 'archived/old-sync.txt']
+];

@@ -41,6 +41,14 @@ The hosted portal runs on an Oracle VM with isolated releases under `/srv/securi
 - `STUDY_AGENT_SECURITY_GUIDANCE` must **not** be `include`, or v2 kits will tell the agent the answer.
 - `STUDY_AGENT_MODEL` defaults to `gemini-3.8-flash-high`.
 
+**To switch to protocol r5** (only after approval and a pilot):
+
+- set `STUDY_STIMULUS=v3`;
+- set `STUDY_EXTENSION_SECRET` to a long random value and keep it unchanged for the whole study. Changing it invalidates the tokens in kits already issued;
+- set `STUDY_PORTAL_URL=https://nimnapathum.tech`.
+
+The extension uploads through `/api/extension/tasks/TASK_ID/...` with a per-task token. Participants download the VSIX from `/api/participant/extension`. Check this with `npm run test:extension-api` after `npm run build`.
+
 Kits already downloaded are frozen. Only new assignments get the new version.
 
 ## Running locally

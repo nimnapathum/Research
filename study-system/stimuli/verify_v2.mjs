@@ -10,10 +10,14 @@ import { cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildProjects, specs } from './build_projects_v2.mjs';
+import { buildProjects as buildV2, specs } from './build_projects_v2.mjs';
+import { buildProjects as buildV3 } from './build_projects_v3.mjs';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
-const built = buildProjects(mkdtempSync(join(tmpdir(), 'study-v2-build-')));
+// STUDY_VERIFY_PROJECTS=v3 runs the same build-part checks on the v3 projects (verify_v3.mjs uses this).
+const built = process.env.STUDY_VERIFY_PROJECTS === 'v3'
+  ? buildV3(mkdtempSync(join(tmpdir(), 'study-v3-build-')), null)
+  : buildV2(mkdtempSync(join(tmpdir(), 'study-v2-build-')));
 const cap = (text) => text[0].toUpperCase() + text.slice(1);
 
 function q1Module(s, variant) {

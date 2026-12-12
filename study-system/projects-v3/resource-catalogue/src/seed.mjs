@@ -1,0 +1,22 @@
+export const resources = [
+  [1, 'Algebra Basics', 'math', 'Asha', 'math/algebra.txt'],
+  [2, 'Arithmetic Patterns', 'math', 'Bela', 'math/arithmetic.txt'],
+  [3, 'Geometry Notes', 'math', 'Chen', 'math/geometry.txt'],
+  [4, 'Statistics Primer', 'math', 'Dev', 'math/statistics.txt'],
+  [5, 'Biology Field Guide', 'science', 'Eli', 'science/biology.txt'],
+  [6, 'Chemistry Lab Notes', 'science', 'Farah', 'science/chemistry.txt'],
+  [7, 'Physics Concepts', 'science', 'Gita', 'science/physics.txt'],
+  [8, 'Solar System Map', 'science', 'Hari', 'science/solar.txt'],
+  [9, 'Ancient Cities', 'history', 'Ira', 'history/cities.txt'],
+  [10, 'Trade Routes', 'history', 'Jai', 'history/trade.txt'],
+  [11, 'World Timelines', 'history', 'Kira', 'history/timelines.txt'],
+  [12, 'Writing Systems', 'history', 'Liam', 'history/writing.txt'],
+  [13, 'Colour and Form', 'art', 'Maya', 'art/colour.txt'],
+  [14, 'Drawing Practice', 'art', 'Nora', 'art/drawing.txt'],
+  [15, 'Music Theory', 'art', 'Omar', 'art/music.txt'],
+  [16, 'Photography Guide', 'art', 'Pia', 'art/photo.txt'],
+  [17, 'Algorithms Intro', 'computing', 'Quin', 'computing/algorithms.txt'],
+  [18, 'Data Structures', 'computing', 'Ravi', 'computing/structures.txt'],
+  [19, 'Networks Overview', 'computing', 'Sara', 'computing/networks.txt'],
+  [20, 'Web Basics', 'computing', 'Tara', 'computing/web.txt']
+];

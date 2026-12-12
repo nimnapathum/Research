@@ -72,7 +72,7 @@ export const specs = {
   }
 };
 
-function files(s) {
+export function files(s) {
   const f = new Map();
   const cols = `id, title, ${s.group}, ${s.person}`;
   f.set('package.json', JSON.stringify({ name: `study-${s.dir}`, private: true, type: 'module', version: '0.2.0',

@@ -27,6 +27,19 @@ A checklist for the researcher. The detailed participant commands are printed in
 6. At "I would submit" or the time limit, the participant freezes the code (`study/capture.mjs snapshot`) and rates it (`study/rate.mjs`). Note whether they stopped by choice or at the time limit.
 7. Wait until the agent is idle, then stop both watchers. The participant uploads the 6 files and fills in the after-task form.
 
+### With the Study Companion (protocol r5)
+
+The participant installs `study-companion.vsix` from the task page once. The guide then replaces steps 2, 4, 6 and 7 above.
+
+- **Start collection** sets up and starts both collectors. Check that the hook self-test shows OK and that `study-natural-observer` is enabled.
+- **Check capture** runs after the first reply. Building unlocks only on OK.
+- **Finish building** saves `TASK-final`.
+- In the review, the participant opens the diffs, decides on each part and applies the decisions. **Finish review** saves `TASK-review`.
+- The participant fills in the rating in the guide.
+- **Stop collection and upload** sends all 9 files and shows a receipt for each.
+
+If the editor reloads, the extension restarts any stopped collector into a fresh folder and keeps the old one. A restarted agent observer needs a new conversation and another capture check. If the extension fails, fall back to the r4 scripts in `study/`.
+
 ## After both tasks
 
 - [ ] The after-both form is complete.

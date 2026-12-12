@@ -2,7 +2,9 @@
   "name": "security-trust-research-portal",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["apps/*"],
+  "workspaces": [
+    "apps/*"
+  ],
   "scripts": {
     "dev:api": "npm run start:dev -w @study/api",
     "dev:web": "npm run dev -w @study/web",
@@ -17,9 +19,16 @@
     "test:natural-assessment": "node scripts/test-natural-assessment.mjs",
     "test:participant-materials": "node scripts/test-participant-materials.mjs",
     "test:checkpoint-bridge": "node scripts/test-checkpoint-bridge.mjs",
-    "test:security-check-form": "node scripts/test-security-check-form.mjs"
+    "test:security-check-form": "node scripts/test-security-check-form.mjs",
+    "test:extension-api": "node scripts/test-extension-api.mjs"
   },
-  "engines": { "node": ">=24.15" },
-  "dependencies": { "pg": "8.23.1" },
-  "devDependencies": { "@types/pg": "^8.15.5" }
+  "engines": {
+    "node": ">=24.15"
+  },
+  "dependencies": {
+    "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.15.5"
+  }
 }

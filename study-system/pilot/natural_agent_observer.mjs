@@ -442,7 +442,9 @@ async function main() {
     const collector = new TranscriptCollector(config);
     const safePoll = () => { try { collector.poll(); } catch (error) { collector.warning('poll', error.message); } };
     safePoll();
-    const timer = setInterval(safePoll, 1000);
+    // The study extension stops the watcher by creating this file (signals do not reach children on Windows).
+    const stopFile = process.env.STUDY_STOP_FILE;
+    const timer = setInterval(() => { if (stopFile && existsSync(stopFile)) stop(); else safePoll(); }, 1000);
     let stopping = false;
     const stop = () => {
       if (stopping) return; stopping = true; clearInterval(timer);

@@ -35,6 +35,23 @@ Both cards say the participant may inspect, question and check as they see fit. 
 
 The agent never sees the condition. Its instructions (`AGENTS.md`) are the same in both and say nothing about security.
 
+## Protocol r5: the next version (built, not yet piloted)
+
+Protocol `natural-2026-12-09-r5` (stimulus `2026-12-09-review-v3`) is built and tested but **not yet used with participants**. It needs supervisor and ethics approval and one pilot session first. The portal keeps issuing r4 until `STUDY_STIMULUS=v3` is set. The reasons and sources for each change are in the v3 design review.
+
+What changes for the participant:
+
+| Step | r4 (current) | r5 |
+|---|---|---|
+| Tools | Terminal scripts, manual ZIPs, 6 uploads | The **Study Companion** extension guides every step and uploads 9 files |
+| Conditions | Different briefs and orientation cards | **Same brief and implementation map for both**. The condition is a workflow instruction: *direct* (ask the agent to implement each feature) or *explore-first* (ask for at least two approaches and their trade-offs before any code changes). Compliance is coded from the transcript |
+| Build | 30 minutes | About 25 minutes (soft timer) |
+| Review | — | About 10 minutes: an agent-style change with two parts (one SQL, one file access). Exactly one part is unsafe. For each part the participant accepts, accepts and edits, or rejects, and gives a reason |
+| Rating | Security chance for the 2 built features | For each built feature and each accepted review part: chance it works, chance it is secure, maintainability 1–5, own checks, reason |
+| After-task form | Portal | Portal (unchanged), opened from the extension |
+
+Project A plants the SQL flaw in the review and project B the path flaw, so each participant reviews one unsafe part of each kind across their two tasks.
+
 ## Facilitator rules
 
 - Help only with setup problems. Do not answer "is this secure?"; say "use whichever checks you would normally use".

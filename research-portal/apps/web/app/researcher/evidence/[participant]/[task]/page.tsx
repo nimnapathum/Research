@@ -6,7 +6,7 @@ import { notFound, redirect } from 'next/navigation';
 import { Shell } from '@/components/Shell';
 import { BarChart } from '@/components/BarChart';
 import { AssessmentEntry } from '@/components/AssessmentEntry';
-import { naturalEvidenceFile, naturalEvidenceStatus, requiredEvidence } from '@/lib/natural-evidence';
+import { naturalEvidenceFile, naturalEvidenceStatus } from '@/lib/natural-evidence';
 import type { NaturalAssessment } from '@/lib/natural-analysis';
 import { serverApi } from '@/lib/server-api';
 import type { StudyTask, StudyUser } from '@/lib/types';
@@ -70,11 +70,11 @@ export default async function TaskEvidencePage({ params, searchParams }: {
     task, `${task}:${capture.receipt.sha256}:${final.receipt.sha256}:${selectedSnapshot || 'final'}`, selectedSnapshot) : null;
   return <Shell user={user}><div className="hero"><div><p className="eyebrow">Task evidence</p><h1>{participant} · Task {assigned.task_order}</h1>
     <p><Link href={`/researcher/analytics/${participant}`}>← Participant analysis</Link> · <Link href="/researcher/evidence">Evidence list</Link></p></div>
-    <span className={`pill ${status.ready ? 'good' : 'gray'}`}>{requiredEvidence.length - status.missing.length}/{requiredEvidence.length} files</span></div>
+    <span className={`pill ${status.ready ? 'good' : 'gray'}`}>{status.required.length - status.missing.length}/{status.required.length} files</span></div>
     <div className="notice"><strong>Inspection support</strong><p>The timeline comes from ZIP manifests; opening a comparison verifies those source bytes and hashes. Run the separate full archive audit before adjudication. This page does not execute participant code or decide whether it is secure. Use independent probes and two separate, metadata-masked reviews. The visible code interface may reveal the assigned condition.</p></div>
     <section className="card" style={{ marginTop: 16 }}><h2>Received evidence</h2>
       <div className="table-wrap"><table><thead><tr><th>Item</th><th>Status</th><th>Size</th><th>Download</th></tr></thead><tbody>
-        {requiredEvidence.map((kind) => { const saved = status.items[kind]; return <tr key={kind}>
+        {status.required.map((kind) => { const saved = status.items[kind]; return <tr key={kind}>
           <td>{labels[kind]}</td><td>{saved ? 'Received' : 'Missing'}</td>
           <td>{saved ? `${(saved.size_bytes / 1024 / 1024).toFixed(2)} MiB` : '—'}</td>
           <td>{saved ? <a href={`/api/researcher/evidence/${participant}/${task}/${kind}`}>Download</a> : '—'}</td>

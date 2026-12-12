@@ -10,7 +10,7 @@ import { serverApi } from '@/lib/server-api';
 import { taskAccess } from '@/lib/task-access';
 import { taskSheets } from '@/lib/starter-package';
 import { naturalTaskMaterials } from '@/lib/natural-package';
-import { naturalEvidenceStatus } from '@/lib/natural-evidence';
+import { naturalEvidenceStatus, V3_PROTOCOL } from '@/lib/natural-evidence';
 import { NaturalEvidenceUpload } from '@/components/NaturalEvidenceUpload';
 import type { ParticipantDashboard, StudyUser } from '@/lib/types';
 
@@ -46,6 +46,16 @@ export default async function ParticipantTaskPage({ params }: { params: Promise<
       <div className="grid two" id="brief" style={{ marginTop: 16 }}><section className="card markdown-body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{natural.taskSheet}</ReactMarkdown></section>
         <section className="card markdown-body"><ReactMarkdown remarkPlugins={[remarkGfm]}>{natural.orientation}</ReactMarkdown>
           <p className="small">This guidance is for how you approach the task. Read it yourself; do not attach this card to the agent as an instruction file. Write your own prompts.</p></section></div>
+      {natural.protocolVersion === V3_PROTOCOL ? <section className="card" id="capture" style={{ marginTop: 16 }}><h2>2. Install the Study Companion, then follow its guide</h2>
+        <p>The Study Companion extension runs this task inside Antigravity: it starts collection, shows your work instruction, checks that the agent conversation is captured, presents the review part and the rating questions, and uploads every file to this page. You do not run study scripts or make ZIP files.</p>
+        <ol>
+          <li><a href="/api/participant/extension">Download study-companion.vsix</a> (once for both tasks).</li>
+          <li>In Antigravity open the Extensions view, choose the <strong>…</strong> menu, then <strong>Install from VSIX…</strong> and select the file. Reload when asked.</li>
+          <li>Open only the extracted project folder. The study guide opens by itself; you can also click <strong>Study</strong> in the status bar.</li>
+          <li>Confirm with the researcher that the Google Meet recording has started, then press <strong>Start collection</strong> and follow the guide to the end.</li>
+        </ol>
+        <p className="small">When the guide says all files were received, complete the after-task form below and set “My progress” to “Submitted”. If the extension cannot reach the portal, the researcher will help you upload the files listed below by hand.</p>
+        <Link className="button secondary" href="/dashboard">Return to your study session</Link></section> :
       <section className="card" id="capture" style={{ marginTop: 16 }}><h2>2. Set up capture, then code</h2>
         <p>Run these commands in the terminal <strong>inside the extracted project folder</strong>. The study scripts are already in the ZIP; no separate study extension is needed for this task. These Node.js commands work on Windows, macOS, and Linux. Keep the portal page open for the final upload.</p>
         <ol>
@@ -63,7 +73,7 @@ export default async function ParticipantTaskPage({ params }: { params: Promise<
         </ol>
         <p className="small">The observers save files locally; upload them when the task ends. Conversation capture timestamps indicate when a record was observed, while original timestamps remain in the raw transcript. Neither watcher determines cognitive mode or human acceptance automatically.</p>
         <p className="small">After uploading all six files and answering the after-task form, return to the overview and set “My progress” to “Submitted”. Task 2 opens after both steps are complete. After Task 2, complete the final session form and the interview with the researcher.</p>
-        <Link className="button secondary" href="/dashboard">Return to your study session</Link></section>
+        <Link className="button secondary" href="/dashboard">Return to your study session</Link></section>}
       <div style={{ marginTop: 16 }}><NaturalEvidenceUpload taskId={task.id} externalTaskId={task.external_task_id}
         afterTaskFormId={data.questionnaires.find((form) => form.stage === 'after_task')?.id}
         afterTaskCompleted={data.questionnaires.some((form) => form.stage === 'after_task' && form.response_task_id === task.id)} initial={evidence} /></div>

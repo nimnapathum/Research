@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 
 type Receipt = { filename: string; size_bytes: number; sha256: string; received_at: string };
-type EvidenceStatus = { items: Record<string, Receipt | null>; missing: string[]; issues: string[]; ready: boolean; rating_ready: boolean;
+type EvidenceStatus = { required?: string[]; items: Record<string, Receipt | null>; missing: string[]; issues: string[]; ready: boolean; rating_ready: boolean;
   warnings?: string[]; agent_capture?: { format?: string; status?: string; transcript_records?: number; hook_events?: number } | null };
 const kinds = [
   ['final_manifest', 'Final snapshot manifest', 'Select TASK-final/SNAPSHOT_MANIFEST.json.'],
@@ -11,7 +11,10 @@ const kinds = [
   ['capture_zip', 'Code history ZIP', 'Compress the entire TASK-capture folder after stopping its watcher.'],
   ['capture_health', 'Capture health JSON', 'Select TASK-capture/CAPTURE_HEALTH.json.'],
   ['final_zip', 'Final code ZIP', 'Compress the entire TASK-final folder.'],
-  ['agent_transcript', 'Agent transcript', 'For an observer-enabled task, select TASK-agent/AGENT_TRANSCRIPT.jsonl after stopping its watcher. Otherwise use the researcher-approved conversation export.']
+  ['agent_transcript', 'Agent transcript', 'For an observer-enabled task, select TASK-agent/AGENT_TRANSCRIPT.jsonl after stopping its watcher. Otherwise use the researcher-approved conversation export.'],
+  ['review_json', 'Review decisions', 'The Study Companion uploads TASK-study/TASK-review.json.'],
+  ['review_zip', 'Review snapshot ZIP', 'The Study Companion uploads the TASK-review folder as a ZIP.'],
+  ['extension_events', 'Editor events', 'The Study Companion uploads TASK-study/EVENTS.jsonl.']
 ] as const;
 const labelFor = (kind: string) => kinds.find((item) => item[0] === kind)?.[1] || kind;
 
@@ -40,7 +43,7 @@ export function NaturalEvidenceUpload({ taskId, externalTaskId, afterTaskFormId,
     {afterTaskCompleted && <p className="alert success">Your after-task answers are saved. Finish the remaining uploads, then mark the task submitted on the overview.</p>}
     {status.rating_ready && afterTaskFormId && !afterTaskCompleted && <p><Link className="button" href={`/forms/${afterTaskFormId}?task=${taskId}`}>Complete the after-task questions now</Link></p>}
     <p className="small">A receipt confirms storage, not capture quality. The researcher records the Google Meet session separately. Contact the researcher if you selected the wrong file; do not upload a substitute or empty placeholder.</p>
-    <div className="stack">{kinds.map(([kind, label, help]) => {
+    <div className="stack">{kinds.filter(([kind]) => (status.required ?? kinds.slice(0, 6).map((item) => item[0])).includes(kind)).map(([kind, label, help]) => {
       const saved = status.items[kind];
       return <div className="row" key={kind}><div><strong>{label}</strong><p className="small muted">{help.replaceAll('TASK', externalTaskId)}</p>
         {saved && <p className="small">Received: {saved.filename} · {(saved.size_bytes / 1024 / 1024).toFixed(2)} MiB<br/>
@@ -54,7 +57,7 @@ export function NaturalEvidenceUpload({ taskId, externalTaskId, afterTaskFormId,
     {status.agent_capture?.format === 'study_observer' && <p className="small">Agent observer: {status.agent_capture.status} · {status.agent_capture.transcript_records} transcript records · {status.agent_capture.hook_events} hook events. Record counts are not necessarily prompt counts.</p>}
     {status.warnings?.map((warning) => <div className="alert" role="status" key={warning}>{warning}</div>)}
     <div className={`alert ${status.ready ? 'success' : ''}`} role="status">
-      {status.ready ? 'All six files were received. The rating matches the separately uploaded final manifest; the researcher must still verify the ZIP contents and evidence quality.'
+      {status.ready ? `All ${status.required?.length ?? 6} files were received. The rating matches the separately uploaded final manifest; the researcher must still verify the ZIP contents and evidence quality.`
         : `Evidence incomplete: ${status.missing.length ? status.missing.map(labelFor).join(', ') : 'check issues below'}.`}
       {status.issues.map((issue) => <p key={issue}>{issue}</p>)}
     </div>

@@ -74,3 +74,28 @@ export function naturalTaskMaterials(task: StudyTask, tasks: StudyTask[]) {
     return loadPackage(cached, task);
   } finally { rmSync(folder, { recursive: true, force: true }); }
 }
+
+// Work instruction of an issued task, for the Study Companion extension. Null until the participant has
+// downloaded the package (only then can the extension hold the task's connection token).
+export function storedTaskWorkflow(externalTaskId: string): string | null {
+  if (!/^P\d{8}-T[12]$/.test(externalTaskId)) return null;
+  const cached = join(packageRoot, `${externalTaskId}.json`);
+  if (!existsSync(cached)) return null;
+  const stored = JSON.parse(readFileSync(cached, 'utf8')) as StoredPackage;
+  return stored.taskId === externalTaskId ? stored.orientation : null;
+}
+
+// The Study Companion VSIX, built once per portal start from study-system/extension.
+let companion: Buffer | null = null;
+export function companionVsix(): Buffer {
+  if (companion) return companion;
+  const folder = mkdtempSync(join(tmpdir(), 'companion-'));
+  try {
+    const output = join(folder, 'study-companion.vsix');
+    const result = spawnSync(process.execPath, [join(studyRoot, 'extension/scripts/package-vsix.js'), output],
+      { encoding: 'utf8', timeout: 20_000 });
+    if (result.error || result.status !== 0) throw new Error(result.error?.message || result.stderr.trim() || 'Extension packaging failed');
+    companion = readFileSync(output);
+    return companion;
+  } finally { rmSync(folder, { recursive: true, force: true }); }
+}
