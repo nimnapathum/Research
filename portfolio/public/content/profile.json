@@ -5,22 +5,27 @@
   "meta": "SOFTWARE ENGINEER. RESEARCHER. ONE PROBLEM AT A TIME.",
   "heroLine": "I build software and study how developers trust code written by AI.",
   "heroImage": "",
+  "intro": "I am a software engineer who ended up running a research study. I build the tools myself: a hosted study platform, a capture kit that runs on participant machines, and the analysis that turns it all into findings. I like problems where the honest answer needs measuring.",
+  "status": "Running the main study of my research on AI coding agents",
   "resumeUrl": "/cv.pdf",
   "resumeLabel": "Résumé",
+  "siteUrl": "https://nimnapathum.tech",
   "nav": [
-    { "label": "Work", "href": "#work" },
-    { "label": "Research", "href": "#research" },
-    { "label": "Toolbox", "href": "#toolbox" },
-    { "label": "Contact", "href": "#contact" }
+    { "label": "Work", "href": "/work" },
+    { "label": "Research", "href": "/research" },
+    { "label": "About", "href": "/about" },
+    { "label": "Events", "href": "/events" },
+    { "label": "Contact", "href": "/contact" }
   ],
-  "research": {
-    "label": "001/ Currently researching",
-    "title": "Security trust in agent assisted coding",
-    "statement": "I am running a within person study of developers who build features with a coding agent, either moving fast or exploring alongside it. I compare how confident they are that their code is secure with what an independent review finds, and how they checked it before shipping. The study runs on a portal, capture kit and analysis pipeline I built for it.",
-    "meta": "PILOT COMPLETE. MAIN STUDY: 2027.",
-    "portalLabel": "Open the research portal",
-    "portalUrl": "https://study.nimnapathum.tech"
-  },
+  "secondaryNav": [
+    { "label": "Now", "href": "/now" },
+    { "label": "Writing", "href": "/writing" }
+  ],
+  "facts": [
+    { "label": "Focus", "value": "Secure software, human factors" },
+    { "label": "Building with", "value": "TypeScript, Node.js, PostgreSQL" },
+    { "label": "Currently", "value": "Researcher" }
+  ],
   "quote": {
     "text": "An agent saying the code is secure is not verification. Somebody still has to check.",
     "signature": "From my study protocol"

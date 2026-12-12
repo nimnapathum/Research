@@ -1,5 +1,6 @@
 import { memo, useMemo } from 'react';
 import type { ArtKind } from '../content';
+import { imageSrcSet, imageUrl } from '../media';
 
 /**
  * Procedural key art: a dithered pixel scene drawn as SVG rects (runs merged per row).
@@ -136,8 +137,41 @@ function PixelArtImpl({ kind, seed, cols = 120, rows = 68 }: { kind: ArtKind; se
 
 export const PixelArt = memo(PixelArtImpl);
 
-/** Shows the JSON image when set, procedural art otherwise. */
-export function KeyArt({ image, kind, seed, alt, cols, rows }: { image?: string; kind: ArtKind; seed: string; alt: string; cols?: number; rows?: number }) {
-  if (image) return <img src={image} alt={alt} className="block h-full w-full object-cover" />;
+/**
+ * Shows the JSON image (a URL, a site path or a Cloudinary public ID) when it resolves,
+ * procedural art otherwise. `sizes` should describe the rendered width for the srcset.
+ */
+export function KeyArt({
+  image,
+  kind,
+  seed,
+  alt,
+  cols,
+  rows,
+  sizes = '100vw',
+  eager = false,
+}: {
+  image?: string;
+  kind: ArtKind;
+  seed: string;
+  alt: string;
+  cols?: number;
+  rows?: number;
+  sizes?: string;
+  eager?: boolean;
+}) {
+  const src = imageUrl(image, 1600);
+  if (src)
+    return (
+      <img
+        src={src}
+        srcSet={imageSrcSet(image)}
+        sizes={sizes}
+        alt={alt}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        className="block h-full w-full object-cover"
+      />
+    );
   return <PixelArt kind={kind} seed={seed} cols={cols} rows={rows} />;
 }

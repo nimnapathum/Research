@@ -1,9 +1,0 @@
-{
-  "label": "004/ Milestones",
-  "items": [
-    { "source": "Pilot study", "text": "Three participants, six recorded tasks, design refined.", "year": "2026" },
-    { "source": "Interim defence", "text": "Methodology and pilot results presented.", "year": "2026" },
-    { "source": "Study portal", "text": "Hosted platform live with HTTPS and isolated releases.", "year": "2026" },
-    { "source": "Task stimulus v2", "text": "Seeded weaknesses with graded attack probes.", "year": "2026" }
-  ]
-}

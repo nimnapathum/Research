@@ -33,25 +33,26 @@ Type, three families only:
 
 Emphasis is a whole line in green, never italics or bold inside a sentence.
 
-## Section map
+## Pages
 
-Rhythm: dark, dark, dark, surface, **light**, dark, dark, dark, **accent**, dark. Keep exactly one light and one accent section. Every section is in [src/components/Sections.tsx](src/components/Sections.tsx) and every section has a different skeleton.
+Every inner page starts with `PageHeader` ([src/components/ui.tsx](src/components/ui.tsx)): a short line, the page name fitted to full width (capped at 200px), then the walker's hairline. Below that, each page has one memorable element and everything else stays quiet.
 
-| # | Section | Component | Content file | Skeleton |
-|---|---|---|---|---|
-| 1 | Navbar | `Navbar` | `profile.json` | 70px, transparent, solid after 80px scroll |
-| 2 | Hero | `Hero`, `FitLine` | `profile.json` | Key art, line top left, name fitted to full width at the bottom |
-| 3 | Pixel line | `PixelLine` ([PixelWalker.tsx](src/components/PixelWalker.tsx)) | | Walker on a hairline, 40s per crossing |
-| 4 | Work `000/` | `Work` | `projects.json` | Index swap: titles left, art and meta right |
-| 5 | Research `001/` | `Research` | `profile.json` → `research` | Label in the first third, 24px statement in two thirds |
-| 6 | Toolbox `002/` | `Toolbox` | `skills.json` | Bone panel, credits rows, cursor note |
-| 7 | How I work `003/` | `Principles` | `principles.json` | Numbered rows on hairlines |
-| 8 | Milestones `004/` | `Milestones` | `milestones.json` | Ruled list: source, text, year |
-| 9 | Quote | `Quote` | `profile.json` → `quote` | One centred line |
-| 10 | Work with me `005/` | `Hire` | `contact.json` | Green inset panel |
-| 11 | Footer | `Footer`, `RestingLine` | `contact.json` | Details, resting walker, cropped wordmark |
+| Route | File | Its one memorable element |
+|---|---|---|
+| `/` | [pages/Home.tsx](src/pages/Home.tsx) | Hero name across the key art; research stage track; index swap of featured work |
+| `/about` | [pages/About.tsx](src/pages/About.tsx) | Interests written as one sentence, each a button that shows why; education and experience as two vertical paths |
+| `/work` | [pages/Work.tsx](src/pages/Work.tsx) | Catalogue rows with a preview of the art following the cursor; category filter |
+| `/work/:slug` | [pages/Project.tsx](src/pages/Project.tsx) | Case study chapters with sticky margin labels; outcome in green; next project strip |
+| `/research` | [pages/Research.tsx](src/pages/Research.tsx) | The question at 76px; the walker marching on the current stage ([StageTrack.tsx](src/components/StageTrack.tsx)) |
+| `/events` | [pages/Events.tsx](src/pages/Events.tsx) | Sticky outlined year numerals beside each year's entries; type filter |
+| `/writing` | [pages/Writing.tsx](src/pages/Writing.tsx) | Ruled list; an invitation when empty |
+| `/now` | [pages/Now.tsx](src/pages/Now.tsx) | Large statements with how many days since the last update |
+| `/contact` | [pages/Contact.tsx](src/pages/Contact.tsx) | The email fitted full width (click to copy); the walker carries the message across the line when the form opens your mail app |
+| `*` | [pages/NotFound.tsx](src/pages/NotFound.tsx) | The line breaks off and the walker has wandered past the end |
 
-Content types are in [src/content.ts](src/content.ts). A new JSON file needs an entry in `FILES` and in the `Content` type.
+Shared pieces: `Layout.tsx` (header, phone menu, footer, scroll reset, page fade), `blocks.tsx` (index swap, toolbox, principles, quote, green hire panel), `PixelArt.tsx`, `PixelWalker.tsx`. Content loading and types are in [src/content.ts](src/content.ts); media URLs (Cloudinary or direct) in [src/media.ts](src/media.ts).
+
+Rhythm per page: at most one surface section, one bone panel and one green panel. Section index labels (`001/`) count sections on that page.
 
 ## Signature elements
 
@@ -75,12 +76,9 @@ Glassmorphism, gradients, glow, neon, drop shadows on cards, icon grids, emoji, 
 
 ## Roadmap: what to design next
 
-In rough order of value.
-
-1. **Real content.** Add `public/cv.pdf`, fill `email`, `location` and LinkedIn in `contact.json`, and add work beyond the research projects. This matters more than any visual change.
-2. **Project images.** Screenshots of the portal and capture kit, cropped to 4:3, set as `image`. Keep the pixel art as the fallback.
-3. **Case study pages** (`/work/:slug`). One page per project: problem, what I built, decisions, outcome, stack. Needs a small router (or one HTML entry per page) and an optional `body` field in `projects.json`. Give it its own skeleton, for example a long editorial column with mono margin notes.
-4. **Mobile menu.** Links are hidden under 768px; add a full screen ink menu with the four links in display type.
-5. **Sharing preview.** An Open Graph image (the hero name over the ridge art, 1200×630) and `og:` tags in `index.html`.
-6. **Writing section** (`006/`), if you start publishing: a ruled list like Milestones, from a `writing.json`.
-7. **Light theme**, only if wanted: swap `--ink` and `--paper` and keep the single green.
+1. **Real content.** Replace every `sample` entry, add `public/cv.pdf`, fill email, location and LinkedIn.
+2. **Photos and video through Cloudinary.** Portrait, hero image, event photos, project covers at 4:3, and one short video per project (planned: go through each repository and record a walkthrough). Set the IDs in the JSON.
+3. **Sharing image.** A 1200×630 `public/og.png` (name over the ridge art) and `og:image` in `index.html`.
+4. **Contact delivery.** The form opens the visitor's mail app. If you want messages delivered without that, add a small endpoint on the VM (or a form service) and post to it from `MessageForm`.
+5. **Writing**, once there are posts; consider Markdown files rendered into `/writing/:slug`.
+6. **Prerendering** each route to static HTML for faster first paint and better search previews.

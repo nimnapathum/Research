@@ -1,0 +1,9 @@
+{
+  "updated": "2026-12-13",
+  "items": [
+    { "label": "Building", "text": "A VS Code extension that guides study participants through every step." },
+    { "label": "Researching", "text": "Preparing the main study after the pilot." },
+    { "label": "Learning", "text": "Mixed effects models for repeated measures." },
+    { "label": "Designing", "text": "This site, one page at a time." }
+  ]
+}

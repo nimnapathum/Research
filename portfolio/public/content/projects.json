@@ -1,41 +1,166 @@
 {
-  "label": "000/ Work",
+  "categories": [
+    "Research",
+    "Web",
+    "Tools",
+    "Data"
+  ],
   "items": [
     {
       "slug": "security-trust-study",
       "title": "Trust study",
+      "category": "Research",
+      "year": "2026",
+      "featured": true,
       "summary": "A within person study of whether the way developers work with a coding agent changes how well they judge security.",
       "meta": "RESEARCH. STUDY DESIGN. 2026.",
+      "role": "Designer, engineer and researcher",
+      "stack": [
+        "Node.js",
+        "Python",
+        "PostgreSQL",
+        "Study design"
+      ],
       "art": "ridge",
       "image": "",
-      "href": "#research"
+      "video": "",
+      "links": [
+        {
+          "label": "Read about the research",
+          "href": "/research"
+        }
+      ],
+      "body": {
+        "problem": "Teams increasingly ship code that an AI agent helped write. If developers feel confident about its security without checking, flaws reach production unnoticed. Nobody had measured how well that confidence matches reality.",
+        "built": "A complete study: two task projects with seeded weaknesses, two working styles as conditions, confidence ratings tied to exact code versions, and an independent security review of every final feature.",
+        "decisions": [
+          {
+            "title": "Within person design",
+            "text": "Every participant works in both conditions, so differences are not just differences between people."
+          },
+          {
+            "title": "Ratings tied to code hashes",
+            "text": "A confidence rating only counts for the exact code it was given for, so nothing can drift after the rating."
+          },
+          {
+            "title": "Agent claims are not checks",
+            "text": "When the agent says code is safe, that is recorded as a claim, never as verification."
+          }
+        ],
+        "outcome": "Pilot complete with three participants. The pilot changed the task stimulus, counterbalancing and capture checks before the main study."
+      }
     },
     {
       "slug": "research-portal",
       "title": "Study portal",
+      "category": "Web",
+      "year": "2026",
+      "featured": true,
       "summary": "Consent, task kits, questionnaires, evidence uploads and researcher analytics in one hosted platform.",
       "meta": "NEXT.JS, NESTJS, POSTGRESQL. 2026.",
+      "role": "Full stack engineer",
+      "stack": [
+        "TypeScript",
+        "Next.js",
+        "React",
+        "NestJS",
+        "PostgreSQL",
+        "Nginx",
+        "Oracle Cloud"
+      ],
       "art": "grid",
       "image": "",
-      "href": ""
+      "video": "",
+      "links": [
+        {
+          "label": "Open the portal",
+          "href": "https://study.nimnapathum.tech"
+        }
+      ],
+      "body": {
+        "problem": "A study with recordings, code history and questionnaires needs one place where participants are guided step by step and every file arrives intact and checked.",
+        "built": "A Next.js and NestJS platform on PostgreSQL with versioned questionnaires, balanced task allocation per study phase, streamed evidence uploads with receipts, and researcher analytics with an Excel export.",
+        "decisions": [
+          {
+            "title": "Isolated releases",
+            "text": "Every deploy builds a new release folder and switches services only after health checks, with automatic fallback."
+          },
+          {
+            "title": "Versioned forms",
+            "text": "Changing a questionnaire publishes a new version; every answer keeps the version it was given to."
+          },
+          {
+            "title": "Refuse wrong uploads",
+            "text": "Archives are checked against their task before a receipt is issued, so swapped files are caught at upload."
+          }
+        ],
+        "outcome": "Live on a self hosted VM with HTTPS, used for rehearsals and the pilot."
+      }
     },
     {
       "slug": "capture-kit",
       "title": "Capture kit",
+      "category": "Tools",
+      "year": "2026",
+      "featured": true,
       "summary": "Cross platform tools that record agent transcripts, code history and confidence ratings on participant machines.",
       "meta": "NODE.JS, WINDOWS, MACOS. 2026.",
+      "role": "Tool author",
+      "stack": [
+        "JavaScript",
+        "Node.js",
+        "VS Code API",
+        "Windows",
+        "macOS"
+      ],
       "art": "waves",
       "image": "",
-      "href": ""
+      "video": "",
+      "links": [],
+      "body": {
+        "problem": "In the pilot, four of six Windows tasks lost their agent transcript, and nobody noticed until the data review.",
+        "built": "Watchers for code snapshots and agent conversations, a rating tool, and a live go or no go check that confirms capture after the first prompt. A VS Code extension now guides each step.",
+        "decisions": [
+          {
+            "title": "Fail loudly, early",
+            "text": "The status check refuses to continue until a real prompt has been captured."
+          },
+          {
+            "title": "Lock tolerant snapshots",
+            "text": "Windows file locks no longer break a snapshot; it retries and records what happened."
+          }
+        ],
+        "outcome": "Capture checks would have stopped every lost transcript in the pilot at the first prompt."
+      }
     },
     {
       "slug": "analysis-workbook",
       "title": "Analysis workbook",
+      "category": "Data",
+      "year": "2026",
+      "featured": false,
       "summary": "Turns raw study evidence into a reviewed spreadsheet per study phase, with probe scores and calibration.",
       "meta": "PYTHON, EXCEL. 2026.",
+      "role": "Data engineer",
+      "stack": [
+        "Python",
+        "Excel (OOXML)"
+      ],
       "art": "orbit",
       "image": "",
-      "href": ""
+      "video": "",
+      "links": [],
+      "body": {
+        "problem": "Evidence arrives as archives, transcripts and ratings. Reviewers need one table per phase, and pilot and main data must never mix.",
+        "built": "A read only pipeline that audits each task's evidence and writes an Excel workbook with confidence, outcomes, probe scores and open answers.",
+        "decisions": [
+          {
+            "title": "Read only over evidence",
+            "text": "The workbook never modifies a file it reads, so evidence stays as it was received."
+          }
+        ],
+        "outcome": "Downloadable from the portal's analytics page for any study phase."
+      }
     }
   ]
 }

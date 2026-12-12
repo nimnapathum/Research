@@ -1,42 +1,31 @@
-import { useEffect } from 'react';
-import { useContent } from './content';
-import { Footer, Hero, Hire, Milestones, Navbar, PixelLine, Principles, Quote, Research, Toolbox, Work } from './components/Sections';
+import { Route, Routes } from 'react-router';
+import Layout from './components/Layout';
+import About from './pages/About';
+import Contact from './pages/Contact';
+import Events from './pages/Events';
+import Home from './pages/Home';
+import NotFound from './pages/NotFound';
+import Now from './pages/Now';
+import Project from './pages/Project';
+import Research from './pages/Research';
+import Work from './pages/Work';
+import Writing from './pages/Writing';
 
 export default function App() {
-  const { data, error } = useContent();
-
-  useEffect(() => {
-    if (data) document.title = `${data.profile.name}`;
-  }, [data]);
-
-  if (error)
-    return (
-      <main className="wrap section">
-        <p className="mono label">Content failed to load</p>
-        <p className="mt-3">{error}</p>
-      </main>
-    );
-  if (!data) return <main className="min-h-screen" aria-busy="true" />;
-
-  const { profile, contact, projects, skills, principles, milestones } = data;
   return (
-    <>
-      <a href="#work" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] mono">
-        Skip to content
-      </a>
-      <Navbar profile={profile} />
-      <main>
-        <Hero profile={profile} />
-        <PixelLine />
-        <Work projects={projects} />
-        <Research profile={profile} />
-        <Toolbox skills={skills} />
-        <Principles principles={principles} />
-        <Milestones milestones={milestones} />
-        <Quote profile={profile} />
-        <Hire contact={contact} resumeUrl={profile.resumeUrl} />
-      </main>
-      <Footer profile={profile} contact={contact} />
-    </>
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="about" element={<About />} />
+        <Route path="work" element={<Work />} />
+        <Route path="work/:slug" element={<Project />} />
+        <Route path="research" element={<Research />} />
+        <Route path="events" element={<Events />} />
+        <Route path="writing" element={<Writing />} />
+        <Route path="now" element={<Now />} />
+        <Route path="contact" element={<Contact />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
   );
 }

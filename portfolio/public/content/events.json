@@ -1,0 +1,37 @@
+{
+  "types": ["Talk", "Hackathon", "Volunteering", "Workshop"],
+  "items": [
+    {
+      "title": "Interim research defence",
+      "type": "Talk",
+      "role": "Presenter",
+      "place": "University",
+      "date": "2026-10-20",
+      "summary": "Presented the study methodology and pilot results to the review panel.",
+      "image": "",
+      "href": ""
+    },
+    {
+      "title": "Sample hackathon",
+      "type": "Hackathon",
+      "role": "Team lead",
+      "place": "City",
+      "date": "2025-08-12",
+      "summary": "Replace with a real event: what you built and what came of it.",
+      "image": "",
+      "href": "",
+      "sample": true
+    },
+    {
+      "title": "Sample volunteering",
+      "type": "Volunteering",
+      "role": "Volunteer",
+      "place": "City",
+      "date": "2025-03-02",
+      "summary": "Replace with a real activity: who it helped and what you did.",
+      "image": "",
+      "href": "",
+      "sample": true
+    }
+  ]
+}
