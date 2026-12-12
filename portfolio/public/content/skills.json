@@ -1,15 +1,65 @@
 {
   "label": "002/ Toolbox",
   "items": [
-    { "name": "TypeScript", "area": "Language", "note": "Everything on this site" },
-    { "name": "React and Next.js", "area": "Frontend", "note": "Study portal web app" },
-    { "name": "NestJS", "area": "Backend", "note": "Study portal API" },
-    { "name": "PostgreSQL", "area": "Data", "note": "Migrations and versioned forms" },
-    { "name": "Node.js", "area": "Tooling", "note": "Capture kit and task builders" },
-    { "name": "Python", "area": "Analysis", "note": "Evidence audit and workbook" },
-    { "name": "Nginx and Oracle Cloud", "area": "Infrastructure", "note": "Self hosted with HTTPS" },
-    { "name": "Secure coding", "area": "Security", "note": "SQL injection, path traversal" },
-    { "name": "Study design", "area": "Research", "note": "Within person, counterbalanced" },
-    { "name": "Human studies", "area": "Ethics", "note": "Consent and data retention" }
+    {
+      "name": "TypeScript and JavaScript",
+      "area": "Language",
+      "note": "Change8, the study portal, this site"
+    },
+    {
+      "name": "React and Next.js",
+      "area": "Frontend",
+      "note": "Next.js 16 and React 19 at Change8"
+    },
+    {
+      "name": "NestJS",
+      "area": "Backend",
+      "note": "Multi-tenant services at Change8"
+    },
+    {
+      "name": "Node.js and Express",
+      "area": "Backend",
+      "note": "Stellarion, SwiftLogistics, capture kit"
+    },
+    {
+      "name": "PostgreSQL",
+      "area": "Data",
+      "note": "Tenant schemas, Prisma and TypeORM"
+    },
+    {
+      "name": "BullMQ and Redis",
+      "area": "Queues",
+      "note": "Background worker with retries and live progress"
+    },
+    {
+      "name": "Python and FastAPI",
+      "area": "Backend",
+      "note": "Microservices and study analysis"
+    },
+    {
+      "name": "Vitest, Cypress, Jest",
+      "area": "Testing",
+      "note": "Plus Storybook and K6"
+    },
+    {
+      "name": "Docker and Linux",
+      "area": "Infrastructure",
+      "note": "Self hosted portal behind Nginx"
+    },
+    {
+      "name": "C, C++, Java, Scala, PHP",
+      "area": "Languages",
+      "note": "University coursework"
+    },
+    {
+      "name": "Study design",
+      "area": "Research",
+      "note": "Within person, counterbalanced"
+    },
+    {
+      "name": "Figma",
+      "area": "Design",
+      "note": "Prototypes before code"
+    }
   ]
 }

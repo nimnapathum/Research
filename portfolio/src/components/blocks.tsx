@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { AnimatePresence, motion, useReducedMotion, useSpring } from 'motion/react';
 import type { Contact, Files, Project } from '../content';
+import { buddy } from '../companion/bus';
 import { KeyArt } from './PixelArt';
 import { ArrowPill, GhostPill, Label, SampleTag, TechList, useMedia } from './ui';
 
@@ -24,7 +25,10 @@ export function IndexSwap({ items, label }: { items: Project[]; label?: string }
                 <li key={p.slug} className="hairline">
                   <Link
                     to={`/work/${p.slug}`}
-                    onMouseEnter={() => setActive(i)}
+                    onMouseEnter={() => {
+                      setActive(i);
+                      buddy.emit({ type: 'hoverProject', title: p.title });
+                    }}
                     onFocus={() => setActive(i)}
                     className="flex w-full items-baseline justify-between gap-4 py-5"
                   >

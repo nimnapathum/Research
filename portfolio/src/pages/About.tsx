@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'motion/react';
 import type { About as AboutData } from '../content';
 import { real, useContent } from '../content';
 import { Hire, Principles, Toolbox } from '../components/blocks';
-import { Sprite } from '../components/PixelWalker';
 import { ArrowPill, Label, LoadError, Loading, PageHeader, SampleTag, usePageTitle } from '../components/ui';
 import { imageSrcSet, imageUrl } from '../media';
 
@@ -15,7 +14,9 @@ function Portrait({ about }: { about: AboutData }) {
         <img src={src} srcSet={imageSrcSet(about.portrait)} sizes="(min-width: 768px) 33vw, 100vw" alt={about.portraitAlt} className="h-full w-full object-cover" />
       ) : (
         <div className="grid h-full w-full place-items-center">
-          <Sprite walking={false} px={12} />
+          <span className="hero-name text-[56px]" style={{ color: 'var(--line-strong)' }} aria-hidden="true">
+            NP
+          </span>
         </div>
       )}
     </div>

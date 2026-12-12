@@ -56,9 +56,16 @@ Rhythm per page: at most one surface section, one bone panel and one green panel
 
 ## Signature elements
 
-- **Walker.** Two 16×16 frames drawn as strings in [PixelWalker.tsx](src/components/PixelWalker.tsx) (`B` bone, `G` green, `K` ink). Motion uses CSS `steps()` only (`walker-track`, `walker-frames` in `index.css`), so it reads as a sprite. Half speed on mobile; parked at the left with reduced motion. Do not add a second character.
+- **Walker.** Two 16×16 frames drawn as strings in [PixelWalker.tsx](src/components/PixelWalker.tsx) (`B` bone, `G` green, `K` ink). Motion uses CSS `steps()` only (`walker-track`, `walker-frames` in `index.css`), so it reads as a sprite. Half speed on mobile; parked at the left with reduced motion. Do not add a second 2D character.
 - **Key art.** [PixelArt.tsx](src/components/PixelArt.tsx) draws a dithered scene per project from its `slug` (four kinds: `ridge`, `grid`, `waves`, `orbit`), with five tones and ordered dithering. A real image in the JSON replaces it. To add a kind, add a case to `makeField` that returns a brightness from 0 to 1 (or −1 for a green pixel) and add the name to `ArtKind`.
-
+- **Companion: Mini Nimna.** A side-view tactical mini character in the spirit of mobile jetpack shooters: big chibi head in profile (wavy black hair, beard, almond eye), white polo, beige cargos, white sneakers, black watch, a jetpack and a toy blaster. Drawn in SVG in [Militia.tsx](src/companion/Militia.tsx); the game loop in [Companion.tsx](src/companion/Companion.tsx) writes transforms each frame and React only re-renders when his mood changes.
+  - Physics: gravity, a jetpack with flame and smoke, and the page's headings and images (`main h1, h2, h3, .display, img, [data-platform]`) as one-way platforms he can land on and ride as the page scrolls. Add `data-platform` to any element to make it standable.
+  - Desktop AI: runs, idles, and jetpacks onto visible headings; aims the blaster at the cursor and turns to face it. Visitors can drag and throw him (hard landings make him angry), or tap him to jump.
+  - Play mode (desktop): A/D run, W or Space fly, S drops through a platform, the mouse aims, click shoots green pixel bolts that burst into confetti and shake headings they hit. Health and fuel bars and a name tag float above him; Esc stops. Clicks do not follow links while playing.
+  - Moods: `idle`, `confident`, `happy`, `excited`, `focused`, `thinking`, `sleepy`, `surprised`, `confused`, `angry` (faces in `FACES`; thinking, sleepy and confused lower the blaster). Each page's mood comes from `companion.json`.
+  - Particles and bolts draw on one canvas as square pixels. Sounds are synthesized in [sound.ts](src/companion/sound.ts) and stay off until the visitor turns them on.
+  - On phones he is smaller, only runs along the bottom, talks when tapped, and has no play mode. With reduced motion he does not wander and particles are skipped.
+  - In dev, `window.__buddy.flash('angry', 5000)` previews an expression.
 ## Motion
 
 Hero wordmark rises 24px once (1s). Key art settles from scale 1.04 (1.3s). Work art crossfades in 0.2s. Toolbox note follows the cursor with a spring. Nothing else moves. Every new animation must respect `prefers-reduced-motion`.

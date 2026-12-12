@@ -1,11 +1,29 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import type { Contact, Profile } from '../content';
 import { filled, useContent } from '../content';
-import { RestingLine } from './PixelWalker';
+import { Rule } from './ui';
 import { ArrowPill, EASE, Label, SmartLink } from './ui';
+
+const Companion = lazy(() => import('../companion/Companion'));
+
+/** Loads the 3D companion only after the page has settled, so it never slows the first paint. */
+function LazyCompanion() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(() => setReady(true), { timeout: 2500 });
+    else window.setTimeout(() => setReady(true), 1200);
+  }, []);
+  if (!ready) return null;
+  return (
+    <Suspense fallback={null}>
+      <Companion />
+    </Suspense>
+  );
+}
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -196,7 +214,7 @@ function Footer({ profile, contact }: { profile: Profile; contact?: Contact }) {
             © {new Date().getFullYear()} {profile.name}
           </p>
         </div>
-        <RestingLine />
+        <Rule />
       </div>
       <p
         aria-hidden="true"
@@ -224,6 +242,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer profile={data.profile} contact={data.contact} />
+      <LazyCompanion />
     </>
   );
 }

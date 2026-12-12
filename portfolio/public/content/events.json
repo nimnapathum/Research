@@ -1,5 +1,10 @@
 {
-  "types": ["Talk", "Hackathon", "Volunteering", "Workshop"],
+  "types": [
+    "Talk",
+    "Hackathon",
+    "Volunteering",
+    "Workshop"
+  ],
   "items": [
     {
       "title": "Interim research defence",
@@ -12,26 +17,34 @@
       "href": ""
     },
     {
-      "title": "Sample hackathon",
+      "title": "Intellihack 5.0",
       "type": "Hackathon",
-      "role": "Team lead",
-      "place": "City",
-      "date": "2025-08-12",
-      "summary": "Replace with a real event: what you built and what came of it.",
+      "role": "Event Chair",
+      "place": "UCSC, Colombo",
+      "date": "2025",
+      "summary": "Led the organisation of UCSC's flagship hackathon, run by the IEEE Computer Society chapter, for 300+ participants: planning, communication and judging logistics.",
       "image": "",
-      "href": "",
-      "sample": true
+      "href": ""
     },
     {
-      "title": "Sample volunteering",
+      "title": "Undergraduate teaching assistant",
       "type": "Volunteering",
-      "role": "Volunteer",
-      "place": "City",
-      "date": "2025-03-02",
-      "summary": "Replace with a real activity: who it helped and what you did.",
+      "role": "Teaching assistant",
+      "place": "UCSC, Colombo",
+      "date": "2026",
+      "summary": "Supporting lecturers in practical and tutorial sessions and helping students through coursework.",
       "image": "",
-      "href": "",
-      "sample": true
+      "href": ""
+    },
+    {
+      "title": "IEEE Student Branch",
+      "type": "Volunteering",
+      "role": "Member, 2023 to 2024",
+      "place": "UCSC, Colombo",
+      "date": "2024",
+      "summary": "Event planning, technical coordination and peer mentoring. Supported Unravel 2.0, Madhack 3.0, ReidXtreme 3.0 and student workshops on AI, cloud and embedded systems.",
+      "image": "",
+      "href": ""
     }
   ]
 }

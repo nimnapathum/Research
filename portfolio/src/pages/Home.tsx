@@ -3,9 +3,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import { formatDate, real, useContent } from '../content';
 import { Hire, IndexSwap, QuoteBlock } from '../components/blocks';
 import { KeyArt } from '../components/PixelArt';
-import { PixelLine } from '../components/PixelWalker';
 import { StageTrack } from '../components/StageTrack';
-import { EASE, FitLine, GhostPill, Label, LoadError, Loading, SampleTag, SmartLink, usePageTitle } from '../components/ui';
+import { EASE, FitLine, Rule, GhostPill, Label, LoadError, Loading, SampleTag, SmartLink, usePageTitle } from '../components/ui';
 
 export default function Home() {
   const { data, error } = useContent('profile', 'contact', 'projects', 'research', 'events', 'testimonials');
@@ -26,8 +25,25 @@ export default function Home() {
       {/* Hero: key art, line top left, name across the bottom */}
       <section className="relative flex flex-col overflow-hidden" style={{ minHeight: 'clamp(560px, 80vh, 860px)' }}>
         <motion.div className="absolute inset-0" initial={reduce ? false : { scale: 1.04 }} animate={{ scale: 1 }} transition={{ duration: 1.3, ease: EASE }}>
-          <KeyArt image={profile.heroImage} kind="ridge" seed={profile.name} alt="" cols={160} rows={90} eager />
-          <div className="absolute inset-x-0 bottom-0 h-[45%]" style={{ background: 'var(--ink)', opacity: 0.55 }} />
+          {profile.heroImageSet ? (
+            <img
+              src={profile.heroImage}
+              srcSet={profile.heroImageSet}
+              sizes="100vw"
+              alt=""
+              fetchPriority="high"
+              decoding="async"
+              className="block h-full w-full object-cover"
+              style={{ objectPosition: '50% 42%' }}
+            />
+          ) : (
+            <>
+              <KeyArt image={profile.heroImage} kind="ridge" seed={profile.name} alt="" cols={160} rows={90} eager />
+              <div className="absolute inset-x-0 bottom-0 h-[45%]" style={{ background: 'var(--ink)', opacity: 0.55 }} />
+            </>
+          )}
+          {/* Fade into the page below so the hero has no hard edge */}
+          <div className="absolute inset-x-0 bottom-0 h-24" style={{ background: 'linear-gradient(to bottom, transparent, var(--ink))' }} />
         </motion.div>
         <div className="wrap relative flex flex-1 flex-col pt-[110px]">
           <p className="max-w-[340px] text-[17px] leading-snug" style={{ fontWeight: 400 }}>
@@ -42,8 +58,8 @@ export default function Home() {
           transition={{ duration: 1, ease: EASE, delay: 0.15 }}
         >
           <span className="sr-only">{profile.name}</span>
-          <FitLine text={profile.wordmark.join(' ')} className="hidden md:block" />
-          <span aria-hidden="true" className="block md:hidden" style={{ fontSize: 'max(52px, 19vw)' }}>
+          <FitLine text={profile.wordmark.join(' ')} className="hero-name hidden md:block" />
+          <span aria-hidden="true" className="hero-name block md:hidden" style={{ fontSize: 'max(34px, 12vw)' }}>
             {profile.wordmark.map((w) => (
               <span key={w} className="block">
                 {w}
@@ -52,7 +68,7 @@ export default function Home() {
           </span>
         </motion.h1>
       </section>
-      <PixelLine />
+      <Rule />
 
       {/* Introduction and facts */}
       <section className="section">

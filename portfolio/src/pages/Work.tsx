@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { motion, useReducedMotion, useSpring } from 'motion/react';
 import type { Project } from '../content';
 import { real, useContent } from '../content';
+import { buddy } from '../companion/bus';
 import { Hire } from '../components/blocks';
 import { KeyArt } from '../components/PixelArt';
 import { LoadError, Loading, PageHeader, SampleTag, TechList, useMedia, usePageTitle } from '../components/ui';
@@ -33,7 +34,14 @@ function Catalogue({ items }: { items: Project[] }) {
   return (
     <ul ref={box} className="relative" style={{ borderBottom: '1px solid var(--line)' }} onMouseMove={fine ? move : undefined} onMouseLeave={() => setHover(null)}>
       {items.map((p) => (
-        <li key={p.slug} className="hairline" onMouseEnter={() => setHover(p)}>
+        <li
+          key={p.slug}
+          className="hairline"
+          onMouseEnter={() => {
+            setHover(p);
+            buddy.emit({ type: 'hoverProject', title: p.title });
+          }}
+        >
           <Link to={`/work/${p.slug}`} className="group grid grid-cols-[96px_minmax(0,1fr)] items-center gap-4 py-5 md:grid-cols-[minmax(0,5fr)_minmax(0,2fr)_minmax(0,4fr)_64px] md:gap-8 md:py-7">
             <div className="h-[72px] w-[96px] overflow-hidden md:hidden" style={{ borderRadius: 'var(--radius)' }}>
               <KeyArt image={p.image} kind={p.art} seed={p.slug} alt="" cols={48} rows={36} sizes="96px" />

@@ -1,7 +1,6 @@
-import { Sprite, WALKER_SIZE } from '../components/PixelWalker';
 import { ArrowPill, FitLine, usePageTitle } from '../components/ui';
 
-/** The line breaks off and the walker has wandered past the end of it. */
+/** The line breaks off: this page is past the end of the site. */
 export default function NotFound() {
   usePageTitle('Page not found');
   return (
@@ -18,12 +17,9 @@ export default function NotFound() {
           <FitLine text="404" />
         </div>
       </div>
-      <div className="relative mt-6" style={{ height: WALKER_SIZE + 1 }} aria-hidden="true">
+      <div className="relative mt-6 h-px" aria-hidden="true">
         <div className="hairline absolute bottom-0 left-0 w-[58%]" />
         <div className="absolute bottom-0 left-[61%] w-[4%]" style={{ borderTop: '1px solid var(--line)' }} />
-        <div className="absolute bottom-[1px] left-[72%]">
-          <Sprite flip />
-        </div>
       </div>
     </section>
   );

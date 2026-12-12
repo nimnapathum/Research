@@ -1,0 +1,158 @@
+{
+  "name": "Mini Nimna",
+  "colors": {
+    "skin": "#b97d55",
+    "skinShade": "#93603e",
+    "hair": "#15100d",
+    "beard": "#241a15",
+    "shirt": "#f4f3ef",
+    "trousers": "#d6c09b",
+    "shoes": "#f7f6f3",
+    "watch": "#1c1c1f"
+  },
+  "greeting": "Hi, I am Mini Nimna. Drag me, throw me, or press Play to fly me around.",
+  "routes": {
+    "/": {
+      "mood": "confident",
+      "lines": [
+        "Welcome! The real me built everything you see here.",
+        "Scroll down. There is a research study further on.",
+        "You can pick me up and throw me. I will forgive you."
+      ]
+    },
+    "/work": {
+      "mood": "focused",
+      "lines": [
+        "These are the things I built. Hover a title to peek.",
+        "The study portal was the hardest one. Ask me why."
+      ]
+    },
+    "/work/*": {
+      "mood": "focused",
+      "lines": [
+        "The decisions section is the honest part.",
+        "Every technology here was used for real."
+      ]
+    },
+    "/research": {
+      "mood": "thinking",
+      "lines": [
+        "Hmm. Do developers really know how secure agent code is?",
+        "See me on the stage track? That is where the study is now."
+      ]
+    },
+    "/about": {
+      "mood": "happy",
+      "lines": [
+        "Try clicking the interests. I like all of them.",
+        "Yes, I really do like pixel art."
+      ]
+    },
+    "/events": {
+      "mood": "excited",
+      "lines": [
+        "Talks, hackathons and volunteering. I get around."
+      ]
+    },
+    "/writing": {
+      "mood": "thinking",
+      "lines": [
+        "Notes are coming. I am still writing them."
+      ]
+    },
+    "/now": {
+      "mood": "focused",
+      "lines": [
+        "This is what keeps me busy this month."
+      ]
+    },
+    "/contact": {
+      "mood": "excited",
+      "lines": [
+        "Say hi! Click the email to copy it.",
+        "I reply within two days. Promise."
+      ]
+    },
+    "*": {
+      "mood": "confused",
+      "lines": [
+        "Uh oh. This page does not exist. Shall we go home?"
+      ]
+    }
+  },
+  "events": {
+    "poke": [
+      "Hey! That tickles.",
+      "Boop.",
+      "Want to fly me? Press Play.",
+      "Careful, the jetpack is hot."
+    ],
+    "sleep": [
+      "Zzz"
+    ],
+    "wake": [
+      "Oh! I was resting my eyes.",
+      "Welcome back."
+    ],
+    "bottom": [
+      "You made it to the end. Say hello?"
+    ],
+    "copied": [
+      "Copied! Paste it anywhere."
+    ],
+    "sent": [
+      "Message on its way. Thank you!"
+    ],
+    "hoverProject": [
+      "Ooh, {title}. Click it for the full story."
+    ],
+    "pickup": [
+      "Whoa, put me down!",
+      "Where are we going?",
+      "Wheee!"
+    ],
+    "throw": [
+      "Ow! Careful with me.",
+      "That was a hard landing!",
+      "My jetpack!"
+    ],
+    "drop": [
+      "Nice spot.",
+      "I like it up here.",
+      "Thanks for the lift."
+    ],
+    "play": [
+      "A and D to run, W or Space to fly, S to drop down. Aim with the mouse, click to shoot. Esc to stop. Try hitting the headings!"
+    ],
+    "stop": [
+      "Good game. Back to the portfolio.",
+      "Thanks for flying with me."
+    ]
+  },
+  "tour": [
+    {
+      "path": "/",
+      "line": "This is home: who I am in one screen."
+    },
+    {
+      "path": "/work",
+      "line": "Here is my work. Each project has a full case study."
+    },
+    {
+      "path": "/research",
+      "line": "My research: how much developers trust code from AI agents."
+    },
+    {
+      "path": "/about",
+      "line": "A bit about me: education, interests, how I work."
+    },
+    {
+      "path": "/events",
+      "line": "Where I have spoken, built and volunteered."
+    },
+    {
+      "path": "/contact",
+      "line": "And this is how to reach me. Thanks for the walk!"
+    }
+  ]
+}

@@ -13,6 +13,8 @@ export type Profile = {
   meta: string;
   heroLine: string;
   heroImage?: string;
+  /** Optional srcset for a hero image served from public/, e.g. "/images/a-1200.webp 1200w, /images/a-2400.webp 2400w" */
+  heroImageSet?: string;
   intro: string;
   status: string;
   resumeUrl: string;
@@ -107,6 +109,7 @@ export type Files = {
   skills: { label: string; items: { name: string; area: string; note?: string }[] };
   principles: { label: string; items: { title: string; body: string }[] };
   contact: Contact;
+  companion: import('./companion/Companion').CompanionConf;
 };
 
 /* ---------- Loading ---------- */

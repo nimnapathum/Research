@@ -9,6 +9,7 @@
   --font-display: "Archivo", system-ui, sans-serif;
   --font-body: "Inter", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-hero: "Syncopate", "Archivo", system-ui, sans-serif;
 }
 
 :root {
@@ -71,6 +72,8 @@ a { color: inherit; text-decoration: none; }
   line-height: 1.5;
 }
 .label { color: var(--muted); }
+/* The hero name only: a wide geometric face for the one futuristic moment */
+.hero-name { font-family: var(--font-hero); font-weight: 700; letter-spacing: 0; line-height: 1; }
 .hairline { border-top: 1px solid var(--line); }
 .soft { color: var(--soft); }
 .link-u { background-image: linear-gradient(currentColor, currentColor); background-size: 0 1px; background-position: 0 100%; background-repeat: no-repeat; transition: background-size .3s var(--ease); }
@@ -84,19 +87,8 @@ a { color: inherit; text-decoration: none; }
   border-radius: 4px;
 }
 
-@keyframes walk-cycle { to { transform: translateX(-100%); } }
-@keyframes walk-travel {
-  from { transform: translateX(-60px); }
-  to { transform: translateX(calc(100vw + 10px)); }
-}
-.walker-track { animation: walk-travel 40s steps(200) infinite; }
-.walker-frames { animation: walk-cycle 0.5s steps(2) infinite; }
-@media (max-width: 767px) {
-  .walker-track { animation-duration: 80s; animation-timing-function: steps(200); }
-}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .walker-track, .walker-frames { animation: none; }
 }
 
 /* Page enter: one quiet fade per route change */
@@ -104,5 +96,19 @@ a { color: inherit; text-decoration: none; }
 .page-in { animation: page-in .35s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .page-in { animation: none; } }
 
-/* Walker crossing once, used when a message is sent */
-@keyframes walk-once { from { transform: translateX(-60px); } to { transform: translateX(calc(100% + 10px)); } }
+
+/* Mini Nimna, the companion */
+.buddy:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 14px; }
+.buddy-zzz text { animation: buddy-zzz 2.4s ease-in-out infinite; }
+.buddy-zzz text:nth-child(2) { animation-delay: 0.8s; }
+.buddy-zzz text:nth-child(3) { animation-delay: 1.6s; }
+@keyframes buddy-zzz { 0% { opacity: 0; transform: translate(0, 4px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(6px, -10px); } }
+.buddy-tail { position: absolute; bottom: -6px; left: calc(var(--tail, 50%) - 6px); width: 12px; height: 12px; transform: rotate(45deg); background: var(--paper); }
+.buddy-bubble[data-beside="1"] .buddy-tail { display: none; }
+@media (prefers-reduced-motion: reduce) { .buddy-zzz text { animation: none; opacity: 1; } }
+
+/* A heading hit by one of his pixel bolts shakes for a moment */
+.buddy-hit { animation: buddy-hit 0.36s steps(4); }
+@keyframes buddy-hit { 0% { translate: 0 0; filter: brightness(1.6); } 25% { translate: -4px 2px; } 50% { translate: 4px -2px; } 75% { translate: -2px 1px; } 100% { translate: 0 0; filter: none; } }
+html.buddy-playing, html.buddy-playing * { cursor: crosshair !important; }
+@media (prefers-reduced-motion: reduce) { .buddy-hit { animation: none; } }

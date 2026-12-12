@@ -1,6 +1,6 @@
 {
-  "email": "hello@nimnapathum.tech",
-  "location": "",
+  "email": "nimnapathum30@gmail.com",
+  "location": "Colombo, Sri Lanka",
   "timezone": "Asia/Colombo",
   "availability": {
     "line": "Open to software engineering roles and research collaborations.",
@@ -8,10 +8,24 @@
     "secondaryLabel": "Download résumé",
     "note": "REMOTE OR ON SITE. I REPLY WITHIN TWO DAYS."
   },
-  "topics": ["A role", "A collaboration", "My research", "Something else"],
+  "topics": [
+    "A role",
+    "A collaboration",
+    "My research",
+    "Something else"
+  ],
   "links": [
-    { "label": "GitHub", "href": "https://github.com/nimnapathum" },
-    { "label": "LinkedIn", "href": "" },
-    { "label": "Research portal", "href": "https://study.nimnapathum.tech" }
+    {
+      "label": "GitHub",
+      "href": "https://github.com/Nimnapathum"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/nimna-pathum-87a271266"
+    },
+    {
+      "label": "Research portal",
+      "href": "https://study.nimnapathum.tech"
+    }
   ]
 }

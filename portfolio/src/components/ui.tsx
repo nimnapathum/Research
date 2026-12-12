@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import clsx from 'clsx';
 import { isExternal, SHOW_SAMPLES } from '../content';
-import { PixelLine } from './PixelWalker';
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -139,7 +138,7 @@ export function FitLine({ text, className, max = Infinity }: { text: string; cla
 
 /**
  * The header every inner page shares: the page name set full width, a short line,
- * then the walker's hairline. `aside` sits to the right of the line on desktop.
+ * then a hairline. `aside` sits to the right of the line on desktop.
  */
 export function PageHeader({ title, line, aside }: { title: string; line?: ReactNode; aside?: ReactNode }) {
   const reduce = useReducedMotion();
@@ -161,7 +160,7 @@ export function PageHeader({ title, line, aside }: { title: string; line?: React
         </motion.h1>
       </div>
       <div className="mt-6 md:mt-8">
-        <PixelLine />
+        <Rule />
       </div>
     </header>
   );
@@ -178,4 +177,9 @@ export function LoadError({ message }: { message: string }) {
       <p className="mt-3">{message}. Check that the JSON file exists in public/content and is valid.</p>
     </div>
   );
+}
+
+/** A full width hairline between page sections. */
+export function Rule() {
+  return <div className="hairline" aria-hidden="true" />;
 }

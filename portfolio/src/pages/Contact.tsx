@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
 import { filled, useContent } from '../content';
-import { Sprite, WALKER_SIZE } from '../components/PixelWalker';
+import { buddy } from '../companion/bus';
 import { FitLine, Label, LoadError, Loading, PageHeader, SmartLink, usePageTitle } from '../components/ui';
 
 function useClock(timezone?: string) {
@@ -55,6 +55,7 @@ function MessageForm({ to, topics }: { to: string; topics: string[] }) {
     const body = `${values.message.trim()}\n\n${values.name.trim()}\n${values.email.trim()}`;
     window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setSent((n) => n + 1);
+    buddy.emit({ type: 'sent' });
   };
 
   const input = 'mt-2 w-full rounded-[var(--radius)] border bg-transparent px-4 py-3 text-[16px] outline-none transition-colors focus:border-[var(--accent)]';
@@ -145,15 +146,7 @@ function MessageForm({ to, topics }: { to: string; topics: string[] }) {
         </p>
       </div>
 
-      {/* The walker carries the message once per send */}
-      <div className="relative overflow-hidden" style={{ height: WALKER_SIZE + 1 }} aria-hidden="true">
-        {sent > 0 && (
-          <div key={sent} className="absolute bottom-[1px] left-0 w-full" style={{ animation: 'walk-once 3.2s steps(48) forwards' }}>
-            <Sprite />
-          </div>
-        )}
-        <div className="hairline absolute inset-x-0 bottom-0" />
-      </div>
+      <div className="hairline" aria-hidden="true" />
     </form>
   );
 }
@@ -171,6 +164,7 @@ export default function Contact() {
     try {
       await navigator.clipboard.writeText(contact.email);
       setCopied(true);
+      buddy.emit({ type: 'copied' });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       window.location.href = `mailto:${contact.email}`;

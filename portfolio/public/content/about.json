@@ -3,37 +3,98 @@
   "portraitAlt": "Portrait of Nimna Pathum",
   "headline": "Engineer by trade, researcher by habit.",
   "bio": [
+    "I am a final year Computer Science undergraduate at the University of Colombo School of Computing. I joined Change8 as a software engineering intern, was promoted to Associate Software Engineer after six months, and now own table versioning and the background queue worker on a production multi-tenant SaaS.",
     "I build software end to end, from the database migration to the last pixel, and I care most about the parts people do not see: how a system fails, how it is checked, and whether it can be trusted.",
     "My current research asks a question that matters for every team using AI coding agents: when developers ship code an agent helped write, do they know how secure it really is?"
   ],
-  "location": "",
-  "languages": ["English", "Sinhala"],
+  "location": "Colombo, Sri Lanka",
+  "languages": [
+    "English",
+    "Sinhala"
+  ],
   "education": [
     {
-      "institution": "Your university",
-      "degree": "Your degree",
-      "years": "20XX to 20XX",
-      "focus": "Add your focus area, thesis or honours here.",
-      "sample": true
+      "institution": "University of Colombo School of Computing (UCSC)",
+      "degree": "BSc (Hons) in Computer Science",
+      "years": "2023 to now",
+      "focus": "GPA 3.68 out of 4.0."
+    },
+    {
+      "institution": "Shariputhra Secondary School, Matara",
+      "degree": "G.C.E. Advanced Level",
+      "years": "2021",
+      "focus": "Combined Mathematics A, Physics A, ICT A. Z-score 2.3192."
     }
   ],
   "experience": [
+    {
+      "org": "Change8",
+      "role": "Associate Software Engineer (part time)",
+      "years": "May 2026 to now",
+      "summary": "Promoted on the same project after the internship. Own table versioning and the BullMQ queue worker, carry most of the Next.js frontend, and am first reviewer on frontend and backend pull requests."
+    },
+    {
+      "org": "Change8",
+      "role": "Software Engineering Intern",
+      "years": "Nov 2025 to Apr 2026",
+      "summary": "Full stack developer on C8, a multi-tenant SaaS that moves enterprise data between IFS Cloud and PostgreSQL, using NestJS, Next.js and PostgreSQL."
+    },
     {
       "org": "Independent research",
       "role": "Researcher",
       "years": "2026 to now",
       "summary": "Designed and ran a within person study on security trust in agent assisted coding, and built its platform, capture kit and analysis."
+    },
+    {
+      "org": "UCSC",
+      "role": "Undergraduate Teaching Assistant",
+      "years": "2026",
+      "summary": "Support lecturers in practical and tutorial sessions, guiding students through coursework and technical concepts."
     }
   ],
   "interests": [
-    { "name": "Software security", "why": "Most flaws are ordinary mistakes that nobody checked. I like finding the check." },
-    { "name": "Human computer interaction", "why": "Tools shape what people notice. Good tools make the right thing easy to see." },
-    { "name": "Developer tooling", "why": "Small tools that remove a whole class of errors are my favourite kind of software." },
-    { "name": "Pixel art", "why": "Sixteen by sixteen pixels is enough to give something a personality, as this site shows." }
+    {
+      "name": "Software security",
+      "why": "Most flaws are ordinary mistakes that nobody checked. I like finding the check."
+    },
+    {
+      "name": "Human computer interaction",
+      "why": "Tools shape what people notice. Good tools make the right thing easy to see."
+    },
+    {
+      "name": "Developer tooling",
+      "why": "Small tools that remove a whole class of errors are my favourite kind of software."
+    },
+    {
+      "name": "Pixel art",
+      "why": "Sixteen by sixteen pixels is enough to give something a personality, as this site shows."
+    }
   ],
   "achievements": [
-    { "title": "Pilot study completed", "detail": "Three participants, six recorded tasks, design refined from the evidence.", "year": "2026" },
-    { "title": "Interim defence", "detail": "Methodology and pilot results presented.", "year": "2026" },
-    { "title": "Add an award or certificate", "detail": "Scholarships, hackathon results and certifications go here.", "year": "20XX", "sample": true }
+    {
+      "title": "Promoted to Associate Software Engineer",
+      "detail": "At Change8, after a six month internship on the same product.",
+      "year": "2026"
+    },
+    {
+      "title": "Pilot study completed",
+      "detail": "Three participants, six recorded tasks, design refined from the evidence.",
+      "year": "2026"
+    },
+    {
+      "title": "Interim defence",
+      "detail": "Methodology and pilot results presented.",
+      "year": "2026"
+    },
+    {
+      "title": "Event Chair, Intellihack 5.0",
+      "detail": "Led UCSC's flagship hackathon for 300+ participants.",
+      "year": "2025"
+    },
+    {
+      "title": "Three A passes at A/Level",
+      "detail": "Combined Mathematics, Physics and ICT, Z-score 2.3192.",
+      "year": "2021"
+    }
   ]
 }

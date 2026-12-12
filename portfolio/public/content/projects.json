@@ -1,11 +1,132 @@
 {
   "categories": [
+    "Industry",
     "Research",
     "Web",
     "Tools",
     "Data"
   ],
   "items": [
+    {
+      "slug": "c8-data-migration",
+      "title": "C8 data migration",
+      "category": "Industry",
+      "year": "2026",
+      "featured": true,
+      "summary": "A production multi-tenant SaaS that moves enterprise data between IFS Cloud and PostgreSQL. I own table versioning and the queue worker, and most of the frontend.",
+      "meta": "NEXT.JS, NESTJS, BULLMQ. CHANGE8. 2025 TO NOW.",
+      "role": "Associate Software Engineer at Change8 (intern first)",
+      "stack": [
+        "TypeScript",
+        "Next.js 16",
+        "React 19",
+        "NestJS 11",
+        "PostgreSQL",
+        "Prisma",
+        "TypeORM",
+        "BullMQ",
+        "Redis/Valkey",
+        "Fluent UI",
+        "React Flow",
+        "Zustand",
+        "TanStack Query",
+        "Vitest",
+        "Cypress"
+      ],
+      "art": "grid",
+      "image": "",
+      "video": "",
+      "links": [],
+      "body": {
+        "problem": "Enterprise customers move large tables between IFS Cloud and PostgreSQL. Long migrations used to run inside API requests, and teams had no safe way to snapshot, switch or compare versions of their data.",
+        "built": "Record versioning for tenant tables end to end: snapshots, active version switching, deletion and a paginated side by side compare of added, removed and changed rows per field. A separate BullMQ worker for long migrations with live progress in the UI. Most of the Next.js frontend, including the visual flow editor, virtualised data grids, compare screens, dashboards and admin screens.",
+        "decisions": [
+          {
+            "title": "Work out of the request",
+            "text": "Migrations run in a separate worker process with retries, a dead letter queue and cooperative cancellation, so a long job never holds an API request open."
+          },
+          {
+            "title": "Progress the user can see",
+            "text": "The worker publishes progress over Redis pub/sub and the UI streams it with server sent events, with queue health alerting behind it."
+          },
+          {
+            "title": "Tested at every layer",
+            "text": "Unit tests on the NestJS services, Vitest and Storybook for components, and Cypress for flows."
+          }
+        ],
+        "outcome": "Promoted from intern to Associate Software Engineer on the same project, and now first reviewer on frontend and backend pull requests."
+      }
+    },
+    {
+      "slug": "stellarion",
+      "title": "Stellarion",
+      "category": "Web",
+      "year": "2025",
+      "featured": false,
+      "summary": "A role based web platform for space education with live sessions, interactive content and community features.",
+      "meta": "REACT, NODE.JS, POSTGRESQL. GROUP PROJECT.",
+      "role": "Full stack developer, third year group project",
+      "stack": [
+        "React",
+        "Node.js",
+        "Express",
+        "PostgreSQL",
+        "Firebase",
+        "REST APIs",
+        "SCSS",
+        "Jest"
+      ],
+      "art": "orbit",
+      "image": "",
+      "video": "",
+      "links": [],
+      "body": {
+        "problem": "Space education content is scattered. Learners, tutors, admins and merchants each need different tools in one place.",
+        "built": "A full stack platform with dynamic access control for users, tutors, admins and merchants, secure authentication, session booking, blogs and engagement tools.",
+        "decisions": [
+          {
+            "title": "Roles decide the interface",
+            "text": "Access control is dynamic, so each role sees and can do only what it needs."
+          }
+        ],
+        "outcome": "Covered by Jest unit tests to keep the codebase maintainable as the team grew it."
+      }
+    },
+    {
+      "slug": "swiftlogistics",
+      "title": "SwiftLogistics",
+      "category": "Web",
+      "year": "2025",
+      "featured": false,
+      "summary": "A distributed logistics system that joins heterogeneous services through middleware orchestration.",
+      "meta": "NODE.JS, FASTAPI, REACT. MIDDLEWARE ARCHITECTURE.",
+      "role": "Developer",
+      "stack": [
+        "Node.js",
+        "Express",
+        "Python",
+        "FastAPI",
+        "React",
+        "TypeScript",
+        "SQLite",
+        "Microservices"
+      ],
+      "art": "waves",
+      "image": "",
+      "video": "",
+      "links": [],
+      "body": {
+        "problem": "Logistics runs on systems that were never built to talk to each other: tracking, warehouses and client portals each speak their own protocol.",
+        "built": "Node.js and Express middleware in front of Python and FastAPI microservices, with a React and TypeScript frontend for real time tracking, warehouse management and a client portal.",
+        "decisions": [
+          {
+            "title": "One gateway, many services",
+            "text": "An API gateway and service orchestration handle cross service flows, so the frontend talks to one place."
+          }
+        ],
+        "outcome": "Automated integration flows across services, with error handling throughout."
+      }
+    },
     {
       "slug": "security-trust-study",
       "title": "Trust study",

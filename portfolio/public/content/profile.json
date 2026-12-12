@@ -1,33 +1,67 @@
 {
   "name": "Nimna Pathum",
-  "wordmark": ["NIMNA", "PATHUM"],
+  "wordmark": [
+    "NIMNA",
+    "PATHUM"
+  ],
   "shortMark": "NIMNA",
   "meta": "SOFTWARE ENGINEER. RESEARCHER. ONE PROBLEM AT A TIME.",
   "heroLine": "I build software and study how developers trust code written by AI.",
-  "heroImage": "",
-  "intro": "I am a software engineer who ended up running a research study. I build the tools myself: a hosted study platform, a capture kit that runs on participant machines, and the analysis that turns it all into findings. I like problems where the honest answer needs measuring.",
+  "heroImage": "/images/hero-glow-2400.webp",
+  "intro": "I am a final year Computer Science undergraduate at UCSC and an Associate Software Engineer at Change8, where I work full stack on a production multi-tenant data migration platform. My research asks how far developers can trust code written by AI agents, and I built the tools to measure it: a hosted study platform, a capture kit and the analysis.",
   "status": "Running the main study of my research on AI coding agents",
   "resumeUrl": "/cv.pdf",
   "resumeLabel": "Résumé",
   "siteUrl": "https://nimnapathum.tech",
   "nav": [
-    { "label": "Work", "href": "/work" },
-    { "label": "Research", "href": "/research" },
-    { "label": "About", "href": "/about" },
-    { "label": "Events", "href": "/events" },
-    { "label": "Contact", "href": "/contact" }
+    {
+      "label": "Work",
+      "href": "/work"
+    },
+    {
+      "label": "Research",
+      "href": "/research"
+    },
+    {
+      "label": "About",
+      "href": "/about"
+    },
+    {
+      "label": "Events",
+      "href": "/events"
+    },
+    {
+      "label": "Contact",
+      "href": "/contact"
+    }
   ],
   "secondaryNav": [
-    { "label": "Now", "href": "/now" },
-    { "label": "Writing", "href": "/writing" }
+    {
+      "label": "Now",
+      "href": "/now"
+    },
+    {
+      "label": "Writing",
+      "href": "/writing"
+    }
   ],
   "facts": [
-    { "label": "Focus", "value": "Secure software, human factors" },
-    { "label": "Building with", "value": "TypeScript, Node.js, PostgreSQL" },
-    { "label": "Currently", "value": "Researcher" }
+    {
+      "label": "Focus",
+      "value": "Full stack systems, secure software"
+    },
+    {
+      "label": "Building with",
+      "value": "TypeScript, Next.js, NestJS, PostgreSQL"
+    },
+    {
+      "label": "Currently",
+      "value": "Associate Software Engineer at Change8"
+    }
   ],
   "quote": {
     "text": "An agent saying the code is secure is not verification. Somebody still has to check.",
     "signature": "From my study protocol"
-  }
+  },
+  "heroImageSet": "/images/hero-glow-1200.webp 1200w, /images/hero-glow-2400.webp 2400w"
 }
