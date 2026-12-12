@@ -1,0 +1,41 @@
+{
+  "label": "000/ Work",
+  "items": [
+    {
+      "slug": "security-trust-study",
+      "title": "Trust study",
+      "summary": "A within person study of whether the way developers work with a coding agent changes how well they judge security.",
+      "meta": "RESEARCH. STUDY DESIGN. 2026.",
+      "art": "ridge",
+      "image": "",
+      "href": "#research"
+    },
+    {
+      "slug": "research-portal",
+      "title": "Study portal",
+      "summary": "Consent, task kits, questionnaires, evidence uploads and researcher analytics in one hosted platform.",
+      "meta": "NEXT.JS, NESTJS, POSTGRESQL. 2026.",
+      "art": "grid",
+      "image": "",
+      "href": ""
+    },
+    {
+      "slug": "capture-kit",
+      "title": "Capture kit",
+      "summary": "Cross platform tools that record agent transcripts, code history and confidence ratings on participant machines.",
+      "meta": "NODE.JS, WINDOWS, MACOS. 2026.",
+      "art": "waves",
+      "image": "",
+      "href": ""
+    },
+    {
+      "slug": "analysis-workbook",
+      "title": "Analysis workbook",
+      "summary": "Turns raw study evidence into a reviewed spreadsheet per study phase, with probe scores and calibration.",
+      "meta": "PYTHON, EXCEL. 2026.",
+      "art": "orbit",
+      "image": "",
+      "href": ""
+    }
+  ]
+}

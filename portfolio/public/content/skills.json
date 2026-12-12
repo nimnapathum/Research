@@ -1,0 +1,15 @@
+{
+  "label": "002/ Toolbox",
+  "items": [
+    { "name": "TypeScript", "area": "Language", "note": "Everything on this site" },
+    { "name": "React and Next.js", "area": "Frontend", "note": "Study portal web app" },
+    { "name": "NestJS", "area": "Backend", "note": "Study portal API" },
+    { "name": "PostgreSQL", "area": "Data", "note": "Migrations and versioned forms" },
+    { "name": "Node.js", "area": "Tooling", "note": "Capture kit and task builders" },
+    { "name": "Python", "area": "Analysis", "note": "Evidence audit and workbook" },
+    { "name": "Nginx and Oracle Cloud", "area": "Infrastructure", "note": "Self hosted with HTTPS" },
+    { "name": "Secure coding", "area": "Security", "note": "SQL injection, path traversal" },
+    { "name": "Study design", "area": "Research", "note": "Within person, counterbalanced" },
+    { "name": "Human studies", "area": "Ethics", "note": "Consent and data retention" }
+  ]
+}

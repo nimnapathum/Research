@@ -1,0 +1,21 @@
+{
+  "label": "003/ How I work",
+  "items": [
+    {
+      "title": "Measure it before I believe it.",
+      "body": "A claim that something works needs a check that could have failed."
+    },
+    {
+      "title": "One problem at a time.",
+      "body": "I would rather finish one thing properly than start three."
+    },
+    {
+      "title": "Write it down, keep it boring.",
+      "body": "Runbooks, migrations and plain notes, so the next person is never guessing."
+    },
+    {
+      "title": "Security is part of the feature.",
+      "body": "Not a review at the end, and never something an agent gets to sign off alone."
+    }
+  ]
+}

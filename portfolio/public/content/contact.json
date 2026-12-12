@@ -1,0 +1,15 @@
+{
+  "email": "hello@nimnapathum.tech",
+  "location": "",
+  "availability": {
+    "line": "Open to software engineering roles and research collaborations.",
+    "primaryLabel": "Email me",
+    "secondaryLabel": "Download résumé",
+    "note": "REMOTE OR ON SITE. I REPLY WITHIN TWO DAYS."
+  },
+  "links": [
+    { "label": "GitHub", "href": "https://github.com/nimnapathum" },
+    { "label": "LinkedIn", "href": "" },
+    { "label": "Research portal", "href": "https://study.nimnapathum.tech" }
+  ]
+}

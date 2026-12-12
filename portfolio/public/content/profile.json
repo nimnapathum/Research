@@ -1,0 +1,28 @@
+{
+  "name": "Nimna Pathum",
+  "wordmark": ["NIMNA", "PATHUM"],
+  "shortMark": "NIMNA",
+  "meta": "SOFTWARE ENGINEER. RESEARCHER. ONE PROBLEM AT A TIME.",
+  "heroLine": "I build software and study how developers trust code written by AI.",
+  "heroImage": "",
+  "resumeUrl": "/cv.pdf",
+  "resumeLabel": "Résumé",
+  "nav": [
+    { "label": "Work", "href": "#work" },
+    { "label": "Research", "href": "#research" },
+    { "label": "Toolbox", "href": "#toolbox" },
+    { "label": "Contact", "href": "#contact" }
+  ],
+  "research": {
+    "label": "001/ Currently researching",
+    "title": "Security trust in agent assisted coding",
+    "statement": "I am running a within person study of developers who build features with a coding agent, either moving fast or exploring alongside it. I compare how confident they are that their code is secure with what an independent review finds, and how they checked it before shipping. The study runs on a portal, capture kit and analysis pipeline I built for it.",
+    "meta": "PILOT COMPLETE. MAIN STUDY: 2027.",
+    "portalLabel": "Open the research portal",
+    "portalUrl": "https://study.nimnapathum.tech"
+  },
+  "quote": {
+    "text": "An agent saying the code is secure is not verification. Somebody still has to check.",
+    "signature": "From my study protocol"
+  }
+}
