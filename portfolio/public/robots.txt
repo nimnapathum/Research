@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.nimnapathum.tech/sitemap.xml
+Sitemap: https://nimnapathum.tech/sitemap.xml

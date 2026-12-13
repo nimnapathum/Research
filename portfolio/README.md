@@ -2,7 +2,7 @@
 
 Design rules, section map and the roadmap for further design work are in [DESIGN.md](DESIGN.md).
 
-The site at **https://www.nimnapathum.tech**. React, Vite, TypeScript, Tailwind CSS and Motion. The research portal stays at **https://nimnapathum.tech** on the same Oracle VM until the study is over.
+The site at **https://nimnapathum.tech** (www redirects to it). React, Vite, TypeScript, Tailwind CSS and Motion. The research portal is at **https://study.nimnapathum.tech** on the same Oracle VM.
 
 ## Editing content
 
@@ -38,9 +38,17 @@ npm run dev        # http://127.0.0.1:5180
 npm run build      # typecheck and write dist/
 ```
 
-## Deploying (live setup: portfolio on www)
+## Deploying
 
-The portfolio is static files in `/var/www/portfolio`, served by Nginx from its own site file, `deploy/nginx/www.nimnapathum.tech.conf` (on the VM: `/etc/nginx/sites-available/portfolio-www`). The portal's site file, certificate and services are not touched. To publish a change:
+One Oracle VM serves both sites from one Nginx site file, `deploy/nginx/nimnapathum.tech.conf` (on the VM: `/etc/nginx/sites-available/nimnapathum`):
+
+- `nimnapathum.tech`: the portfolio, static files in `/var/www/portfolio`
+- `www.nimnapathum.tech`: redirects to the apex
+- `study.nimnapathum.tech`: the research portal (Next.js on 127.0.0.1:3000)
+
+The apex still forwards `/api/` to the portal, so task kits downloaded before the move (they contain `https://nimnapathum.tech`) can upload. Old portal page links (`/login`, `/dashboard` and so on) redirect to `study.`. Each name has its own Certbot certificate; `www` and `study` renew over the webroot `/var/www/letsencrypt`. The portal's environment file sets `STUDY_PUBLIC_URL` and `NEXT_PUBLIC_PORTAL_URL` to `https://study.nimnapathum.tech`; run its deploy script with `PUBLIC_URL=https://study.nimnapathum.tech`.
+
+To publish a portfolio change:
 
 ```sh
 npm run build
@@ -49,28 +57,3 @@ ssh -i ~/.ssh/id_rsa ubuntu@129.159.231.107 'sudo rsync -a --delete ~/portfolio-
 ```
 
 The CV is not in git (it carries a phone number). Keep it in `public/` locally so the build copies it, or upload it on its own to `/var/www/portfolio/Nimna-Pathum-CV.pdf`. Content JSON can also be edited in place in `/var/www/portfolio/content/`.
-
-## Later: moving the portfolio to the apex and the portal to the subdomain
-
-Do this between participant sessions. Nothing in the portal code changes.
-
-1. **DNS.** Add an `A` record `study` → the VM's public IP (and `www` if missing). Wait until `dig +short study.nimnapathum.tech` returns it.
-2. **Certificate.** On the VM: `sudo certbot --nginx --expand -d nimnapathum.tech -d www.nimnapathum.tech -d study.nimnapathum.tech`. Check the certificate name it prints matches the paths in `deploy/nginx/nimnapathum.tech.conf` (`/etc/letsencrypt/live/nimnapathum.tech/`).
-3. **Portfolio files.** On the Mac: `npm run build`, then
-   `rsync -av --delete dist/ ubuntu@VM_IP:~/portfolio-dist/`. On the VM:
-   `sudo install -d -m 755 /var/www/portfolio && sudo rsync -a --delete ~/portfolio-dist/ /var/www/portfolio/`.
-4. **Nginx.** Back up the current site file (`sudo cp /etc/nginx/sites-available/security-trust ~/security-trust.nginx.bak`). Copy `deploy/nginx/nimnapathum.tech.conf` to `/etc/nginx/sites-available/nimnapathum.tech`, enable it, disable the old portal site, then `sudo nginx -t && sudo systemctl reload nginx`. If the old file has extra locations not in the new portal block, carry them over to the `study.nimnapathum.tech` server.
-5. **Portal URL.** In the portal's environment file set
-   `NEXT_PUBLIC_PORTAL_URL=https://study.nimnapathum.tech` and `STUDY_PUBLIC_URL=https://study.nimnapathum.tech`. `NEXT_PUBLIC_` values are built into the web app, so redeploy with `scripts/deploy-hosted.sh` (it rebuilds) and pass `PUBLIC_URL=https://study.nimnapathum.tech`.
-6. **Check.**
-   ```sh
-   curl -I https://nimnapathum.tech/                 # 200, portfolio
-   curl -I https://nimnapathum.tech/login            # 301 to study.nimnapathum.tech/login
-   curl -I https://study.nimnapathum.tech/login      # 200, portal
-   curl -fsS http://127.0.0.1:4000/health
-   ```
-   Then sign in on the subdomain as a researcher and run the smoke checks with `PORTAL_BASE_URL=https://study.nimnapathum.tech`.
-
-What participants notice: anyone signed in must sign in again on the new address (cookies are per host). Kits downloaded before the move still upload, because the apex keeps forwarding `/api/` to the portal. Update any consent forms, emails or recruitment text that show the old address.
-
-**Rollback:** re-enable the backed-up site file, `sudo nginx -t && sudo systemctl reload nginx`, and restore the two environment values.
