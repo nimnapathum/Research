@@ -2,7 +2,7 @@
 
 Design rules, section map and the roadmap for further design work are in [DESIGN.md](DESIGN.md).
 
-The site at **https://nimnapathum.tech**. React, Vite, TypeScript, Tailwind CSS and Motion. The research portal moves to **https://study.nimnapathum.tech**.
+The site at **https://www.nimnapathum.tech**. React, Vite, TypeScript, Tailwind CSS and Motion. The research portal stays at **https://nimnapathum.tech** on the same Oracle VM until the study is over.
 
 ## Editing content
 
@@ -38,7 +38,19 @@ npm run dev        # http://127.0.0.1:5180
 npm run build      # typecheck and write dist/
 ```
 
-## Deploying and moving the portal to the subdomain
+## Deploying (live setup: portfolio on www)
+
+The portfolio is static files in `/var/www/portfolio`, served by Nginx from its own site file, `deploy/nginx/www.nimnapathum.tech.conf` (on the VM: `/etc/nginx/sites-available/portfolio-www`). The portal's site file, certificate and services are not touched. To publish a change:
+
+```sh
+npm run build
+rsync -av --delete -e 'ssh -i ~/.ssh/id_rsa' dist/ ubuntu@129.159.231.107:~/portfolio-dist/
+ssh -i ~/.ssh/id_rsa ubuntu@129.159.231.107 'sudo rsync -a --delete ~/portfolio-dist/ /var/www/portfolio/ && sudo chown -R root:root /var/www/portfolio'
+```
+
+The CV is not in git (it carries a phone number). Keep it in `public/` locally so the build copies it, or upload it on its own to `/var/www/portfolio/Nimna-Pathum-CV.pdf`. Content JSON can also be edited in place in `/var/www/portfolio/content/`.
+
+## Later: moving the portfolio to the apex and the portal to the subdomain
 
 Do this between participant sessions. Nothing in the portal code changes.
 

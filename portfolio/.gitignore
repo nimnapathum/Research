@@ -4,3 +4,6 @@ dist/
 .env
 .env.*
 !.env.example
+
+# The CV carries a phone number: it is copied to the server, never committed.
+public/Nimna-Pathum-CV.pdf
