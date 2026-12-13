@@ -16,7 +16,7 @@
       "mood": "confident",
       "lines": [
         "Welcome! The real me built everything you see here.",
-        "Scroll down. There is a research study further on.",
+        "Scroll down. My final year project is further on.",
         "You can pick me up and throw me. I will forgive you."
       ]
     },
@@ -52,14 +52,14 @@
     "/about": {
       "mood": "happy",
       "lines": [
-        "Try clicking the interests. I like all of them.",
-        "Yes, I really do like pixel art."
+        "Look at the little robot on the interests. He follows lines better than I do.",
+        "He paints too. I am the one who sits still for the portraits."
       ]
     },
     "/events": {
       "mood": "excited",
       "lines": [
-        "Talks, hackathons and volunteering. I get around."
+        "Hackathons, contests and volunteering. I get around."
       ]
     },
     "/writing": {
@@ -148,7 +148,7 @@
     },
     {
       "path": "/research",
-      "line": "My research: how much developers trust code from AI agents."
+      "line": "My final year project: how much developers trust code from AI agents."
     },
     {
       "path": "/about",

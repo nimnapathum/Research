@@ -1,11 +1,11 @@
 {
-  "portrait": "",
-  "portraitAlt": "Portrait of Nimna Pathum",
-  "headline": "Engineer by trade, researcher by habit.",
+  "portrait": "/images/nimna-portrait.webp",
+  "portraitAlt": "Nimna Pathum in a white polo shirt, sitting at a wooden café table with his chin on his hand",
+  "headline": "Engineer by trade, curious by habit.",
   "bio": [
-    "I am a final year Computer Science undergraduate at the University of Colombo School of Computing. I joined Change8 as a software engineering intern, was promoted to Associate Software Engineer after six months, and now own table versioning and the background queue worker on a production multi-tenant SaaS.",
-    "I build software end to end, from the database migration to the last pixel, and I care most about the parts people do not see: how a system fails, how it is checked, and whether it can be trusted.",
-    "My current research asks a question that matters for every team using AI coding agents: when developers ship code an agent helped write, do they know how secure it really is?"
+    "I am a final year Computer Science undergraduate at the University of Colombo School of Computing. I build software end to end, from the database migration to the last pixel, and I care most about the parts people do not see: how a system fails, how it is checked, and whether it can be trusted.",
+    "My final year project asks a question that matters for every team using AI coding agents: when developers ship code an agent helped write, do they know how secure it really is?",
+    "Beyond software I am an enthusiast of research, robotics, space and astronomy, and the environment. I have built a LEGO robot that learns to follow a line and worked on a space education platform, and I am drawn to any problem where software meets the physical world."
   ],
   "location": "Colombo, Sri Lanka",
   "languages": [
@@ -40,10 +40,10 @@
       "summary": "Full stack developer on C8, a multi-tenant SaaS that moves enterprise data between IFS Cloud and PostgreSQL, using NestJS, Next.js and PostgreSQL."
     },
     {
-      "org": "Independent research",
-      "role": "Researcher",
+      "org": "UCSC",
+      "role": "Final year project",
       "years": "2026 to now",
-      "summary": "Designed and ran a within person study on security trust in agent assisted coding, and built its platform, capture kit and analysis."
+      "summary": "Designing and running a within person study on security trust in agent assisted coding, with its own platform, capture kit and analysis."
     },
     {
       "org": "UCSC",
@@ -55,41 +55,77 @@
   "interests": [
     {
       "name": "Software security",
-      "why": "Most flaws are ordinary mistakes that nobody checked. I like finding the check."
+      "why": "Most flaws are ordinary mistakes that nobody checked. I like finding the check.",
+      "art": "security",
+      "href": "/research",
+      "linkLabel": "My final year project"
     },
     {
-      "name": "Human computer interaction",
-      "why": "Tools shape what people notice. Good tools make the right thing easy to see."
+      "name": "Robotics",
+      "why": "Code that has to survive the real world, with noisy sensors and wheels that slip, keeps you honest.",
+      "art": "robotics",
+      "href": "/work/ev3-edge-follower",
+      "linkLabel": "The EV3 line follower"
+    },
+    {
+      "name": "Space and astronomy",
+      "why": "Dark skies, big distances and the people who make them easier to understand.",
+      "art": "space",
+      "href": "/work/stellarion",
+      "linkLabel": "Stellarion"
+    },
+    {
+      "name": "The environment",
+      "why": "I want the things I build to leave the planet a little better, or at least no worse.",
+      "art": "environment"
     },
     {
       "name": "Developer tooling",
-      "why": "Small tools that remove a whole class of errors are my favourite kind of software."
+      "why": "Small tools that remove a whole class of errors are my favourite kind of software.",
+      "art": "tooling",
+      "href": "/work/capture-kit",
+      "linkLabel": "The capture kit"
     },
     {
-      "name": "Pixel art",
-      "why": "Sixteen by sixteen pixels is enough to give something a personality, as this site shows."
+      "name": "Art",
+      "why": "I make artworks in my spare time. A blank canvas asks for the same things as a blank file: patience, a plan, and knowing when to stop.",
+      "art": "art"
     }
   ],
   "achievements": [
     {
       "title": "Promoted to Associate Software Engineer",
-      "detail": "At Change8, after a six month internship on the same product.",
+      "detail": "After a six month software engineering internship on the same product.",
       "year": "2026"
     },
     {
-      "title": "Pilot study completed",
-      "detail": "Three participants, six recorded tasks, design refined from the evidence.",
-      "year": "2026"
+      "title": "Undergraduate Teaching Assistant, UCSC",
+      "detail": "Selected to support lecturers in practical and tutorial sessions.",
+      "year": "2026",
+      "href": "https://www.linkedin.com/posts/nimna-pathum-87a271266_im-excited-and-grateful-to-serve-as-an-undergraduate-ugcPost-7533963143929184256-6cIG/"
     },
     {
-      "title": "Interim defence",
-      "detail": "Methodology and pilot results presented.",
-      "year": "2026"
+      "title": "Director's List, UCSC",
+      "detail": "Named on the Director's List for academic performance a second time.",
+      "year": "2025",
+      "href": "https://www.linkedin.com/posts/nimna-pathum-87a271266_honored-to-be-selected-for-the-directors-share-7358570653882478593-g17T/"
     },
     {
       "title": "Event Chair, Intellihack 5.0",
-      "detail": "Led UCSC's flagship hackathon for 300+ participants.",
-      "year": "2025"
+      "detail": "Led UCSC's flagship AI hackathon for 300+ participants.",
+      "year": "2025",
+      "href": "https://www.linkedin.com/feed/update/urn:li:activity:7343320756757417984/"
+    },
+    {
+      "title": "Director's List, UCSC",
+      "detail": "First semester of first year.",
+      "year": "2024",
+      "href": "https://www.linkedin.com/posts/nimna-pathum-87a271266_directorslist-ucsc-universityofcolombo-share-7261671860939968512-ew2C/"
+    },
+    {
+      "title": "Organising committee, ReidXtreme 3.0 and Madhack 3.0",
+      "detail": "Logistics team for two IEEE Student Branch hackathons.",
+      "year": "2024"
     },
     {
       "title": "Three A passes at A/Level",

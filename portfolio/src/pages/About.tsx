@@ -1,25 +1,55 @@
-import { Fragment, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import type { About as AboutData } from '../content';
-import { real, useContent } from '../content';
+import { formatDate, real, resumeHref, useContent } from '../content';
 import { Hire, Principles, Toolbox } from '../components/blocks';
-import { ArrowPill, Label, LoadError, Loading, PageHeader, SampleTag, usePageTitle } from '../components/ui';
+import { ArrowUpRight } from 'lucide-react';
+import { ArrowPill, Label, LoadError, Loading, PageHeader, SampleTag, SmartLink, usePageTitle } from '../components/ui';
 import { imageSrcSet, imageUrl } from '../media';
+import { InterestArt } from '../components/InterestArt';
 
-function Portrait({ about }: { about: AboutData }) {
+function Portrait({ about, name }: { about: AboutData; name: string }) {
   const src = imageUrl(about.portrait, 900);
+  // Viewfinder corners: position, and the direction each moves on hover
+  const corners = [
+    { pos: { top: -10, left: -10 }, b: 'border-l-2 border-t-2', d: ['-4px', '-4px'] },
+    { pos: { top: -10, right: -10 }, b: 'border-r-2 border-t-2', d: ['4px', '-4px'] },
+    { pos: { bottom: 26, left: -10 }, b: 'border-b-2 border-l-2', d: ['-4px', '4px'] },
+    { pos: { bottom: 26, right: -10 }, b: 'border-b-2 border-r-2', d: ['4px', '4px'] },
+  ];
   return (
-    <div className="relative aspect-[4/5] overflow-hidden" style={{ borderRadius: 'var(--radius)', background: 'var(--surface)' }}>
-      {src ? (
-        <img src={src} srcSet={imageSrcSet(about.portrait)} sizes="(min-width: 768px) 33vw, 100vw" alt={about.portraitAlt} className="h-full w-full object-cover" />
-      ) : (
-        <div className="grid h-full w-full place-items-center">
-          <span className="hero-name text-[56px]" style={{ color: 'var(--line-strong)' }} aria-hidden="true">
-            NP
-          </span>
-        </div>
-      )}
-    </div>
+    <figure className="pf relative self-start md:sticky md:top-28">
+      <div className="relative aspect-[4/5] overflow-hidden" style={{ borderRadius: 'var(--radius)', background: 'var(--surface)' }}>
+        {src ? (
+          <img
+            src={src}
+            srcSet={imageSrcSet(about.portrait)}
+            sizes="(min-width: 768px) 33vw, 100vw"
+            alt={about.portraitAlt}
+            className="h-full w-full object-cover transition-transform duration-700 ease-out hover:scale-[1.03]"
+            style={{ objectPosition: '50% 30%' }}
+          />
+        ) : (
+          <div className="grid h-full w-full place-items-center">
+            <span className="hero-name text-[56px]" style={{ color: 'var(--line-strong)' }} aria-hidden="true">
+              NP
+            </span>
+          </div>
+        )}
+        {/* A soft green wash at the foot, the same glow as the home page planet */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3" style={{ background: 'linear-gradient(to top, rgba(121,192,67,0.28), transparent)', mixBlendMode: 'soft-light' }} />
+      </div>
+      {corners.map((c, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className={`pf-corner absolute h-6 w-6 ${c.b}`}
+          style={{ ...c.pos, borderColor: 'var(--accent)', ['--dx' as string]: c.d[0], ['--dy' as string]: c.d[1] }}
+        />
+      ))}
+      <figcaption className="mono label mt-4">
+        <span className="sr-only">{name}, </span>
+        {about.location}
+      </figcaption>
+    </figure>
   );
 }
 
@@ -58,48 +88,43 @@ function Path({ label, entries }: { label: string; entries: Entry[] }) {
   );
 }
 
-/** Interests written as one sentence; each one is a button that shows why. */
+/** Interests as small illustrated cards: an animated pixel scene, why it matters, and related work. */
 function Interests({ items }: { items: AboutData['interests'] }) {
-  const [active, setActive] = useState(0);
   if (!items.length) return null;
-  const current = items[Math.min(active, items.length - 1)];
   return (
     <section className="section">
-      <div className="wrap grid gap-10 md:grid-cols-3">
-        <Label>003/ Interests</Label>
-        <div className="md:col-span-2">
-          <p className="text-[30px] leading-[1.25] md:text-[46px]" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, letterSpacing: '-0.03em' }}>
-            Outside the brief I spend my time on{' '}
-            {items.map((it, i) => (
-              <Fragment key={it.name}>
-                <button
-                  type="button"
-                  onClick={() => setActive(i)}
-                  onMouseEnter={() => setActive(i)}
-                  aria-pressed={i === active}
-                  className="cursor-pointer text-left transition-colors"
-                  style={{
-                    color: i === active ? 'var(--accent)' : 'var(--paper)',
-                    textDecoration: 'underline',
-                    textDecorationThickness: 2,
-                    textUnderlineOffset: 6,
-                    textDecorationColor: i === active ? 'var(--accent)' : 'var(--line-strong)',
-                  }}
-                >
-                  {it.name.toLowerCase()}
-                </button>
-                {i < items.length - 2 ? ', ' : i === items.length - 2 ? ' and ' : '.'}
-              </Fragment>
-            ))}
+      <div className="wrap">
+        <div className="grid gap-6 md:grid-cols-3 md:gap-10">
+          <Label>003/ Interests</Label>
+          <p className="md:col-span-2 text-[30px] leading-[1.1] md:text-[46px]" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, letterSpacing: '-0.03em' }}>
+            What I think about when nobody has asked me to.
           </p>
-          <div className="mt-8 min-h-[56px]" aria-live="polite">
-            <AnimatePresence mode="wait">
-              <motion.p key={current.name} className="soft max-w-[560px] text-[18px]" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-                {current.why}
-              </motion.p>
-            </AnimatePresence>
-          </div>
         </div>
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((it) => (
+            <li
+              key={it.name}
+              className="group flex flex-col p-3 transition-colors hover:border-[var(--accent)]"
+              style={{ border: '1px solid var(--line)', borderRadius: 'var(--radius)' }}
+            >
+              <div className="aspect-[16/10] overflow-hidden" style={{ background: '#0e0f12', borderRadius: 'calc(var(--radius) - 3px)' }}>
+                <InterestArt kind={it.art} />
+              </div>
+              <div className="flex flex-1 flex-col px-2 pb-2 pt-5">
+                <h3 className="text-[21px] font-bold leading-tight" style={{ fontFamily: 'var(--font-display)' }}>
+                  {it.name}
+                  {it.sample && <SampleTag />}
+                </h3>
+                <p className="soft mt-2 text-[15px] leading-relaxed">{it.why}</p>
+                {it.href && (
+                  <SmartLink href={it.href} className="mono mt-auto inline-flex items-center gap-1 pt-5 text-[12px] transition-colors hover:text-[var(--accent)]" style={{ color: 'var(--muted)' }}>
+                    {it.linkLabel ?? 'See related work'} <ArrowUpRight size={13} aria-hidden="true" />
+                  </SmartLink>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -127,7 +152,7 @@ export default function About() {
 
       <section className="section">
         <div className="wrap grid gap-10 md:grid-cols-3 md:gap-12">
-          <Portrait about={about} />
+          <Portrait about={about} name={profile.name} />
           <div className="flex flex-col justify-between gap-10 md:col-span-2">
             <div className="space-y-6">
               {about.bio.map((p, i) => (
@@ -137,7 +162,8 @@ export default function About() {
               ))}
             </div>
             <div>
-              <ArrowPill href={profile.resumeUrl} label={`Download ${profile.resumeLabel.toLowerCase()}`} />
+              <ArrowPill href={resumeHref(profile)} label={`Download ${profile.resumeLabel.toLowerCase()}`} />
+              {profile.resumeUpdated && <p className="mono label mt-3">Updated {formatDate(profile.resumeUpdated.length === 7 ? `${profile.resumeUpdated}-01` : profile.resumeUpdated, { month: 'short', year: 'numeric' })}</p>}
             </div>
           </div>
         </div>
@@ -166,9 +192,15 @@ export default function About() {
             <Label>006/ Achievements</Label>
             <ul className="mt-10" style={{ borderBottom: '1px solid var(--line)' }}>
               {achievements.map((a) => (
-                <li key={a.title} className="hairline grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 py-5 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)_auto] md:items-baseline">
+                <li key={a.title + a.year} className="hairline grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-1 py-5 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)_auto] md:items-baseline">
                   <span className="font-bold" style={{ fontFamily: 'var(--font-display)', fontSize: 18 }}>
-                    {a.title}
+                    {a.href ? (
+                      <SmartLink href={a.href} className="inline-flex items-center gap-1 transition-colors hover:text-[var(--accent)]">
+                        {a.title} <ArrowUpRight size={15} aria-hidden="true" />
+                      </SmartLink>
+                    ) : (
+                      a.title
+                    )}
                     {a.sample && <SampleTag />}
                   </span>
                   <span className="soft col-span-2 row-start-2 md:col-span-1 md:row-start-auto">{a.detail}</span>
@@ -180,7 +212,7 @@ export default function About() {
         </section>
       )}
 
-      <Hire contact={contact} resumeUrl={profile.resumeUrl} label="007/ Work with me" />
+      <Hire contact={contact} resumeUrl={resumeHref(profile)} label="007/ Work with me" />
     </>
   );
 }

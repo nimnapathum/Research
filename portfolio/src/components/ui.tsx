@@ -27,10 +27,13 @@ export function usePageTitle(title: string | undefined, name = 'Nimna Pathum') {
 
 /** Router link for site paths and hashes, plain anchor (new tab) for external and mailto. */
 export function SmartLink({ href, className, children, ...rest }: { href: string; className?: string; children: ReactNode } & Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) {
-  if (isExternal(href) || href.startsWith('#') || /\.(pdf|zip)$/i.test(href)) {
-    const blank = /^https?:/.test(href) || /\.pdf$/i.test(href);
+  const file = /\.(pdf|zip)(\?|#|$)/i.test(href);
+  if (isExternal(href) || href.startsWith('#') || file) {
+    // Files on this site download under their own name; links elsewhere open in a new tab
+    const local = file && !/^https?:/.test(href);
+    const blank = /^https?:/.test(href);
     return (
-      <a href={href} className={className} {...(blank ? { target: '_blank', rel: 'noreferrer' } : {})} {...rest}>
+      <a href={href} className={className} {...(local ? { download: '' } : {})} {...(blank ? { target: '_blank', rel: 'noreferrer' } : {})} {...rest}>
         {children}
       </a>
     );

@@ -9,7 +9,7 @@ function Entry({ e }: { e: EventItem }) {
   const img = imageUrl(e.image, 640);
   return (
     <li className="hairline grid gap-4 py-7 md:grid-cols-[110px_minmax(0,1fr)_200px] md:gap-8">
-      <p className="mono label">{formatDate(e.date, { day: 'numeric', month: 'short' })}</p>
+      <p className="mono label">{e.date.length > 4 ? formatDate(e.date, { day: 'numeric', month: 'short' }) : ''}</p>
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <h3 className="text-[22px] font-bold leading-tight md:text-[26px]" style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
@@ -57,7 +57,7 @@ export default function Events() {
     <>
       <PageHeader
         title="Events"
-        line="Talks I have given, hackathons I have built at, and the places I have volunteered."
+        line="Hackathons I have helped run, contests I have entered and the places I have volunteered."
         aside={<p className="mono label">{all.length} entries</p>}
       />
       <section className="section">

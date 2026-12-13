@@ -5,12 +5,12 @@
     "PATHUM"
   ],
   "shortMark": "NIMNA",
-  "meta": "SOFTWARE ENGINEER. RESEARCHER. ONE PROBLEM AT A TIME.",
-  "heroLine": "I build software and study how developers trust code written by AI.",
+  "meta": "SOFTWARE ENGINEER. CURIOUS ABOUT ROBOTS, STARS AND THE PLANET.",
+  "heroLine": "I build software end to end, and spend my spare curiosity on research, robots, the night sky and the planet we live on.",
   "heroImage": "/images/hero-glow-2400.webp",
-  "intro": "I am a final year Computer Science undergraduate at UCSC and an Associate Software Engineer at Change8, where I work full stack on a production multi-tenant data migration platform. My research asks how far developers can trust code written by AI agents, and I built the tools to measure it: a hosted study platform, a capture kit and the analysis.",
-  "status": "Running the main study of my research on AI coding agents",
-  "resumeUrl": "/cv.pdf",
+  "intro": "I am a final year Computer Science undergraduate at UCSC. I build full stack software, from the database to the last pixel, and have shipped production features on a multi-tenant data migration platform. My final year project asks how far developers can trust code written by AI agents, and I built the tools to measure it: a hosted study platform, a capture kit and the analysis. Outside my coursework I am an enthusiast of research, robotics, space and astronomy, and the environment.",
+  "status": "Running the main study of my final year project on AI coding agents",
+  "resumeUrl": "/Nimna-Pathum-CV.pdf",
   "resumeLabel": "Résumé",
   "siteUrl": "https://nimnapathum.tech",
   "nav": [
@@ -48,20 +48,35 @@
   "facts": [
     {
       "label": "Focus",
-      "value": "Full stack systems, secure software"
+      "value": "Full stack product engineering, from APIs and data to the interface"
     },
     {
       "label": "Building with",
-      "value": "TypeScript, Next.js, NestJS, PostgreSQL"
+      "value": "TypeScript, React, Node.js, Python, SQL, Redis, Docker"
     },
     {
-      "label": "Currently",
-      "value": "Associate Software Engineer at Change8"
+      "label": "Working with AI",
+      "value": "Coding agents in daily work, and how to check what they write"
+    },
+    {
+      "label": "Curious about",
+      "value": "Research, robotics, space and astronomy, the environment"
     }
   ],
   "quote": {
     "text": "An agent saying the code is secure is not verification. Somebody still has to check.",
     "signature": "From my study protocol"
   },
-  "heroImageSet": "/images/hero-glow-1200.webp 1200w, /images/hero-glow-2400.webp 2400w"
+  "heroImageSet": "/images/hero-glow-1200.webp 1200w, /images/hero-glow-2400.webp 2400w",
+  "resumeUpdated": "2026-12",
+  "heroCurious": {
+    "lead": "Curious about",
+    "words": [
+      "research",
+      "robots",
+      "the night sky",
+      "the planet"
+    ]
+  },
+  "heroCoords": "6.93° N, 79.86° E"
 }

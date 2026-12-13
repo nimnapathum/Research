@@ -1,20 +1,50 @@
 {
   "title": "Security trust in agent assisted coding",
   "question": "When developers ship code a coding agent helped write, do they know how secure it is?",
-  "statement": "I am running a within person study of developers who build features with a coding agent, either moving fast or exploring alongside it. I compare how confident they are that their code is secure with what an independent review finds, and how they checked it before shipping.",
+  "statement": "For my final year project I am running a within person study of developers who build features with a coding agent, either moving fast or exploring alongside it. I compare how confident they are that their code is secure with what an independent review finds, and how they checked it before shipping.",
   "questions": [
-    { "id": "RQ1", "text": "Does the match between security confidence and actual security differ between working styles?" },
-    { "id": "RQ2", "text": "Does the working style change whether vulnerabilities remain in the final code?" },
-    { "id": "RQ3", "text": "How do developers check agent code before and after accepting it, and does that predict the outcome?" },
-    { "id": "RQ4", "text": "Do these patterns differ between SQL injection and path traversal?" }
+    {
+      "id": "RQ1",
+      "text": "Does the match between security confidence and actual security differ between working styles?"
+    },
+    {
+      "id": "RQ2",
+      "text": "Does the working style change whether vulnerabilities remain in the final code?"
+    },
+    {
+      "id": "RQ3",
+      "text": "How do developers check agent code before and after accepting it, and does that predict the outcome?"
+    },
+    {
+      "id": "RQ4",
+      "text": "Do these patterns differ between SQL injection and path traversal?"
+    }
   ],
   "stages": [
-    { "name": "Design", "detail": "Questions, conditions and seeded tasks" },
-    { "name": "Platform", "detail": "Portal, capture kit, analysis" },
-    { "name": "Pilot", "detail": "Three participants, design refined" },
-    { "name": "Main study", "detail": "About thirty participants" },
-    { "name": "Analysis", "detail": "Blinded review and modelling" },
-    { "name": "Write up", "detail": "Thesis and paper" }
+    {
+      "name": "Design",
+      "detail": "Questions, conditions and seeded tasks"
+    },
+    {
+      "name": "Platform",
+      "detail": "Portal, capture kit, analysis"
+    },
+    {
+      "name": "Pilot",
+      "detail": "Three participants, design refined"
+    },
+    {
+      "name": "Main study",
+      "detail": "About thirty participants"
+    },
+    {
+      "name": "Analysis",
+      "detail": "Blinded review and modelling"
+    },
+    {
+      "name": "Write up",
+      "detail": "Thesis and paper"
+    }
   ],
   "currentStage": 3,
   "publications": [],

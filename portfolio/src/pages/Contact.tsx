@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Copy } from 'lucide-react';
-import { filled, useContent } from '../content';
+import { filled, resumeHref, useContent } from '../content';
 import { buddy } from '../companion/bus';
 import { FitLine, Label, LoadError, Loading, PageHeader, SmartLink, usePageTitle } from '../components/ui';
 
@@ -219,7 +219,7 @@ export default function Contact() {
                   </li>
                 ))}
                 <li className="hairline">
-                  <SmartLink href={profile.resumeUrl} className="flex items-center justify-between py-3 transition-colors hover:text-[var(--accent)]" style={{ fontWeight: 400 }}>
+                  <SmartLink href={resumeHref(profile)} className="flex items-center justify-between py-3 transition-colors hover:text-[var(--accent)]" style={{ fontWeight: 400 }}>
                     {profile.resumeLabel} <ArrowUpRight size={16} aria-hidden="true" />
                   </SmartLink>
                 </li>

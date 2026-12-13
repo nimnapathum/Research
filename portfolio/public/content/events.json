@@ -1,30 +1,21 @@
 {
   "types": [
-    "Talk",
     "Hackathon",
+    "Competition",
     "Volunteering",
+    "Industry visit",
     "Workshop"
   ],
   "items": [
-    {
-      "title": "Interim research defence",
-      "type": "Talk",
-      "role": "Presenter",
-      "place": "University",
-      "date": "2026-10-20",
-      "summary": "Presented the study methodology and pilot results to the review panel.",
-      "image": "",
-      "href": ""
-    },
     {
       "title": "Intellihack 5.0",
       "type": "Hackathon",
       "role": "Event Chair",
       "place": "UCSC, Colombo",
-      "date": "2025",
-      "summary": "Led the organisation of UCSC's flagship hackathon, run by the IEEE Computer Society chapter, for 300+ participants: planning, communication and judging logistics.",
+      "date": "2025-06",
+      "summary": "Led the organising committee of UCSC's flagship AI and machine learning hackathon, run by the IEEE Computer Society chapter, for 300+ participants: seven months of planning, a three part workshop series, sponsors and both competition rounds.",
       "image": "",
-      "href": ""
+      "href": "https://www.linkedin.com/feed/update/urn:li:activity:7343320756757417984/"
     },
     {
       "title": "Undergraduate teaching assistant",
@@ -34,17 +25,57 @@
       "date": "2026",
       "summary": "Supporting lecturers in practical and tutorial sessions and helping students through coursework.",
       "image": "",
-      "href": ""
+      "href": "https://www.linkedin.com/posts/nimna-pathum-87a271266_im-excited-and-grateful-to-serve-as-an-undergraduate-ugcPost-7533963143929184256-6cIG/"
     },
     {
       "title": "IEEE Student Branch",
       "type": "Volunteering",
-      "role": "Member, 2023 to 2024",
+      "role": "Member development team, Sep 2023 to Sep 2024",
       "place": "UCSC, Colombo",
       "date": "2024",
       "summary": "Event planning, technical coordination and peer mentoring. Supported Unravel 2.0, Madhack 3.0, ReidXtreme 3.0 and student workshops on AI, cloud and embedded systems.",
       "image": "",
-      "href": ""
+      "href": "https://www.linkedin.com/company/13317693/"
+    },
+    {
+      "image": "",
+      "href": "https://www.linkedin.com/feed/update/urn:li:activity:7261667811545030656/",
+      "title": "ReidXtreme 3.0",
+      "type": "Hackathon",
+      "role": "Logistics team",
+      "place": "UCSC and Pearson Lanka, Colombo",
+      "date": "2024-11",
+      "summary": "Helped run an inter-university competitive programming hackathon by the IEEE Student Branch and ACM Student Chapter of UCSC: 120+ teams in the first round and a 12 hour overnight final."
+    },
+    {
+      "image": "",
+      "href": "https://www.linkedin.com/posts/nimna-pathum-87a271266_i-had-the-privilege-of-working-as-a-logistics-ugcPost-7212520130474311681-qujG/",
+      "title": "Madhack 3.0",
+      "type": "Hackathon",
+      "role": "Logistics team",
+      "place": "UCSC, Colombo",
+      "date": "2024-06",
+      "summary": "Organising committee member for the IEEE Student Branch's mobile app development hackathon."
+    },
+    {
+      "image": "",
+      "href": "https://www.linkedin.com/posts/nimna-pathum-87a271266_moraxtreme9-teamwork-codingchallenge-share-7261656585049972736-KFsD/",
+      "title": "MoraXtreme 9.0",
+      "type": "Competition",
+      "role": "Competitor, team of three",
+      "place": "University of Moratuwa",
+      "date": "2024-11",
+      "summary": "A day long competitive programming contest. Our team placed 60th."
+    },
+    {
+      "image": "",
+      "href": "https://www.linkedin.com/feed/update/urn:li:activity:7300462626155679744/",
+      "title": "Codimite industry visit",
+      "type": "Industry visit",
+      "role": "Visitor",
+      "place": "Codimite, Colombo",
+      "date": "2025-02",
+      "summary": "Sessions on front end engineering and isolated web applications, and a look at how a product team works day to day."
     }
   ]
 }

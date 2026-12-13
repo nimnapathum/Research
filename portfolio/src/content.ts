@@ -12,13 +12,20 @@ export type Profile = {
   shortMark: string;
   meta: string;
   heroLine: string;
+  /** Hero: a lead and the words it cycles through, e.g. "Curious about" robots, the night sky… */
+  heroCurious?: { lead: string; words: string[] };
+  /** Hero: where you are, shown with the local time, e.g. "6.93° N, 79.86° E" */
+  heroCoords?: string;
   heroImage?: string;
   /** Optional srcset for a hero image served from public/, e.g. "/images/a-1200.webp 1200w, /images/a-2400.webp 2400w" */
   heroImageSet?: string;
   intro: string;
   status: string;
+  /** The CV file in public/ (e.g. "/Nimna-Pathum-CV.pdf") or a full link to a hosted copy. Replace the file to update the CV. */
   resumeUrl: string;
   resumeLabel: string;
+  /** When the CV was last changed, as YYYY-MM or YYYY-MM-DD. Shown next to the download, and busts browser caches. */
+  resumeUpdated?: string;
   siteUrl: string;
   nav: Link[];
   secondaryNav: Link[];
@@ -35,8 +42,9 @@ export type About = {
   languages: string[];
   education: ({ institution: string; degree: string; years: string; focus?: string } & Sampled)[];
   experience: ({ org: string; role: string; years: string; summary: string } & Sampled)[];
-  interests: ({ name: string; why: string } & Sampled)[];
-  achievements: ({ title: string; detail: string; year: string } & Sampled)[];
+  /** art picks the small animated scene drawn for it; href and linkLabel point at related work */
+  interests: ({ name: string; why: string; art?: import('./components/InterestArt').ArtKind; href?: string; linkLabel?: string } & Sampled)[];
+  achievements: ({ title: string; detail: string; year: string; /** Optional link, e.g. the LinkedIn post */ href?: string } & Sampled)[];
 };
 
 export type ArtKind = 'ridge' | 'grid' | 'waves' | 'orbit';
@@ -166,7 +174,19 @@ export const filled = (links: Link[]) => links.filter((l) => l.href.trim() !== '
 
 export const isExternal = (href: string) => /^(https?:|mailto:)/.test(href);
 
+/** The CV link with a version stamp, so visitors get the new file as soon as it is replaced. */
+export function resumeHref(p: { resumeUrl: string; resumeUpdated?: string }) {
+  if (!p.resumeUpdated || /^https?:/.test(p.resumeUrl)) return p.resumeUrl;
+  return `${p.resumeUrl}${p.resumeUrl.includes('?') ? '&' : '?'}v=${encodeURIComponent(p.resumeUpdated)}`;
+}
+
 export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }) {
+  // A bare year ("2025") is shown as is; a month ("2025-03") without a day
+  if (/^\d{4}$/.test(iso)) return iso;
+  if (/^\d{4}-\d{2}$/.test(iso)) {
+    const { day: _day, ...rest } = opts;
+    return new Date(`${iso}-01T00:00:00`).toLocaleDateString('en-GB', { ...rest, month: rest.month ?? 'short' });
+  }
   const d = new Date(`${iso}T00:00:00`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', opts);
 }

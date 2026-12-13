@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { motion, useReducedMotion, useSpring } from 'motion/react';
 import type { Project } from '../content';
-import { real, useContent } from '../content';
+import { real, resumeHref, useContent } from '../content';
 import { buddy } from '../companion/bus';
 import { Hire } from '../components/blocks';
 import { KeyArt } from '../components/PixelArt';
@@ -113,7 +113,7 @@ export default function Work() {
           <Catalogue items={shown} />
         </div>
       </section>
-      <Hire contact={contact} resumeUrl={profile.resumeUrl} />
+      <Hire contact={contact} resumeUrl={resumeHref(profile)} />
     </>
   );
 }

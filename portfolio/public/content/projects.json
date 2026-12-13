@@ -38,7 +38,12 @@
       "art": "grid",
       "image": "",
       "video": "",
-      "links": [],
+      "links": [
+        {
+          "label": "Open the C8 data migration tool",
+          "href": "https://dmt.change8.ai/"
+        }
+      ],
       "body": {
         "problem": "Enterprise customers move large tables between IFS Cloud and PostgreSQL. Long migrations used to run inside API requests, and teams had no safe way to snapshot, switch or compare versions of their data.",
         "built": "Record versioning for tenant tables end to end: snapshots, active version switching, deletion and a paginated side by side compare of added, removed and changed rows per field. A separate BullMQ worker for long migrations with live progress in the UI. Most of the Next.js frontend, including the visual flow editor, virtualised data grids, compare screens, dashboards and admin screens.",
@@ -569,8 +574,8 @@
       "year": "2026",
       "featured": true,
       "summary": "A within person study of whether the way developers work with a coding agent changes how well they judge security.",
-      "meta": "RESEARCH. STUDY DESIGN. 2026.",
-      "role": "Designer, engineer and researcher",
+      "meta": "FINAL YEAR PROJECT. STUDY DESIGN. 2026.",
+      "role": "Designer and engineer, as my final year project",
       "stack": [
         "Node.js",
         "Python",

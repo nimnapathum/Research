@@ -26,7 +26,9 @@ Entries with `"sample": true` are placeholders: they show with a yellow Sample t
 
 **Images and video** (`image`, `video`, `gallery`, `portrait`, `heroImage`) accept a full URL, a path under `public/`, or a Cloudinary public ID such as `portfolio/portal-cover`. For Cloudinary, copy `.env.example` to `.env.local` and set `VITE_CLOUDINARY_CLOUD_NAME`. Only the cloud name belongs here; the API key and secret must never get a `VITE_` prefix, because Vite ships those to every visitor. Without an image the pixel art is shown. On the live host, set `VITE_CLOUDINARY_CLOUD_NAME` in the build environment too, or Cloudinary media will not appear.
 
-Put images and the résumé in `public/` (for example `public/cv.pdf`, `public/images/…`). Copy rules: no dashes in the copy, one idea per line.
+Put images in `public/images/`.
+
+**Updating the CV.** Save the new PDF over `public/Nimna-Pathum-CV.pdf` (keep the name, it is the filename visitors download), then set `resumeUpdated` in `profile.json` to the month you changed it, e.g. `"2027-03"`. The date shows under the download button on the About page and is added to the link, so visitors get the new file instead of a cached old one. To host the CV elsewhere (for example a shared Google Drive file), put the full link in `resumeUrl` instead; it then opens in a new tab. Copy rules: no dashes in the copy, one idea per line.
 
 ## Running locally
 

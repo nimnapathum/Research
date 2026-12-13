@@ -1,10 +1,11 @@
 import { Link } from 'react-router';
 import { motion, useReducedMotion } from 'motion/react';
-import { formatDate, real, useContent } from '../content';
+import { formatDate, real, resumeHref, useContent } from '../content';
 import { Hire, IndexSwap, QuoteBlock } from '../components/blocks';
 import { KeyArt } from '../components/PixelArt';
+import { CyclingWord, HeroSky, LocalTime } from '../components/HeroSky';
 import { StageTrack } from '../components/StageTrack';
-import { EASE, FitLine, Rule, GhostPill, Label, LoadError, Loading, SampleTag, SmartLink, usePageTitle } from '../components/ui';
+import { ArrowPill, EASE, FitLine, Rule, GhostPill, Label, LoadError, Loading, SampleTag, SmartLink, usePageTitle } from '../components/ui';
 
 export default function Home() {
   const { data, error } = useContent('profile', 'contact', 'projects', 'research', 'events', 'testimonials');
@@ -42,14 +43,34 @@ export default function Home() {
               <div className="absolute inset-x-0 bottom-0 h-[45%]" style={{ background: 'var(--ink)', opacity: 0.55 }} />
             </>
           )}
+          <HeroSky reduce={!!reduce} />
           {/* Fade into the page below so the hero has no hard edge */}
           <div className="absolute inset-x-0 bottom-0 h-24" style={{ background: 'linear-gradient(to bottom, transparent, var(--ink))' }} />
         </motion.div>
         <div className="wrap relative flex flex-1 flex-col pt-[110px]">
-          <p className="max-w-[340px] text-[17px] leading-snug" style={{ fontWeight: 400 }}>
-            {profile.heroLine}
-          </p>
-          <p className="mono label mt-4">{profile.meta}</p>
+          <motion.div initial={reduce ? false : { y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, ease: EASE, delay: 0.35 }}>
+            <p className="max-w-[380px] text-[17px] leading-snug md:text-[19px]" style={{ fontWeight: 400 }}>
+              {profile.heroLine}
+            </p>
+            {profile.heroCurious ? (
+              <p className="mono mt-4 text-[13px] uppercase tracking-[0.08em]" style={{ color: 'var(--muted)' }}>
+                {profile.heroCurious.lead} <CyclingWord words={profile.heroCurious.words} reduce={!!reduce} />
+              </p>
+            ) : (
+              <p className="mono label mt-4">{profile.meta}</p>
+            )}
+            <div className="mt-7 flex flex-wrap gap-3">
+              <ArrowPill href="/work" label="See my work" />
+              <GhostPill href={resumeHref(profile)} label={`Download ${profile.resumeLabel.toLowerCase()}`} />
+            </div>
+          </motion.div>
+          {profile.heroCoords && contact.timezone && (
+            <p className="mono label mt-auto hidden pb-3 md:block">
+              {profile.heroCoords}
+              <br />
+              {contact.location?.split(',')[0]} <LocalTime zone={contact.timezone} />
+            </p>
+          )}
         </div>
         <motion.h1
           className="display relative px-[var(--gutter)] pb-6 md:pb-4"
@@ -88,7 +109,7 @@ export default function Home() {
             <p className="text-[24px] leading-[1.4] md:text-[32px]" style={{ fontWeight: 300, letterSpacing: '-0.01em' }}>
               {profile.intro}
             </p>
-            <dl className="mt-12 grid gap-6 sm:grid-cols-3" style={{ borderTop: '1px solid var(--line)' }}>
+            <dl className={`mt-12 grid gap-6 ${profile.facts.length === 4 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'}`} style={{ borderTop: '1px solid var(--line)' }}>
               {profile.facts.map((f) => (
                 <div key={f.label} className="pt-4">
                   <dt className="mono label">{f.label}</dt>
@@ -121,7 +142,7 @@ export default function Home() {
       <section className="section" style={{ background: 'var(--surface)' }}>
         <div className="wrap">
           <div className="grid gap-8 md:grid-cols-3">
-            <Label>001/ Research</Label>
+            <Label>001/ Final year project</Label>
             <div className="md:col-span-2">
               <h2 className="text-[30px] leading-[1.1] md:text-[44px]" style={{ fontFamily: 'var(--font-display)', fontWeight: 700, letterSpacing: '-0.03em' }}>
                 {research.question}
@@ -181,7 +202,7 @@ export default function Home() {
         )}
       </section>
 
-      <Hire contact={contact} resumeUrl={profile.resumeUrl} label="003/ Work with me" />
+      <Hire contact={contact} resumeUrl={resumeHref(profile)} label="003/ Work with me" />
     </>
   );
 }

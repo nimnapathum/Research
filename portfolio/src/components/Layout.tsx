@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight } from 'lucide-react';
 import type { Contact, Profile } from '../content';
-import { filled, useContent } from '../content';
+import { filled, resumeHref, useContent } from '../content';
 import { Rule } from './ui';
 import { ArrowPill, EASE, Label, SmartLink } from './ui';
 
@@ -149,7 +149,7 @@ function Navbar({ profile, contact }: { profile: Profile; contact?: Contact }) {
               ))}
             </ul>
             <span className="hidden sm:block">
-              <ArrowPill href={profile.resumeUrl} label={profile.resumeLabel} />
+              <ArrowPill href={resumeHref(profile)} label={profile.resumeLabel} />
             </span>
             <button
               type="button"
