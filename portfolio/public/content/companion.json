@@ -27,6 +27,14 @@
         "The study portal was the hardest one. Ask me why."
       ]
     },
+    "/work/stellarion": {
+      "mood": "excited",
+      "lines": [
+        "Suit on. Gravity is low out here, try throwing me.",
+        "Stellarion was a space project, so I dressed for it.",
+        "Helmet sealed. Space education, Sri Lanka edition."
+      ]
+    },
     "/work/*": {
       "mood": "focused",
       "lines": [
@@ -154,5 +162,8 @@
       "path": "/contact",
       "line": "And this is how to reach me. Thanks for the walk!"
     }
-  ]
+  ],
+  "outfits": {
+    "/work/stellarion": "astronaut"
+  }
 }

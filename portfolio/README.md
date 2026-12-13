@@ -20,7 +20,7 @@ All text, projects and contact details are JSON in `public/content/`. The page f
 | `testimonials.json` | Home | Quotes; the first real one replaces the profile quote |
 | `skills.json`, `principles.json` | About | Toolbox rows and how I work |
 | `contact.json` | Contact, footer | Email, timezone, availability, message topics, links |
-| `companion.json` | Every page | Mini Nimna, the companion: name, `colors` (skin, hair, beard, shirt, trousers, shoes, watch), what he says and his mood per page (`routes`), reactions to site `events` (poke, pickup, throw, drop, play, stop, copied, sent and more), and the `tour` stops |
+| `companion.json` | Every page | Mini Nimna, the companion: name, `colors` (skin, hair, beard, shirt, trousers, shoes, watch), what he says and his mood per page (`routes`), reactions to site `events` (poke, pickup, throw, drop, play, stop, copied, sent and more), the `tour` stops, and `outfits`: pages where he changes clothes, such as `"/work/stellarion": "astronaut"` (a spacesuit, low gravity and a suit-up beam on the way in and out) |
 
 Entries with `"sample": true` are placeholders: they show with a yellow Sample tag in `npm run dev` and are left out of the production build. Delete the flag (or the entry) when you add the real thing. Empty lists hide their section.
 

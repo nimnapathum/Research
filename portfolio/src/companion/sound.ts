@@ -3,7 +3,7 @@
  * Silent until the visitor turns sound on (which also satisfies the browser's gesture rule).
  */
 
-export type Sfx = 'boop' | 'jump' | 'happy' | 'surprised' | 'sleepy' | 'talk' | 'page' | 'spin' | 'success' | 'step' | 'land' | 'whoosh' | 'pew' | 'jet' | 'hit';
+export type Sfx = 'boop' | 'jump' | 'happy' | 'surprised' | 'sleepy' | 'talk' | 'page' | 'spin' | 'success' | 'step' | 'land' | 'whoosh' | 'pew' | 'jet' | 'hit' | 'suit';
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -108,6 +108,13 @@ export function play(sfx: Sfx) {
     case 'hit':
       tone(220, 0, 0.07, { type: 'square', to: 110, vol: 0.5 });
       noise(0.08, 2000, 0.4);
+      break;
+    case 'suit':
+      // A rising teleport shimmer, then a soft seal-click as the suit closes
+      [392, 523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.06, 0.16, { type: 'triangle', vol: 0.5 }));
+      tone(180, 0, 0.42, { type: 'sawtooth', to: 1400, vol: 0.12 });
+      noise(0.3, 3200, 0.25);
+      tone(1568, 0.4, 0.08, { type: 'square', vol: 0.3 });
       break;
     case 'page':
       tone(1200, 0, 0.03, { type: 'triangle', vol: 0.4 });

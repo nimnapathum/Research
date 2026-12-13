@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Footprints, Gamepad2, Volume2, VolumeX, X } from 'lucide-react';
 import { useContent } from '../content';
 import { buddy, readPrefs, writePrefs, type Mood } from './bus';
-import { applyFrame, DEFAULT_PALETTE, FACES, HEAD_TOP, Militia, MUZZLE, NOZZLE, SHOULDER, VB, type Frame, type Palette, type Rig } from './Militia';
+import { applyFrame, ASTRONAUT_PALETTE, DEFAULT_PALETTE, FACES, HEAD_TOP, Militia, MUZZLE, NOZZLE, SHOULDER, VB, type Frame, type Outfit, type Palette, type Rig } from './Militia';
 import { play, setSoundEnabled, type Sfx } from './sound';
 
 type RouteConf = { mood: Mood; lines: string[] };
@@ -15,6 +15,8 @@ export type CompanionConf = {
   routes: Record<string, RouteConf>;
   events: Record<string, string[]>;
   tour: { path: string; line: string }[];
+  /** Pages where he changes clothes, e.g. { "/work/stellarion": "astronaut" }. Everywhere else he is casual. */
+  outfits?: Record<string, Outfit>;
 };
 
 const pick = <T,>(xs: T[] | undefined) => (xs && xs.length ? xs[Math.floor(Math.random() * xs.length)] : undefined);
@@ -24,6 +26,9 @@ const MOOD_SFX: Partial<Record<Mood, Sfx>> = { happy: 'happy', excited: 'happy',
 const SLEEP_AFTER = 40_000;
 const GRAVITY = 1700;
 const JET = 3100;
+const SUIT_SWAP = 380; // ms into the suit-up beam when the clothes change, hidden by the white flash
+const SUIT_DONE = 1000;
+const LOW_G = 0.42; // floaty, moon-like gravity while he wears the spacesuit
 const NAV = 66; // keep his head below the site header
 const PLATFORMS = 'main h1, main h2, main h3, main .display, main img, main [data-platform]';
 
@@ -71,11 +76,14 @@ type Sim = {
 
 function Buddy({ conf }: { conf: CompanionConf }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
-  const colors: Palette = { ...DEFAULT_PALETTE, ...conf.colors };
+  const { pathname } = useLocation();
+  const [outfit, setOutfit] = useState<Outfit>(() => conf.outfits?.[pathname] ?? 'casual');
+  const outfitRef = useRef(outfit);
+  const [suiting, setSuiting] = useState(0); // >0 while the beam plays; a new number restarts it
+  const colors: Palette = { ...DEFAULT_PALETTE, ...conf.colors, ...(outfit === 'astronaut' ? ASTRONAUT_PALETTE : {}) };
   const reduce = !!useReducedMotion();
   const reduceRef = useRef(reduce);
   reduceRef.current = reduce;
-  const { pathname } = useLocation();
   const navigate = useNavigate();
   const phone = useRef(window.matchMedia('(max-width: 767px)').matches).current;
   const S = phone ? 1 : 1.35; // px per unit
@@ -372,7 +380,7 @@ function Buddy({ conf }: { conf: CompanionConf }) {
           }
         } else if (s.ground) s.fuel = Math.min(1, s.fuel + 0.5 * dt);
 
-        if (!s.ground) s.vy += GRAVITY * dt;
+        if (!s.ground) s.vy += GRAVITY * (outfitRef.current === 'astronaut' ? LOW_G : 1) * dt;
         const prevY = s.y;
         s.x += s.vx * dt;
         s.y += s.vy * dt;
@@ -611,6 +619,54 @@ function Buddy({ conf }: { conf: CompanionConf }) {
     if (!import.meta.env.DEV) return;
     (window as unknown as { __buddy?: unknown }).__buddy = { flash, sim: sim.current, shoot, plats, pointer, keys };
   }, [flash, shoot]);
+
+  /* ---------- Suit up: a beam comes down, he flashes white, and steps out in the other outfit ---------- */
+  useEffect(() => {
+    const want: Outfit = conf.outfits?.[pathname] ?? 'casual';
+    if (want === outfitRef.current) return;
+    const change = () => {
+      outfitRef.current = want;
+      setOutfit(want);
+    };
+    if (reduceRef.current || !prefs.visible) {
+      change();
+      return;
+    }
+    setSuiting((n) => n + 1);
+    play('suit');
+    const s = sim.current;
+    const swap = window.setTimeout(() => {
+      change();
+      s.squash = 1.18;
+      s.squashV = -2;
+      // Stars burst out of the beam, drifting up when he suits up and settling when he takes the suit off
+      const up = want === 'astronaut';
+      for (let i = 0; i < 26; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = 60 + Math.random() * 220;
+        parts.current.push({
+          x: s.x + (Math.random() - 0.5) * W * 0.5,
+          y: s.y - Math.random() * H * 0.9,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v * 0.6 + (up ? -80 : 40),
+          life: 0,
+          max: 0.6 + Math.random() * 0.6,
+          size: 2 + Math.round(Math.random() * 2),
+          color: ['#ffffff', '#c4b5fd', '#a78bfa', '#e8c547'][i % 4],
+          g: up ? -40 : 260,
+        });
+      }
+    }, SUIT_SWAP);
+    const done = window.setTimeout(() => setSuiting(0), SUIT_DONE);
+    return () => {
+      window.clearTimeout(swap);
+      window.clearTimeout(done);
+      // Navigated away mid-beam: finish the change at once so he never sticks half suited
+      change();
+      setSuiting(0);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   /* ---------- Page changes set the mood and a line ---------- */
   useEffect(() => {
@@ -898,14 +954,21 @@ function Buddy({ conf }: { conf: CompanionConf }) {
         role="button"
         tabIndex={0}
         aria-label={`${conf.name}. Press Enter to make him jump.`}
-        className="buddy fixed left-0 top-0 z-40 select-none"
+        className={`buddy fixed left-0 top-0 z-40 select-none${suiting ? ' buddy-suiting' : ''}`}
         style={{ width: W, height: H, pointerEvents: 'none', touchAction: 'none', willChange: 'transform', transform: 'translate3d(-999px,-999px,0)' }}
         onPointerDown={onPointerDown}
         onPointerOver={() => (sim.current.hover = true)}
         onPointerOut={() => (sim.current.hover = false)}
         onKeyDown={onKeyDown}
       >
-        <Militia mood={mood} c={colors} rig={rig.current} uid={uid} />
+        {suiting > 0 && (
+          <span key={suiting} className="buddy-beam" aria-hidden="true">
+            <span className="buddy-beam-col" />
+            <span className="buddy-beam-ring" />
+            <span className="buddy-beam-ring buddy-beam-ring-2" />
+          </span>
+        )}
+        <Militia mood={mood} c={colors} rig={rig.current} uid={uid} outfit={outfit} />
       </div>
 
       {playing && (
