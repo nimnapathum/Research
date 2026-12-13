@@ -85,6 +85,9 @@ function MobileMenu({ profile, contact, open, onClose }: { profile: Profile; con
               ))}
             </ul>
             <div className="mt-auto flex flex-col gap-3 pb-8">
+              <div className="mb-3" onClick={onClose}>
+                <ArrowPill href={resumeHref(profile)} label={`Download ${profile.resumeLabel.toLowerCase()}`} />
+              </div>
               <div className="flex gap-5">
                 {profile.secondaryNav.map((l) => (
                   <Link key={l.href} to={l.href} onClick={onClose} className="mono">

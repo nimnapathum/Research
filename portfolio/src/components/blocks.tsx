@@ -69,7 +69,7 @@ export function IndexSwap({ items, label }: { items: Project[]; label?: string }
           {items.map((p) => (
             <li key={p.slug} className="hairline py-6">
               <Link to={`/work/${p.slug}`} className="flex gap-4">
-                <div className="h-[72px] w-[96px] shrink-0 overflow-hidden" style={{ borderRadius: 'var(--radius)' }}>
+                <div className="relative h-[72px] w-[96px] shrink-0 overflow-hidden" style={{ borderRadius: 'var(--radius)' }}>
                   <KeyArt image={p.image} kind={p.art} seed={p.slug} alt={p.title} cols={48} rows={36} sizes="96px" />
                 </div>
                 <div className="min-w-0">
@@ -217,7 +217,7 @@ export function Hire({ contact, resumeUrl, label = 'Work with me' }: { contact: 
           <motion.p className="mono" style={{ color: 'rgba(236,232,225,0.6)' }} {...rise(0)}>
             {label}
           </motion.p>
-          <h2 className="display mt-6 max-w-[980px]" style={{ fontSize: 'clamp(34px, 5.2vw, 76px)', lineHeight: 0.95 }}>
+          <h2 className="display mt-6 max-w-[980px] text-[clamp(26px,9vw,40px)] md:text-[clamp(34px,5.2vw,76px)]" style={{ lineHeight: 0.95 }}>
             {reduce
               ? a.line
               : words.map((wd, i) => (

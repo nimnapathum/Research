@@ -60,7 +60,7 @@ function Gallery({ shots, title, heading = 'Screens' }: { shots: Shot[]; title: 
               className="group block w-full text-left"
               aria-label={`Open ${noun}: ${s.caption}`}
             >
-              <span className="block aspect-[16/10] overflow-hidden" style={{ borderRadius: 'var(--radius)', background: 'var(--surface)', border: '1px solid var(--line)' }}>
+              <span className="relative block aspect-[16/10] overflow-hidden" style={{ borderRadius: 'var(--radius)', background: 'var(--surface)', border: '1px solid var(--line)' }}>
                 <img
                   src={imageUrl(s.src, 800)}
                   srcSet={imageSrcSet(s.src, [480, 800, 1200])}
@@ -308,7 +308,7 @@ export default function Project() {
               <KeyArt image={next.image} kind={next.art} seed={next.slug} alt="" cols={160} rows={40} />
             </div>
             <div className="wrap relative flex h-full items-end pb-6">
-              <span className="display" style={{ fontSize: 'clamp(44px, 8vw, 120px)' }}>
+              <span className="display min-w-0 break-words text-[clamp(30px,10vw,44px)] md:text-[clamp(44px,8vw,120px)]">
                 {next.title}
               </span>
             </div>

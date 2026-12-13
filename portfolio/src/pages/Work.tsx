@@ -43,11 +43,11 @@ function Catalogue({ items }: { items: Project[] }) {
           }}
         >
           <Link to={`/work/${p.slug}`} className="group grid grid-cols-[96px_minmax(0,1fr)] items-center gap-4 py-5 md:grid-cols-[minmax(0,5fr)_minmax(0,2fr)_minmax(0,4fr)_64px] md:gap-8 md:py-7">
-            <div className="h-[72px] w-[96px] overflow-hidden md:hidden" style={{ borderRadius: 'var(--radius)' }}>
+            <div className="relative h-[72px] w-[96px] overflow-hidden md:hidden" style={{ borderRadius: 'var(--radius)' }}>
               <KeyArt image={p.image} kind={p.art} seed={p.slug} alt="" cols={48} rows={36} sizes="96px" />
             </div>
             <div className="min-w-0">
-              <h2 className="display text-[30px] transition-colors group-hover:text-[var(--accent)] md:text-[52px]">{p.title}</h2>
+              <h2 className="display break-words text-[clamp(22px,6.4vw,30px)] transition-colors group-hover:text-[var(--accent)] md:text-[52px]">{p.title}</h2>
               <p className="soft mt-2 max-w-[520px] text-[15px] md:hidden">{p.summary}</p>
               <TechList items={p.stack} className="mt-3 md:hidden" />
               {p.sample && <SampleTag />}
