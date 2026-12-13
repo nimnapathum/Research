@@ -15,7 +15,7 @@
       "category": "Industry",
       "year": "2026",
       "featured": true,
-      "summary": "A production multi-tenant SaaS that moves enterprise data between IFS Cloud and PostgreSQL. I own table versioning and the queue worker, and most of the frontend.",
+      "summary": "A production multi-tenant SaaS that moves enterprise data between IFS Cloud and PostgreSQL. I built its background migration worker, table versioning, the visual query builder and a browser extension, and most of the frontend.",
       "meta": "NEXT.JS, NESTJS, BULLMQ. CHANGE8. 2025 TO NOW.",
       "role": "Associate Software Engineer at Change8 (intern first)",
       "stack": [
@@ -32,6 +32,9 @@
         "React Flow",
         "Zustand",
         "TanStack Query",
+        "Chrome extension",
+        "DigitalOcean",
+        "Datadog",
         "Vitest",
         "Cypress"
       ],
@@ -46,7 +49,7 @@
       ],
       "body": {
         "problem": "Enterprise customers move large tables between IFS Cloud and PostgreSQL. Long migrations used to run inside API requests, and teams had no safe way to snapshot, switch or compare versions of their data.",
-        "built": "Record versioning for tenant tables end to end: snapshots, active version switching, deletion and a paginated side by side compare of added, removed and changed rows per field. A separate BullMQ worker for long migrations with live progress in the UI. Most of the Next.js frontend, including the visual flow editor, virtualised data grids, compare screens, dashboards and admin screens.",
+        "built": "Across 364 tickets, 442 frontend commits and 143 backend commits, I took features from the database to the screen: the background migration worker, record versioning, row restore, a visual query builder, prebuilt migration flows, in-app video guides and a browser extension that records IFS flows. I also built most of the Next.js frontend, from the visual flow editor to virtualised data grids, dashboards and admin screens.",
         "decisions": [
           {
             "title": "Work out of the request",
@@ -61,7 +64,79 @@
             "text": "Unit tests on the NestJS services, Vitest and Storybook for components, and Cypress for flows."
           }
         ],
-        "outcome": "Promoted from intern to Associate Software Engineer on the same project, and now first reviewer on frontend and backend pull requests."
+        "outcome": "Promoted from intern to Associate Software Engineer on the same project after six months, and now first reviewer on frontend and backend pull requests.",
+        "contributions": [
+          {
+            "title": "Background migration worker",
+            "area": "Backend, DevOps",
+            "text": "Moved long migrations out of API requests into a BullMQ worker on Valkey: a job schema, retries with backoff, a dead letter queue, idempotency guards and graceful shutdown. The start endpoint now queues the job and returns at once, progress streams to the UI over server sent events, and the API and worker deploy as separate DigitalOcean components with a tested rollback runbook."
+          },
+          {
+            "title": "Table versioning and compare",
+            "area": "Full stack",
+            "text": "Record versioning for tenant tables: snapshots, a version filter that works across the whole table view, active version switching, and a side by side compare that shows added, removed and changed rows field by field."
+          },
+          {
+            "title": "Delete sessions and row restore",
+            "area": "Full stack",
+            "text": "Deleting rows now archives them into per session sidecar tables instead of removing them. A Deleted Sessions tab lets users browse each delete and restore whole sessions or single rows, with conflict reporting. Custom tables and views are checked for dependencies before they can be deleted."
+          },
+          {
+            "title": "Visual query builder for migration flows",
+            "area": "Full stack",
+            "text": "A canvas node that filters and joins source data before it is uploaded. Non SQL users pick columns and build filters visually, power users edit the SQL, and both stay in sync. Behind it: a unified filter model compiled to SQL, a cost check and table allowlist on every query, a preview queue, and Save as virtual table."
+          },
+          {
+            "title": "Prebuilt migration flows",
+            "area": "Full stack",
+            "text": "Turned tested migration flows into prebuilt flows tenants can clone, starting with product structure and direct and indirect suppliers, and ran full data loads through the migration pipeline to prove them."
+          },
+          {
+            "title": "Data Wizard and Excel import",
+            "area": "Frontend",
+            "text": "A guided wizard that turns an uploaded Excel file into a custom table: configure the structure, create the table and import the data, with stop and rollback if something goes wrong."
+          },
+          {
+            "title": "Table views and data grids",
+            "area": "Frontend",
+            "text": "The main data screens: full dataset view, filter panel, column visibility, entity mapper, adding fields and items, and the migration dashboard. Virtualised rendering keeps pages of 500 and 1,000 rows smooth, and bulk actions change to match the selected or filtered rows."
+          },
+          {
+            "title": "Default values, conversions and action flows",
+            "area": "Full stack",
+            "text": "Default values that are validated against each column type and set on the destination node, conversion list indicators, copying and previews, and action flows attached to destination entities."
+          },
+          {
+            "title": "Pre-launch security and readiness",
+            "area": "Backend",
+            "text": "Work to make the tool ready to sell by subscription: rate limiting with tighter limits on sign-in, refresh token rotation, an allowlist for sign-in redirects, tenant scope taken only from the signed token, audit logging across migrations, user lifecycle and owner roles, and new tenant onboarding."
+          },
+          {
+            "title": "Datadog monitoring and logging",
+            "area": "Backend, DevOps",
+            "text": "Set up Datadog monitoring for the API and the migration worker, with structured Winston logs behind it and dashboards for queue throughput and failed jobs, so problems in a long migration show up before a customer reports them."
+          },
+          {
+            "title": "In-app video guides",
+            "area": "Full stack, content",
+            "text": "A guide videos API with chapters, tags, a YouTube link checker and watch tracking, a shared video button, pop-up player and Videos page, and the videos themselves: a product promo, an app tour and guides for each part of the tool."
+          },
+          {
+            "title": "Flow Recorder browser extension",
+            "area": "Extension",
+            "text": "A Chrome extension that records a flow in IFS as a HAR file, captures the signed-in user, and sends the recording straight to DMT, where it is matched to existing flows in the database."
+          },
+          {
+            "title": "Blog, themes and languages",
+            "area": "Full stack",
+            "text": "A platform blog with moderation and soft delete, a system wide colour palette with a dark theme and themes per tenant, and a language switch that starts with German and saves each user's choice."
+          },
+          {
+            "title": "154 bug fixes",
+            "area": "Everywhere",
+            "text": "Fixes across the flow editor, data grids, uploads, logs and version screens, from slow log rendering and sync times to edge cases such as table names that differ only by case."
+          }
+        ]
       }
     },
     {

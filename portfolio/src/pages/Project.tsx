@@ -159,6 +159,38 @@ function YouTube({ id, title, poster }: { id: string; title: string; poster?: st
 }
 
 /** A chapter of the case study: label in the margin, text in a reading column. */
+/** The last card stretches over the empty cells of its row, at two and at three columns. */
+const lastSpan = (n: number) => [n % 2 === 1 ? 'md:col-span-2' : '', ['xl:col-span-1', 'xl:col-span-3', 'xl:col-span-2'][n % 3]].join(' ');
+
+/** A full width grid of feature cards: what I built, one main feature per card. */
+function Contributions({ items }: { items: { title: string; text: string; area?: string }[] }) {
+  return (
+    <section className="hairline py-12 md:py-16" aria-labelledby="contributions">
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h2 id="contributions" className="text-[22px] font-bold" style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
+          My contributions
+        </h2>
+        <p className="mono label">{items.length} areas</p>
+      </div>
+      <ul className="mt-8 grid gap-px md:grid-cols-2 xl:grid-cols-3" style={{ background: 'var(--line)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
+        {items.map((c, i) => (
+          <li key={c.title} className={`flex flex-col gap-3 p-6 md:p-7 ${i === items.length - 1 ? lastSpan(items.length) : ''}`} style={{ background: 'var(--ink)' }}>
+            {c.area && (
+              <p className="mono label" style={{ color: 'var(--accent)' }}>
+                {c.area}
+              </p>
+            )}
+            <h3 className="font-bold leading-snug" style={{ fontFamily: 'var(--font-display)', fontSize: 20, letterSpacing: '-0.015em' }}>
+              {c.title}
+            </h3>
+            <p className="soft text-[15px] leading-[1.6]">{c.text}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Chapter({ label, children }: { label: string; children: ReactNode }) {
   return (
     <section className="hairline grid gap-4 py-12 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-10 md:py-16">
@@ -249,6 +281,7 @@ export default function Project() {
             </Chapter>
           )}
           {yt && <YouTube id={yt} title={p.title} poster={p.image} />}
+          {b.contributions && b.contributions.length > 0 && <Contributions items={b.contributions} />}
           {p.architecture && (
             <section className="hairline py-12 md:py-16" aria-labelledby="system-design">
               <h2 id="system-design" className="text-[22px] font-bold" style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>

@@ -75,6 +75,8 @@ export type Project = {
     problem?: string;
     built?: string;
     decisions?: { title: string; text: string }[];
+    /** One card per main feature; area says where the work sat (Backend, Frontend, Full stack). */
+    contributions?: { title: string; text: string; area?: string }[];
     outcome?: string;
   };
 } & Sampled;
