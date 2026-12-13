@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Play, X } from 'lucide-react';
 import type { Project as ProjectData } from '../content';
 import { filled, real, useContent } from '../content';
 import { KeyArt } from '../components/PixelArt';
@@ -26,7 +26,8 @@ function Media({ p }: { p: ProjectData }) {
 type Shot = { src: string; caption: string };
 
 /** Screenshots in a grid; a click opens them large in a dialog with arrow key navigation. */
-function Gallery({ shots, title }: { shots: Shot[]; title: string }) {
+function Gallery({ shots, title, heading = 'Screens' }: { shots: Shot[]; title: string; heading?: string }) {
+  const noun = heading === 'Screens' ? 'screenshot' : 'image';
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState<number | null>(null);
 
@@ -41,12 +42,14 @@ function Gallery({ shots, title }: { shots: Shot[]; title: string }) {
   const current = open !== null ? shots[open] : undefined;
 
   return (
-    <section className="hairline py-12 md:py-16" aria-labelledby="screens">
+    <section className="hairline py-12 md:py-16" aria-labelledby="gallery">
       <div className="flex items-baseline justify-between gap-6">
-        <h2 id="screens" className="text-[22px] font-bold" style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
-          Screens
+        <h2 id="gallery" className="text-[22px] font-bold" style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
+          {heading}
         </h2>
-        <p className="mono label">{shots.length} screenshots</p>
+        <p className="mono label">
+          {shots.length} {noun}s
+        </p>
       </div>
       <ul className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
         {shots.map((s, i) => (
@@ -55,7 +58,7 @@ function Gallery({ shots, title }: { shots: Shot[]; title: string }) {
               type="button"
               onClick={() => setOpen(i)}
               className="group block w-full text-left"
-              aria-label={`Open screenshot: ${s.caption}`}
+              aria-label={`Open ${noun}: ${s.caption}`}
             >
               <span className="block aspect-[16/10] overflow-hidden" style={{ borderRadius: 'var(--radius)', background: 'var(--surface)', border: '1px solid var(--line)' }}>
                 <img
@@ -83,7 +86,7 @@ function Gallery({ shots, title }: { shots: Shot[]; title: string }) {
           if (e.key === 'ArrowLeft') step(-1);
         }}
         className="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/95"
-        aria-label={current ? current.caption : 'Screenshot'}
+        aria-label={current ? current.caption : title}
       >
         {current && (
           <figure className="w-[min(92vw,1440px)]">
@@ -96,10 +99,10 @@ function Gallery({ shots, title }: { shots: Shot[]; title: string }) {
                 {current.caption}
               </span>
               <span className="flex gap-2">
-                <button type="button" onClick={() => step(-1)} className="focus-ring grid h-10 w-10 place-items-center rounded-full border" style={{ borderColor: 'var(--line-strong)' }} aria-label="Previous screenshot">
+                <button type="button" onClick={() => step(-1)} className="focus-ring grid h-10 w-10 place-items-center rounded-full border" style={{ borderColor: 'var(--line-strong)' }} aria-label={`Previous ${noun}`}>
                   <ChevronLeft size={18} aria-hidden="true" />
                 </button>
-                <button type="button" onClick={() => step(1)} className="focus-ring grid h-10 w-10 place-items-center rounded-full border" style={{ borderColor: 'var(--line-strong)' }} aria-label="Next screenshot">
+                <button type="button" onClick={() => step(1)} className="focus-ring grid h-10 w-10 place-items-center rounded-full border" style={{ borderColor: 'var(--line-strong)' }} aria-label={`Next ${noun}`}>
                   <ChevronRight size={18} aria-hidden="true" />
                 </button>
                 <button type="button" onClick={() => setOpen(null)} className="focus-ring grid h-10 w-10 place-items-center rounded-full border" style={{ borderColor: 'var(--line-strong)' }} aria-label="Close">
@@ -110,6 +113,47 @@ function Gallery({ shots, title }: { shots: Shot[]; title: string }) {
           </figure>
         )}
       </dialog>
+    </section>
+  );
+}
+
+/** Accepts a YouTube watch, share, shorts, live or embed URL, or a bare 11 character ID. */
+function youtubeId(input?: string): string | undefined {
+  if (!input) return undefined;
+  const s = input.trim();
+  if (/^[\w-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtu\.be\/|[?&]v=|\/(?:embed|shorts|live|v)\/)([\w-]{11})/);
+  return m?.[1];
+}
+
+/** YouTube player that loads nothing from YouTube until the visitor presses play. */
+function YouTube({ id, title, poster }: { id: string; title: string; poster?: string }) {
+  const [playing, setPlaying] = useState(false);
+  return (
+    <section className="hairline py-12 md:py-16" aria-labelledby="demo-video">
+      <h2 id="demo-video" className="text-[22px] font-bold" style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
+        Demo video
+      </h2>
+      <div className="relative mt-8 aspect-video overflow-hidden" style={{ borderRadius: 'var(--radius)', background: 'var(--surface)', border: '1px solid var(--line)' }}>
+        {playing ? (
+          <iframe
+            src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`}
+            title={`${title}: demo video`}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen
+            className="absolute inset-0 h-full w-full"
+          />
+        ) : (
+          <button type="button" onClick={() => setPlaying(true)} className="focus-ring group absolute inset-0 grid place-items-center" aria-label={`Play the ${title} demo video`}>
+            {poster && <img src={imageUrl(poster, 1280)} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35 transition-opacity duration-300 group-hover:opacity-50" />}
+            <span className="relative grid h-20 w-20 place-items-center rounded-full transition-transform duration-300 group-hover:scale-105" style={{ background: 'var(--accent)', color: 'var(--on-accent)' }}>
+              <Play size={30} fill="currentColor" aria-hidden="true" />
+            </span>
+            <span className="mono label absolute bottom-5 left-6" style={{ color: 'var(--paper)' }}>Plays from YouTube</span>
+          </button>
+        )}
+      </div>
     </section>
   );
 }
@@ -141,6 +185,7 @@ export default function Project() {
   const next = items[(items.indexOf(p) + 1) % items.length];
   const links = filled(p.links);
   const b = p.body ?? {};
+  const yt = youtubeId(p.youtube);
 
   return (
     <>
@@ -203,6 +248,7 @@ export default function Project() {
               <p className="text-[18px] leading-[1.65]">{b.built}</p>
             </Chapter>
           )}
+          {yt && <YouTube id={yt} title={p.title} poster={p.image} />}
           {p.architecture && (
             <section className="hairline py-12 md:py-16" aria-labelledby="system-design">
               <h2 id="system-design" className="text-[22px] font-bold" style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
@@ -241,7 +287,7 @@ export default function Project() {
               </ul>
             </Chapter>
           )}
-          {p.gallery && p.gallery.length > 0 && <Gallery shots={p.gallery} title={p.title} />}
+          {p.gallery && p.gallery.length > 0 && <Gallery shots={p.gallery} title={p.title} heading={p.galleryTitle} />}
           {b.outcome && (
             <Chapter label="Outcome">
               <p className="text-[22px] leading-[1.45] md:text-[26px]" style={{ fontFamily: 'var(--font-display)', fontWeight: 500, letterSpacing: '-0.01em', color: 'var(--accent)' }}>

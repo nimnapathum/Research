@@ -12,7 +12,7 @@ All text, projects and contact details are JSON in `public/content/`. The page f
 |---|---|---|
 | `profile.json` | Home, everywhere | Name, wordmark, hero line, intro, status, facts, nav, résumé link, quote |
 | `about.json` | About | Portrait, bio, education, experience, interests, achievements |
-| `projects.json` | Home, Work, case studies | Projects with category, `stack` (technologies used, shown as chips), links, `image`, `video`, a `gallery` of screenshots (`{ src, caption }`), an `architecture` diagram (`{ src, alt, caption }`) and the case study `body` |
+| `projects.json` | Home, Work, case studies | Projects with category, `stack` (technologies used, shown as chips), links, `image`, `video`, a `gallery` of screenshots (`{ src, caption }`), an `architecture` diagram (`{ src, alt, caption }`), an optional `galleryTitle` (defaults to "Screens"), an optional `youtube` video (any YouTube URL or the bare ID; shown in its own "Demo video" section, never as the main media, and nothing loads from YouTube until a visitor presses play) and the case study `body` |
 | `research.json` | Home, Research | Question, statement, research questions, stages and `currentStage`, publications |
 | `events.json` | Home, Events | Talks, hackathons, volunteering; `type` must be one of `types` |
 | `writing.json` | Writing | Posts with title, date, summary, link |

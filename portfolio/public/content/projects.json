@@ -4,7 +4,9 @@
     "Research",
     "Web",
     "Tools",
-    "Data"
+    "Data",
+    "Robotics",
+    "Systems"
   ],
   "items": [
     {
@@ -198,6 +200,331 @@
         "src": "portfolio/stellarion/architecture",
         "alt": "Stellarion system architecture. A React web app (React 19, TypeScript, Vite, SCSS, Tailwind) serves seven roles: learner, enthusiast, mentor, guide, influencer, moderator and admin. Users sign in with Firebase Authentication by email or Google. The client calls a Node.js and Express API in Docker over REST with the Firebase ID token. Each request is checked in order: token verified with Firebase Admin, role checked, subscription level checked, then handled by one of 36 route modules grouped as learning, community, experiences, payments, admin and a Socket.IO realtime chat server. The API stores data in PostgreSQL through Prisma (68 models) and calls external services: Google Gemini 2.5 Flash for the Stella chatbot, PayHere for payments with a notify webhook, Cloudinary for media, Google Drive for application documents, email over SMTP, and NASA TechPort.",
         "caption": "How a request moves through Stellarion: Firebase proves who the user is, the API checks their role and plan, and Prisma reads and writes PostgreSQL. Open the image for full size."
+      }
+    },
+    {
+      "slug": "primecare",
+      "title": "PrimeCare",
+      "category": "Web",
+      "year": "2025",
+      "featured": true,
+      "summary": "A property management platform for Sri Lankan homeowners, tenants, agents, service providers and managers: listings, agent inspections, repairs, payments and finance reports in one place.",
+      "meta": "PHP MVC, MYSQL, PAYHERE. UCSC GROUP PROJECT.",
+      "role": "Developer in a second year group project at UCSC. I built the property owner module, the property approval and pre-inspection flow, the notification service, PayHere payments and the finance reports",
+      "stack": [
+        "PHP 8",
+        "Custom MVC",
+        "MySQL",
+        "JavaScript",
+        "CSS",
+        "PayHere",
+        "PHPMailer",
+        "html2pdf",
+        "PHPUnit",
+        "Apache"
+      ],
+      "art": "grid",
+      "image": "portfolio/primecare/cover",
+      "video": "portfolio/primecare/promo",
+      "links": [
+        {
+          "label": "GitHub repository",
+          "href": "https://github.com/PrimeCare-groupProject/PrimeCare_php_mvc"
+        }
+      ],
+      "body": {
+        "problem": "Many Sri Lankan property owners live away from the homes they own. Finding tenants, collecting rent, checking on the house and arranging repairs usually runs on phone calls and favours, with no single record of what was agreed or paid.",
+        "built": "A web platform with five roles. Owners register homes, follow repairs and see income, expenses and profit. A manager assigns each new property to an agent, who visits it, fills in a pre-inspection checklist and produces a handover document. Tenants search and book homes, providers take repair jobs, and rent, safeguard fees and repair bills are paid through PayHere. My part: the owner module (registering, editing and removing properties, the property pages and the owner dashboard), the approval flow where edits wait in a pending copy until an agent compares old and new details, the pre-inspection checklist and reports, the notification service, the PayHere payments for advances and repairs, agent salaries and the monthly finance reports. I also set up the shared CSS variables, buttons and layouts early in the project, and wrote the PHPUnit tests for the notification queue.",
+        "decisions": [
+          {
+            "title": "A framework written from scratch",
+            "text": "Instead of an off-the-shelf framework, the team wrote its own: one front controller, a router that maps URLs to controllers, a role switch that sends /dashboard to the right controller, and a shared model trait over PDO with prepared statements."
+          },
+          {
+            "title": "Edits wait for an agent",
+            "text": "An owner's change to a live property is saved to a pending copy instead of the listing. The agent sees the old and new values side by side, with the differences highlighted, and accepts or rejects them, so tenants never see unchecked details."
+          },
+          {
+            "title": "Let the database keep the books",
+            "text": "MySQL triggers notify the owner and manager when a property is registered, and copy every rent, share, service and salary payment into one ledger table. The finance reports read from that ledger, so no controller can forget to record a payment."
+          },
+          {
+            "title": "A bounded, tested notification queue",
+            "text": "Each user keeps at most ten notifications, newest first. Enqueue and dequeue are plain functions, which made them easy to cover with PHPUnit."
+          }
+        ],
+        "outcome": "A working platform covering listings, inspections, approvals, repairs, payments and reports for five kinds of users, built by a student team over the 2024 to 2025 academic year. The video and screenshots come from the real app running locally, with a database rebuilt from the code and made-up demo people, properties and payments; PayHere runs in sandbox mode."
+      },
+      "gallery": [
+        {
+          "src": "portfolio/primecare/01-home",
+          "caption": "Public home page with rental listings and repair services"
+        },
+        {
+          "src": "portfolio/primecare/02-owner-dashboard",
+          "caption": "Owner dashboard: income, expenses, profit and properties"
+        },
+        {
+          "src": "portfolio/primecare/03-owner-properties",
+          "caption": "An owner's properties, with rental, safeguard and pending status"
+        },
+        {
+          "src": "portfolio/primecare/04-owner-property",
+          "caption": "Property page with photos, rating and monthly rent"
+        },
+        {
+          "src": "portfolio/primecare/05-add-property",
+          "caption": "Registering a new property"
+        },
+        {
+          "src": "portfolio/primecare/07-notifications",
+          "caption": "A database trigger notifies the manager of the new property"
+        },
+        {
+          "src": "portfolio/primecare/08-assign-agent",
+          "caption": "The manager assigns the property to an agent"
+        },
+        {
+          "src": "portfolio/primecare/09-pre-inspection",
+          "caption": "The agent's pre-inspection checklist"
+        },
+        {
+          "src": "portfolio/primecare/10-handover-report",
+          "caption": "Generated owner handover document, ready to download"
+        },
+        {
+          "src": "portfolio/primecare/11-compare-update",
+          "caption": "An owner's edit, compared side by side before approval"
+        },
+        {
+          "src": "portfolio/primecare/12-maintenance",
+          "caption": "Repairs tracked from request to payment"
+        },
+        {
+          "src": "portfolio/primecare/13-finance-report",
+          "caption": "Owner finance report, fed by the payment ledger"
+        }
+      ],
+      "architecture": {
+        "src": "portfolio/primecare/architecture",
+        "alt": "PrimeCare system architecture. The browser shows server rendered pages: 177 PHP views with shared headers, plain CSS and JavaScript, for five roles: customer or tenant (level 0), property owner (1), service provider (2), agent (3) and manager (4). Reports print or download as PDF with html2pdf. Users sign in with a PHP session after a bcrypt password check. Requests go over HTTP to a PHP 8 MVC application written from scratch: index.php behind an .htaccess rewrite, then the App router maps the URL to a controller, a role switch sends /dashboard to the controller for the user's level, then one of 22 controllers handles it. Modules: properties, approvals, pre-inspection, bookings and repairs, finance and notifications; all but bookings and repairs are marked as parts I built. The application reads and writes MySQL through a PDO model trait with prepared statements: 41 models over about 40 tables and views, and 6 triggers that notify on new properties and post rent, share, service and salary payments to a ledger. External services: the PayHere payment gateway in sandbox mode with a notify callback, PHPMailer for password reset codes, and local uploads for photos, deeds and report images.",
+        "caption": "How a request moves through PrimeCare: one front controller, a router that picks the controller by role, and MySQL triggers that keep the notifications and the ledger. Open the image for full size."
+      }
+    },
+    {
+      "slug": "ev3-edge-follower",
+      "title": "EV3 edge follower",
+      "category": "Robotics",
+      "year": "2026",
+      "summary": "A LEGO Mindstorms EV3 robot that learns, through Q-learning on the brick itself, to follow the edge of a white line and get back to it after driving around obstacles.",
+      "meta": "PYTHON, EV3DEV, Q-LEARNING. COGNITIVE ROBOTICS MODULE.",
+      "role": "Robot software, learning design, calibration and testing for the Cognitive Robotics module",
+      "stack": [
+        "Python",
+        "ev3dev",
+        "ev3dev2",
+        "LEGO Mindstorms EV3",
+        "Q-learning",
+        "Colour and IR sensors"
+      ],
+      "art": "waves",
+      "image": "portfolio/ev3-edge-follower/cover",
+      "youtube": "",
+      "links": [
+        {
+          "label": "GitHub repository",
+          "href": "https://github.com/nimnapathum/V2"
+        }
+      ],
+      "architecture": {
+        "src": "portfolio/ev3-edge-follower/architecture",
+        "alt": "System design of the EV3 edge follower. Left, the hardware: an EV3 brick running Python on ev3dev with the ev3dev2 library; a downward colour sensor on port 1 reading reflected light from 0 to 100; a forward infrared sensor on port 4 giving a proximity reading; large motors on ports D (left) and A (right) for differential drive; and the centre button, which stops the run and saves the table. Centre, the control loop that runs every 0.12 seconds in eight steps: read light, classify into black, edge or white, check the infrared sensor, choose an action epsilon-greedily from the Q-table row, drive the motors for 0.12 seconds, observe the next zone, score the move with a reward between minus 10 and plus 10, and update the Q value with learning rate 0.45 and discount 0.9, then repeat. Below it, a dashed override box: when infrared proximity drops under 20, learning pauses and a fixed bypass runs (right 90 degrees, forward, left 90 degrees, forward, left 90 degrees, then creep until the reflection reads 8 to 25), before control returns to the Q-table. Right, persistence: edge_q_table.json holds the 3 by 4 table, loaded at start and saved when the run stops; in V2, ev3_rl_model.json holds an 18-state table with the exploration rate and episode count, and ev3_training_stats.csv logs one row per episode. Bottom right, tooling: calibrateColors.py averages 20 readings over black, edge and white to set thresholds, and a desktop package with a simulated robot tested the learning code without hardware.",
+        "caption": "Everything runs on the brick. The loop learns while it drives; the obstacle bypass is a hand-coded override that pauses learning, and the table is saved to JSON so each run starts where the last one stopped."
+      },
+      "galleryTitle": "Figures",
+      "gallery": [
+        {
+          "src": "portfolio/ev3-edge-follower/01-zones",
+          "caption": "The sensor returns a number from 0 to 100. Under 5 is black, 5 to 30 is the edge, above 30 is white."
+        },
+        {
+          "src": "portfolio/ev3-edge-follower/02-actions",
+          "caption": "Four actions, each a pair of wheel speeds: forward, pivot left, pivot right and reverse."
+        },
+        {
+          "src": "portfolio/ev3-edge-follower/03-update",
+          "caption": "One Q-learning update, worked through with the values in the saved table."
+        },
+        {
+          "src": "portfolio/ev3-edge-follower/04-rewards",
+          "caption": "The V3 reward: staying on the edge pays most, driving forward into black costs most."
+        },
+        {
+          "src": "portfolio/ev3-edge-follower/05-qtable",
+          "caption": "The saved 3 by 4 Q-table and the margin each chosen action has over the runner-up."
+        },
+        {
+          "src": "portfolio/ev3-edge-follower/06-history",
+          "caption": "Four saved tables from August to September, and the action each would choose per zone."
+        },
+        {
+          "src": "portfolio/ev3-edge-follower/07-v2states",
+          "caption": "V2's 18 states: travel direction, previous zone and current zone, with outcome-only rewards."
+        },
+        {
+          "src": "portfolio/ev3-edge-follower/08-training",
+          "caption": "The V2 training log: edge time and total reward over eight physical episodes."
+        },
+        {
+          "src": "portfolio/ev3-edge-follower/09-obstacle",
+          "caption": "The hand-coded obstacle bypass, drawn to the turns in the code."
+        },
+        {
+          "src": "portfolio/ev3-edge-follower/10-code",
+          "caption": "The main loop of the final version: avoid, choose, act, observe, score, update."
+        }
+      ],
+      "body": {
+        "problem": "A small robot with one downward light sensor has to stay on the boundary between a black mat and white tape, through straight runs and sharp corners, and get past objects placed on the line. The module asked for the driving to be learned rather than hand tuned, on real hardware, where every training step costs battery, time and a manual reset when the robot wanders off.",
+        "built": "Python on the EV3 brick, running ev3dev. Reflected light is sorted into three zones, black, edge and white, and the robot picks one of four motor actions from a Q-table: forward, pivot left, pivot right or reverse. Every 0.12 seconds it acts, reads the next zone, scores the move and updates one cell with the Q-learning rule (learning rate 0.45, discount 0.9). The table is saved to JSON when a run stops, so learning carries over between sessions. An infrared sensor triggers a fixed bypass around obstacles, which then searches for the edge and hands control back. Around it sit a calibration script for the light thresholds, a desktop version with a simulated robot for testing the learning code, and a second design (V2) with 18 states, separate training and test modes, and a per-episode log.",
+        "decisions": [
+          {
+            "title": "Three states, not eighteen",
+            "text": "V2 gave the robot memory and direction: previous zone, current zone and which way round the track it was driving, with rewards based only on outcomes. On the real track it learned slowly and unevenly; edge time swung between 58% and under 1% across eight episodes. The final version went back to three states, which fill in within minutes of driving and are easy to read and defend."
+          },
+          {
+            "title": "Shaped rewards, with the cost written down",
+            "text": "The final reward gives +7 for turning right on black and left on white before the edge is found. That speeds learning up a lot, but it encodes this track's layout. I kept it and documented that driving the other way or moving the sensor would need the rewards changed."
+          },
+          {
+            "title": "Obstacle avoidance stays hand coded",
+            "text": "The assignment allowed it, and a learned detour would have needed far more physical trials than there was time for. The bypass is a fixed box manoeuvre followed by a search for the edge, and learning pauses during it so the detour does not distort the table."
+          },
+          {
+            "title": "Measure the track before trusting thresholds",
+            "text": "Reflected light changes with the mat, the tape, the room and the sensor height. A calibration script samples 20 readings over black, edge and white at driving height, so the zone boundaries come from measurements rather than guesses."
+          }
+        ],
+        "outcome": "The final table settles on the intended policy: turn right on black, go forward on the edge, turn left on white, with clear margins on black and white and a narrow one on the edge. The final version saved no trial metrics, so this page shows learned values rather than a success rate. The figures are drawn from the code, the saved Q-tables and the V2 training log."
+      }
+    },
+    {
+      "slug": "xv6-kernel-labs",
+      "title": "xv6 kernel labs",
+      "category": "Systems",
+      "year": "2026",
+      "summary": "Weekly Operating Systems II labs inside MIT's xv6 kernel: new system calls, a priority scheduler, a filesystem call and a ps command, built with a cross compiler, run in QEMU and debugged with GDB.",
+      "meta": "C, X86, QEMU, GDB. OPERATING SYSTEMS II.",
+      "role": "Individual coursework, Operating Systems II",
+      "stack": [
+        "C",
+        "x86 assembly",
+        "xv6",
+        "QEMU",
+        "GDB",
+        "i686-elf GCC",
+        "Make"
+      ],
+      "art": "grid",
+      "image": "portfolio/xv6-kernel-labs/cover",
+      "links": [
+        {
+          "label": "GitHub repository",
+          "href": "https://github.com/nimnapathum/xv6"
+        }
+      ],
+      "body": {
+        "problem": "The module's goal was to get familiar with how a real Unix-like kernel works from the inside: how a system call crosses from user space into the kernel, how processes are scheduled, how the kernel lays out memory and how the filesystem finds a file. Linux is too large to learn that way, so the labs used xv6, MIT's small teaching rewrite of Unix V6, which still has a real bootloader, traps, a process table, a scheduler and an inode filesystem.",
+        "built": "Each week added something to the same kernel. The first labs traced the whole system call path (user.h, the usys.S stub, the trap into the kernel, the syscalls table and sysproc.c) and added new calls. syscount() keeps a per-process counter in struct proc, and cat and wc print how many calls they made. Four calls expose the kernel's memory map: where the kernel starts (KERNBASE, 0x80000000), where it ends, the address of a kernel variable and the address of sys_fork. A setpriority() call and a scheduler change make processes at priority 2 never get the CPU, which ps then shows stuck in RUNNABLE. getinodesize() walks a path with namei and reads the inode's size under its lock. A ps command copies the process table into user space with PID, parent, state, memory and name, and init now starts a background service before the shell. The kernel is built with an i686-elf cross compiler on macOS, booted in QEMU, and debugged by attaching GDB to QEMU (make qemu-gdb) to step through kernel code.",
+        "outcome": "The kernel builds and boots cleanly, and every lab program runs. The image on this page is real QEMU output from the repository: kernel addresses, system call counts, the inode size, and a ps listing where the priority 2 process sits RUNNABLE and never runs."
+      }
+    },
+    {
+      "slug": "pub-sub-middleware",
+      "title": "Pub-sub middleware",
+      "category": "Systems",
+      "year": "2025",
+      "summary": "A publish-subscribe message broker built on raw TCP sockets in Python, where publishers send to a topic and only that topic's subscribers receive the message.",
+      "meta": "PYTHON, SOCKETS, THREADS. MIDDLEWARE ASSIGNMENT.",
+      "role": "Individual assignment",
+      "stack": [
+        "Python",
+        "TCP sockets",
+        "threading",
+        "Flask",
+        "JavaScript"
+      ],
+      "art": "waves",
+      "image": "portfolio/pub-sub-middleware/cover",
+      "links": [
+        {
+          "label": "GitHub repository",
+          "href": "https://github.com/nimnapathum/pub-sub-middleware"
+        }
+      ],
+      "body": {
+        "problem": "Message brokers such as Kafka or MQTT hide the hard parts: connections, concurrency and routing. The assignment was to build that middle layer by hand, so that publishers and subscribers never talk to each other directly and never need to know who is on the other side.",
+        "built": "A server that listens on a TCP socket and starts a thread for every client. The first message a client sends declares its role and topic, for example PUBLISHER SPORTS, and the broker records it in a publisher or subscriber registry. When a publisher sends a message, the broker forwards it to every subscriber on the same topic and tells the publisher how many received it. Subscribers can only listen, any client can disconnect by typing terminate, and disconnected clients are removed from the registries. The work went in three steps: a single client and server, then broadcast to every subscriber, then topic filtering. A separate web demo puts the same idea behind a Flask API with a browser interface for subscribing, publishing and polling for messages.",
+        "outcome": "Several publishers and subscribers can run at once from separate terminals or machines, and each subscriber only sees its own topic. Each task is recorded in a short screen capture in the repository, with detailed README files explaining the server and client line by line."
+      }
+    },
+    {
+      "slug": "student-results-scraper",
+      "title": "Results scraper",
+      "category": "Data",
+      "year": "2025",
+      "summary": "A Python scraper that collects a batch's exam results from the university results page, and a PHP site that ranks the batch by credit-weighted GPA.",
+      "meta": "PYTHON, BEAUTIFULSOUP, PHP.",
+      "role": "Personal project",
+      "stack": [
+        "Python",
+        "requests",
+        "BeautifulSoup",
+        "PHP",
+        "CSV",
+        "JavaScript"
+      ],
+      "art": "ridge",
+      "image": "portfolio/student-results-scraper/cover",
+      "links": [],
+      "body": {
+        "problem": "The results page only shows one student at a time, behind a login. Comparing results across the batch, or working out where a GPA sits, meant opening hundreds of pages by hand.",
+        "built": "The scraper reads a list of logins from a CSV file and, for each one, posts the login form with a requests session, then parses the returned page with BeautifulSoup: the name from its heading tags, then subject, year, semester, credits and grade from every table row. It waits a second between students so it does not load the server, and writes everything to JSON and to a CSV with one row per student per subject, about 7,200 rows for the batch. A PHP site reads that CSV, converts grades to points (A+ and A are 4.0, down to F at 0), skips non-credit modules and calculates a credit-weighted GPA for every student. It shows a searchable, ranked list with pass or fail status, and a page per student with every subject and its grade points.",
+        "outcome": "A whole batch's results can be collected in one run and explored as a ranked list instead of page by page. The image on this page uses placeholder names and index numbers."
+      }
+    },
+    {
+      "slug": "electrotrack",
+      "title": "ElectroTrack",
+      "category": "Web",
+      "year": "2025",
+      "summary": "An inventory system for electronic components: stock across warehouses, labs and bins, with every receive, withdrawal and transfer recorded and role-based access for four kinds of user.",
+      "meta": "REACT, EXPRESS, POSTGRESQL. FREELANCE, 2025.",
+      "role": "Contributing developer on a two-person freelance team: local database setup, a database layer for both hosted and local PostgreSQL, shared UI components and code formatting",
+      "stack": [
+        "React",
+        "TypeScript",
+        "Express",
+        "PostgreSQL",
+        "Drizzle ORM",
+        "Docker",
+        "Tailwind CSS",
+        "Radix UI",
+        "React Query",
+        "Prettier"
+      ],
+      "art": "grid",
+      "image": "portfolio/electrotrack/cover",
+      "links": [
+        {
+          "label": "GitHub repository",
+          "href": "https://github.com/asinduvg/electro-track"
+        }
+      ],
+      "body": {
+        "problem": "The client kept electronic components such as resistors, capacitors, LEDs and microcontrollers across several storage rooms and lab cabinets, and needed to know what was in stock, where it was, and who had taken it, without a spreadsheet that drifted out of date.",
+        "built": "A React and TypeScript web app on an Express API, with PostgreSQL through Drizzle ORM and one schema shared by the client and the server. Each item has a SKU, category, manufacturer, minimum stock level and unit cost, and its quantity is tracked per location down to the bin. Staff receive new stock, withdraw it, transfer it between locations or dispose of it, and every movement is written to a transaction log and the item's history. Low stock raises alerts, suppliers and purchase orders are tracked alongside, and reports export to CSV. Four roles control access: admins, inventory managers, warehouse staff and department users with read-only search. My part, in July and August 2025: I set the project up for local development with a Docker Compose PostgreSQL database and an init.sql script that creates the schema, then rewrote the database layer so the same code connects to either the hosted Neon database or a local PostgreSQL server, chosen from the connection string. On the front end I built a shared search component and replaced the separate search boxes with it, fixed the dashboard's attention link so it opens the item list filtered to low stock, removed a duplicate add-item button, and tidied fonts and button styles. I also added Prettier and formatted the whole codebase so both developers' changes stay consistent.",
+        "outcome": "A working inventory system with 16 tables and the full receive, withdraw and transfer flow, shared in a consistent tabbed interface. The image on this page is redrawn from the app with its sample data."
       }
     },
     {

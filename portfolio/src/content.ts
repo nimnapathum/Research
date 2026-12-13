@@ -58,6 +58,10 @@ export type Project = {
   gallery?: { src: string; caption: string }[];
   /** System design diagram: image (Cloudinary public ID or URL), a full text alternative, and a caption. */
   architecture?: { src: string; alt: string; caption: string };
+  /** Heading for the gallery section, for projects whose images are not screenshots. Defaults to "Screens". */
+  galleryTitle?: string;
+  /** A YouTube video: watch, share, shorts or embed URL, or the bare video ID. Shown in its own section, never as the main media. */
+  youtube?: string;
   links: Link[];
   body?: {
     problem?: string;
