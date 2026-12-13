@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
-import { ArrowLeft, ArrowUpRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { Project as ProjectData } from '../content';
 import { filled, real, useContent } from '../content';
 import { KeyArt } from '../components/PixelArt';
 import { Label, LoadError, Loading, PageHeader, SampleTag, SmartLink, TechList, usePageTitle } from '../components/ui';
-import { videoPoster, videoUrl } from '../media';
+import { imageSrcSet, imageUrl, videoPoster, videoUrl } from '../media';
 import NotFound from './NotFound';
 
 function Media({ p }: { p: ProjectData }) {
@@ -13,13 +13,104 @@ function Media({ p }: { p: ProjectData }) {
   return (
     <div className="relative aspect-video overflow-hidden" style={{ borderRadius: 'var(--radius)', background: 'var(--surface)' }}>
       {video ? (
-        <video src={video} poster={videoPoster(p.video)} controls playsInline preload="metadata" className="h-full w-full object-cover">
+        <video src={video} poster={p.image ? imageUrl(p.image, 1280) : videoPoster(p.video)} controls playsInline preload="metadata" className="h-full w-full object-cover">
           <track kind="captions" />
         </video>
       ) : (
         <KeyArt image={p.image} kind={p.art} seed={p.slug} alt={p.title} cols={160} rows={90} sizes="(min-width: 1360px) 1280px, 100vw" eager />
       )}
     </div>
+  );
+}
+
+type Shot = { src: string; caption: string };
+
+/** Screenshots in a grid; a click opens them large in a dialog with arrow key navigation. */
+function Gallery({ shots, title }: { shots: Shot[]; title: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [open, setOpen] = useState<number | null>(null);
+
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (open !== null && !d.open) d.showModal();
+    if (open === null && d.open) d.close();
+  }, [open]);
+
+  const step = (dir: number) => setOpen((i) => (i === null ? i : (i + dir + shots.length) % shots.length));
+  const current = open !== null ? shots[open] : undefined;
+
+  return (
+    <section className="hairline py-12 md:py-16" aria-labelledby="screens">
+      <div className="flex items-baseline justify-between gap-6">
+        <h2 id="screens" className="text-[22px] font-bold" style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
+          Screens
+        </h2>
+        <p className="mono label">{shots.length} screenshots</p>
+      </div>
+      <ul className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+        {shots.map((s, i) => (
+          <li key={s.src}>
+            <button
+              type="button"
+              onClick={() => setOpen(i)}
+              className="group block w-full text-left"
+              aria-label={`Open screenshot: ${s.caption}`}
+            >
+              <span className="block aspect-[16/10] overflow-hidden" style={{ borderRadius: 'var(--radius)', background: 'var(--surface)', border: '1px solid var(--line)' }}>
+                <img
+                  src={imageUrl(s.src, 800)}
+                  srcSet={imageSrcSet(s.src, [480, 800, 1200])}
+                  sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 100vw"
+                  alt={`${title}: ${s.caption}`}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </span>
+              <span className="soft mt-3 block text-[15px] leading-snug transition-colors group-hover:text-[var(--paper)]">{s.caption}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <dialog
+        ref={dialog}
+        onClose={() => setOpen(null)}
+        onClick={(e) => e.target === dialog.current && setOpen(null)}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') step(1);
+          if (e.key === 'ArrowLeft') step(-1);
+        }}
+        className="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/95"
+        aria-label={current ? current.caption : 'Screenshot'}
+      >
+        {current && (
+          <figure className="w-[min(92vw,1440px)]">
+            <img src={imageUrl(current.src, 1800)} alt={`${title}: ${current.caption}`} className="block max-h-[80vh] w-full object-contain" style={{ borderRadius: 'var(--radius)' }} />
+            <figcaption className="mt-4 flex items-center justify-between gap-4" style={{ color: 'var(--paper)' }}>
+              <span>
+                <span className="mono label mr-3">
+                  {(open ?? 0) + 1} / {shots.length}
+                </span>
+                {current.caption}
+              </span>
+              <span className="flex gap-2">
+                <button type="button" onClick={() => step(-1)} className="focus-ring grid h-10 w-10 place-items-center rounded-full border" style={{ borderColor: 'var(--line-strong)' }} aria-label="Previous screenshot">
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => step(1)} className="focus-ring grid h-10 w-10 place-items-center rounded-full border" style={{ borderColor: 'var(--line-strong)' }} aria-label="Next screenshot">
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => setOpen(null)} className="focus-ring grid h-10 w-10 place-items-center rounded-full border" style={{ borderColor: 'var(--line-strong)' }} aria-label="Close">
+                  <X size={18} aria-hidden="true" />
+                </button>
+              </span>
+            </figcaption>
+          </figure>
+        )}
+      </dialog>
+    </section>
   );
 }
 
@@ -112,6 +203,27 @@ export default function Project() {
               <p className="text-[18px] leading-[1.65]">{b.built}</p>
             </Chapter>
           )}
+          {p.architecture && (
+            <section className="hairline py-12 md:py-16" aria-labelledby="system-design">
+              <h2 id="system-design" className="text-[22px] font-bold" style={{ fontFamily: 'var(--font-display)', letterSpacing: '-0.02em' }}>
+                System design
+              </h2>
+              <figure className="mt-8">
+                <a href={imageUrl(p.architecture.src, 3840)} target="_blank" rel="noreferrer" className="group block overflow-hidden" style={{ borderRadius: 'var(--radius)', border: '1px solid var(--line)' }} aria-label="Open the system design diagram at full size">
+                  <img
+                    src={imageUrl(p.architecture.src, 1600)}
+                    srcSet={imageSrcSet(p.architecture.src, [960, 1600, 2400, 3200])}
+                    sizes="(min-width: 1360px) 1280px, 100vw"
+                    alt={p.architecture.alt}
+                    loading="lazy"
+                    decoding="async"
+                    className="block w-full"
+                  />
+                </a>
+                <figcaption className="soft mt-4 max-w-[66ch] text-[15px]">{p.architecture.caption}</figcaption>
+              </figure>
+            </section>
+          )}
           {b.decisions && b.decisions.length > 0 && (
             <Chapter label="Decisions">
               <ul className="space-y-8">
@@ -129,6 +241,7 @@ export default function Project() {
               </ul>
             </Chapter>
           )}
+          {p.gallery && p.gallery.length > 0 && <Gallery shots={p.gallery} title={p.title} />}
           {b.outcome && (
             <Chapter label="Outcome">
               <p className="text-[22px] leading-[1.45] md:text-[26px]" style={{ fontFamily: 'var(--font-display)', fontWeight: 500, letterSpacing: '-0.01em', color: 'var(--accent)' }}>

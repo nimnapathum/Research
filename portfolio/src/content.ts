@@ -54,6 +54,10 @@ export type Project = {
   art: ArtKind;
   image?: string;
   video?: string;
+  /** Screenshots shown under the case study: a Cloudinary public ID or URL, with a caption. */
+  gallery?: { src: string; caption: string }[];
+  /** System design diagram: image (Cloudinary public ID or URL), a full text alternative, and a caption. */
+  architecture?: { src: string; alt: string; caption: string };
   links: Link[];
   body?: {
     problem?: string;

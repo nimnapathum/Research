@@ -62,34 +62,142 @@
       "title": "Stellarion",
       "category": "Web",
       "year": "2025",
-      "featured": false,
-      "summary": "A role based web platform for space education with live sessions, interactive content and community features.",
-      "meta": "REACT, NODE.JS, POSTGRESQL. GROUP PROJECT.",
-      "role": "Full stack developer, third year group project",
+      "featured": true,
+      "summary": "A role based web platform for space education in Sri Lanka: live sessions, mentors, night camps, stargazing spots, blogs and an AI assistant, for seven kinds of users.",
+      "meta": "REACT, NODE.JS, POSTGRESQL. UCSC GROUP PROJECT.",
+      "role": "Full stack developer in a team of six, third year group project at UCSC",
       "stack": [
         "React",
+        "TypeScript",
         "Node.js",
         "Express",
         "PostgreSQL",
-        "Firebase",
-        "REST APIs",
+        "Prisma",
+        "Firebase Auth",
+        "Socket.IO",
+        "PayHere",
         "SCSS",
+        "Tailwind CSS",
         "Jest"
       ],
       "art": "orbit",
-      "image": "",
-      "video": "",
-      "links": [],
+      "image": "portfolio/stellarion/01-home-hero",
+      "video": "portfolio/stellarion/promo",
+      "links": [
+        {
+          "label": "GitHub repositories",
+          "href": "https://github.com/orgs/STELLARION-gp/repositories"
+        },
+        {
+          "label": "Silent walkthrough video",
+          "href": "https://res.cloudinary.com/jfpfc41x/video/upload/f_auto,q_auto/portfolio/stellarion/walkthrough"
+        }
+      ],
       "body": {
-        "problem": "Space education content is scattered. Learners, tutors, admins and merchants each need different tools in one place.",
-        "built": "A full stack platform with dynamic access control for users, tutors, admins and merchants, secure authentication, session booking, blogs and engagement tools.",
+        "problem": "Space education in Sri Lanka is scattered. Learners find lessons in one place and mentors in another, stargazing trips spread by word of mouth, and the people who run camps, write articles or guide tours have no shared platform. Each of them needs different tools, and the same app has to give every role exactly what it needs and nothing more.",
+        "built": "A web platform with dynamic, role based access for seven kinds of users: learners, enthusiasts, mentors, guides, influencers, moderators and admins. Learners vote on session ideas, join live and recorded sessions and apply to mentors. Guides list night camps and astronomy services that people can book. Influencers publish blogs that moderators approve before anyone reads them. Admins see platform statistics and revenue analytics. Sign in runs on Firebase, data lives in PostgreSQL behind an Express API, and subscriptions are paid through PayHere.",
         "decisions": [
           {
             "title": "Roles decide the interface",
-            "text": "Access control is dynamic, so each role sees and can do only what it needs."
+            "text": "The signed in role shapes the sidebar, the routes and every API call, so each user only sees and can do what their role allows."
+          },
+          {
+            "title": "Moderation before publishing",
+            "text": "Blogs, events, stargazing spots, polls and night camps all pass through a moderator queue before they go public."
+          },
+          {
+            "title": "Firebase for identity, PostgreSQL for data",
+            "text": "Firebase handles sign in and tokens; the Express API verifies each token and keeps users, roles and content in PostgreSQL through Prisma."
+          },
+          {
+            "title": "Tested where it matters",
+            "text": "Jest unit tests cover the backend services, so the shared codebase stayed safe to change as six people worked on it."
           }
         ],
-        "outcome": "Covered by Jest unit tests to keep the codebase maintainable as the team grew it."
+        "outcome": "A working platform covering learning, community, bookings and payments, built and shipped by a team of six. The video and screenshots use demo data."
+      },
+      "gallery": [
+        {
+          "src": "portfolio/stellarion/01-home-hero",
+          "caption": "Landing page: discover the infinite cosmos"
+        },
+        {
+          "src": "portfolio/stellarion/02-home-features",
+          "caption": "Core features at a glance"
+        },
+        {
+          "src": "portfolio/stellarion/03-home-islands",
+          "caption": "Live stargazing spots, blogs and events from the API"
+        },
+        {
+          "src": "portfolio/stellarion/04-login",
+          "caption": "Firebase sign in with email or Google"
+        },
+        {
+          "src": "portfolio/stellarion/05-learner-overview",
+          "caption": "Learner dashboard overview"
+        },
+        {
+          "src": "portfolio/stellarion/06-blogs",
+          "caption": "Explore astronomy blogs"
+        },
+        {
+          "src": "portfolio/stellarion/17-moderation-review",
+          "caption": "A moderator reviews a post before approving it"
+        },
+        {
+          "src": "portfolio/stellarion/07-blog-post",
+          "caption": "A blog post with comments and PDF export"
+        },
+        {
+          "src": "portfolio/stellarion/08-sessions",
+          "caption": "Session ideas and polls"
+        },
+        {
+          "src": "portfolio/stellarion/09-mentors",
+          "caption": "Mentor profiles"
+        },
+        {
+          "src": "portfolio/stellarion/19-mentor-apply",
+          "caption": "Applying to a mentor"
+        },
+        {
+          "src": "portfolio/stellarion/10-night-camps",
+          "caption": "Night camp booking"
+        },
+        {
+          "src": "portfolio/stellarion/20-camp-details",
+          "caption": "Night camp details: activities and equipment"
+        },
+        {
+          "src": "portfolio/stellarion/11-stargazing",
+          "caption": "Rated stargazing spots"
+        },
+        {
+          "src": "portfolio/stellarion/18-stella",
+          "caption": "Stella, the Gemini powered assistant, answering a question"
+        },
+        {
+          "src": "portfolio/stellarion/13-plans",
+          "caption": "Subscription plans in LKR"
+        },
+        {
+          "src": "portfolio/stellarion/14-admin-overview",
+          "caption": "Admin platform overview"
+        },
+        {
+          "src": "portfolio/stellarion/15-revenue",
+          "caption": "Revenue and finance analytics"
+        },
+        {
+          "src": "portfolio/stellarion/16-revenue-charts",
+          "caption": "Revenue trends and sources"
+        }
+      ],
+      "architecture": {
+        "src": "portfolio/stellarion/architecture",
+        "alt": "Stellarion system architecture. A React web app (React 19, TypeScript, Vite, SCSS, Tailwind) serves seven roles: learner, enthusiast, mentor, guide, influencer, moderator and admin. Users sign in with Firebase Authentication by email or Google. The client calls a Node.js and Express API in Docker over REST with the Firebase ID token. Each request is checked in order: token verified with Firebase Admin, role checked, subscription level checked, then handled by one of 36 route modules grouped as learning, community, experiences, payments, admin and a Socket.IO realtime chat server. The API stores data in PostgreSQL through Prisma (68 models) and calls external services: Google Gemini 2.5 Flash for the Stella chatbot, PayHere for payments with a notify webhook, Cloudinary for media, Google Drive for application documents, email over SMTP, and NASA TechPort.",
+        "caption": "How a request moves through Stellarion: Firebase proves who the user is, the API checks their role and plan, and Prisma reads and writes PostgreSQL. Open the image for full size."
       }
     },
     {

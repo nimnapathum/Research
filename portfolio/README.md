@@ -12,7 +12,7 @@ All text, projects and contact details are JSON in `public/content/`. The page f
 |---|---|---|
 | `profile.json` | Home, everywhere | Name, wordmark, hero line, intro, status, facts, nav, résumé link, quote |
 | `about.json` | About | Portrait, bio, education, experience, interests, achievements |
-| `projects.json` | Home, Work, case studies | Projects with category, `stack` (technologies used, shown as chips), links, `image`, `video` and the case study `body` |
+| `projects.json` | Home, Work, case studies | Projects with category, `stack` (technologies used, shown as chips), links, `image`, `video`, a `gallery` of screenshots (`{ src, caption }`), an `architecture` diagram (`{ src, alt, caption }`) and the case study `body` |
 | `research.json` | Home, Research | Question, statement, research questions, stages and `currentStage`, publications |
 | `events.json` | Home, Events | Talks, hackathons, volunteering; `type` must be one of `types` |
 | `writing.json` | Writing | Posts with title, date, summary, link |
@@ -24,7 +24,7 @@ All text, projects and contact details are JSON in `public/content/`. The page f
 
 Entries with `"sample": true` are placeholders: they show with a yellow Sample tag in `npm run dev` and are left out of the production build. Delete the flag (or the entry) when you add the real thing. Empty lists hide their section.
 
-**Images and video** (`image`, `video`, `portrait`, `heroImage`) accept a full URL, a path under `public/`, or a Cloudinary public ID such as `portfolio/portal-cover`. For Cloudinary, copy `.env.example` to `.env.local` and set `VITE_CLOUDINARY_CLOUD_NAME`. Only the cloud name belongs here; the API key and secret must never get a `VITE_` prefix, because Vite ships those to every visitor. Without an image the pixel art is shown.
+**Images and video** (`image`, `video`, `gallery`, `portrait`, `heroImage`) accept a full URL, a path under `public/`, or a Cloudinary public ID such as `portfolio/portal-cover`. For Cloudinary, copy `.env.example` to `.env.local` and set `VITE_CLOUDINARY_CLOUD_NAME`. Only the cloud name belongs here; the API key and secret must never get a `VITE_` prefix, because Vite ships those to every visitor. Without an image the pixel art is shown. On the live host, set `VITE_CLOUDINARY_CLOUD_NAME` in the build environment too, or Cloudinary media will not appear.
 
 Put images and the résumé in `public/` (for example `public/cv.pdf`, `public/images/…`). Copy rules: no dashes in the copy, one idea per line.
 
