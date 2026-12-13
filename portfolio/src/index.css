@@ -194,3 +194,32 @@ html.buddy-playing, html.buddy-playing * { cursor: crosshair !important; }
   .ia-orbit { offset-distance: 20%; }
   .ia-meteor, .ia-bug { opacity: 0; }
 }
+
+/* Work with me: glass pill over the night sky, and a soft glow on the main action */
+.glass-pill {
+  position: relative;
+  color: var(--paper);
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12);
+  transition: transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1), background 0.3s;
+}
+.glass-pill::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.4px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.12) 22%, rgba(255,255,255,0) 42%, rgba(255,255,255,0) 58%, rgba(121,192,67,0.25) 80%, rgba(121,192,67,0.6));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.glass-pill:hover { transform: scale(1.04); background: rgba(255, 255, 255, 0.08); }
+.hire-cta { box-shadow: 0 0 0 rgba(121, 192, 67, 0); transition: box-shadow 0.4s, transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.hire-cta:hover { transform: scale(1.04); box-shadow: 0 0 32px rgba(121, 192, 67, 0.45); }
+@media (prefers-reduced-motion: reduce) {
+  .glass-pill:hover, .hire-cta:hover { transform: none; }
+}

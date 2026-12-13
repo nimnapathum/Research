@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react';
+import { Fragment, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { AnimatePresence, motion, useReducedMotion, useSpring } from 'motion/react';
 import type { Contact, Files, Project } from '../content';
 import { buddy } from '../companion/bus';
 import { KeyArt } from './PixelArt';
-import { ArrowPill, GhostPill, Label, SampleTag, TechList, useMedia } from './ui';
+import { ArrowPill, Label, SampleTag, SmartLink, TechList, useMedia } from './ui';
+import { NightScene } from './NightScene';
 
 /** Work index swap: titles on the left, art and meta on the right. Thumbnails per row on phones. */
 export function IndexSwap({ items, label }: { items: Project[]; label?: string }) {
@@ -192,24 +193,56 @@ export function QuoteBlock({ text, signature, sample }: { text: string; signatur
   );
 }
 
-/** Green inset panel: availability and the two contact actions. */
+/** "Work with me": availability and the two contact actions, over a living night sky. */
 export function Hire({ contact, resumeUrl, label = 'Work with me' }: { contact: Contact; resumeUrl: string; label?: string }) {
   const a = contact.availability;
+  const reduce = !!useReducedMotion();
+  const words = a.line.split(' ');
+  const rise = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 18, filter: 'blur(6px)' },
+          whileInView: { opacity: 1, y: 0, filter: 'blur(0px)' },
+          viewport: { once: true, amount: 0.4 },
+          transition: { duration: 0.9, ease: [0.2, 0.7, 0.2, 1] as const, delay },
+        };
   return (
     <section className="px-2 pb-2 md:px-4 md:pb-4">
-      <div style={{ background: 'var(--accent)', color: 'var(--on-accent)', borderRadius: 'var(--panel-radius)' }}>
-        <div className="wrap section">
-          <p className="mono" style={{ color: 'rgba(19,20,23,0.65)' }}>
+      <div className="hire relative isolate overflow-hidden" style={{ borderRadius: 'var(--panel-radius)', background: '#04070e', color: 'var(--paper)' }}>
+        <NightScene reduce={reduce} />
+        {/* Darken behind the words so they read over the sky */}
+        <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(100deg, rgba(4,7,14,0.72) 0%, rgba(4,7,14,0.35) 45%, rgba(4,7,14,0) 75%)' }} />
+        <div className="wrap section relative flex min-h-[clamp(560px,88svh,860px)] flex-col justify-center">
+          <motion.p className="mono" style={{ color: 'rgba(236,232,225,0.6)' }} {...rise(0)}>
             {label}
-          </p>
+          </motion.p>
           <h2 className="display mt-6 max-w-[980px]" style={{ fontSize: 'clamp(34px, 5.2vw, 76px)', lineHeight: 0.95 }}>
-            {a.line}
+            {reduce
+              ? a.line
+              : words.map((wd, i) => (
+                  <Fragment key={i}>
+                    <motion.span
+                      className="inline-block"
+                      initial={{ opacity: 0, y: '0.5em', filter: 'blur(10px)' }}
+                      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                      viewport={{ once: true, amount: 0.5 }}
+                      transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1], delay: 0.1 + i * 0.06 }}
+                    >
+                      {wd}
+                    </motion.span>{' '}
+                  </Fragment>
+                ))}
           </h2>
-          <div className="mt-10 flex flex-wrap items-center gap-3">
-            <ArrowPill href="/contact" label={a.primaryLabel} tone="ink" />
-            <GhostPill href={resumeUrl} label={a.secondaryLabel} onDark={false} />
-          </div>
-          <p className="mono mt-10">{[a.note, contact.location].filter(Boolean).join(' ')}</p>
+          <motion.div className="mt-10 flex flex-wrap items-center gap-3" {...rise(0.25 + words.length * 0.06)}>
+            <ArrowPill href="/contact" label={a.primaryLabel} className="hire-cta" />
+            <SmartLink href={resumeUrl} className="glass-pill inline-flex h-10 shrink-0 items-center rounded-full px-6 text-sm font-bold">
+              <span style={{ fontFamily: 'var(--font-display)' }}>{a.secondaryLabel}</span>
+            </SmartLink>
+          </motion.div>
+          <motion.p className="mono mt-10" style={{ color: 'rgba(236,232,225,0.6)' }} {...rise(0.4 + words.length * 0.06)}>
+            {[a.note, contact.location].filter(Boolean).join(' ')}
+          </motion.p>
         </div>
       </div>
     </section>
